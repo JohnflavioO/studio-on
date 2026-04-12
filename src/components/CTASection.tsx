@@ -1,0 +1,48 @@
+import { Button } from "@/components/ui/button";
+import { MessageCircle, ArrowRight } from "lucide-react";
+
+const CTASection = () => {
+  return (
+    <section id="contato" className="py-24 lg:py-32 relative">
+      <div className="absolute inset-0">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full bg-primary/5 blur-[150px]" />
+      </div>
+      <div className="container mx-auto px-4 lg:px-8 relative z-10">
+        <div className="max-w-3xl mx-auto text-center glass rounded-3xl p-10 md:p-16 border-primary/10">
+          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight">
+            Pronto para levar seu negócio ao{" "}
+            <span className="text-gradient">próximo nível?</span>
+          </h2>
+          <p className="text-muted-foreground text-lg mb-10 max-w-xl mx-auto leading-relaxed">
+            Vamos conversar sobre o seu projeto. Solicite um orçamento ou conheça nossas soluções digitais que já estão transformando negócios.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Button variant="hero" size="xl" asChild>
+              <a
+                href="https://wa.me/5585999132494?text=Olá, vim do site e gostaria de um orçamento"
+                target="_blank"
+                rel="noopener"
+              >
+                <MessageCircle className="w-5 h-5" />
+                Falar no WhatsApp
+              </a>
+            </Button>
+            <Button variant="hero-outline" size="xl" asChild>
+              <a href="#produtos">
+                Ver Produtos SaaS
+                <ArrowRight className="w-5 h-5" />
+              </a>
+            </Button>
+          </div>
+
+          <p className="text-sm text-muted-foreground mt-8">
+            📞 (85) 99913-2494 &nbsp;•&nbsp; ✉️ contato@studioondesign.com.br
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default CTASection;
