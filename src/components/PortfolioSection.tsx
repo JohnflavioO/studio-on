@@ -5,6 +5,8 @@ import portfolioXavier from "@/assets/portfolio-xavier.jpg";
 import portfolioIpr from "@/assets/portfolio-ipr.jpg";
 import portfolioPremier from "@/assets/portfolio-premier.jpg";
 import portfolioMcistore from "@/assets/portfolio-mcistore.jpg";
+import logoConexao from "@/assets/logo-conexao.png";
+import logoBsi from "@/assets/logo-bsi.png";
 
 const projects = [
   {
@@ -46,12 +48,8 @@ const projects = [
 ];
 
 const clientLogos = [
-  "https://studioondesign.com.br/wp-content/uploads/2025/12/Megacar1.png",
-  "https://studioondesign.com.br/wp-content/uploads/2025/12/conexao1.png",
-  "https://studioondesign.com.br/wp-content/uploads/2025/12/IPR1.png",
-  "https://studioondesign.com.br/wp-content/uploads/2025/12/jermute1.png",
-  "https://studioondesign.com.br/wp-content/uploads/2025/12/MCI1.png",
-  "https://studioondesign.com.br/wp-content/uploads/2025/12/BSI1.png",
+  { src: logoConexao, alt: "Conexão" },
+  { src: logoBsi, alt: "BSI" },
 ];
 
 const PortfolioSection = () => {
@@ -98,13 +96,13 @@ const PortfolioSection = () => {
         {/* Client logos */}
         <div className="text-center">
           <p className="text-xs sm:text-sm text-muted-foreground uppercase tracking-widest mb-6 sm:mb-8 font-medium">Empresas que confiam na Studio On</p>
-          <div className="flex flex-wrap justify-center items-center gap-5 sm:gap-8 md:gap-12">
+          <div className="flex flex-wrap justify-center items-center gap-8 sm:gap-12 md:gap-16">
             {clientLogos.map((logo, i) => (
               <img
                 key={i}
-                src={logo}
-                alt="Cliente"
-                className="h-10 sm:h-14 md:h-16 object-contain opacity-50 hover:opacity-100 transition-opacity duration-300 grayscale hover:grayscale-0"
+                src={logo.src}
+                alt={logo.alt}
+                className="h-10 sm:h-12 md:h-14 w-auto object-contain opacity-50 hover:opacity-100 transition-opacity duration-300 grayscale hover:grayscale-0"
                 loading="lazy"
               />
             ))}
