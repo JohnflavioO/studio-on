@@ -8,6 +8,7 @@ import portfolioMcistore from "@/assets/portfolio-mcistore.jpg";
 import logoConexao from "@/assets/logo-conexao.png";
 import logoBsi from "@/assets/logo-bsi.png";
 import logoIpr from "@/assets/logo-ipr.png";
+import logoJermute from "@/assets/logo-jermute.png";
 
 const projects = [
   {
@@ -52,6 +53,7 @@ const clientLogos = [
   { src: logoConexao, alt: "Conexão" },
   { src: logoBsi, alt: "BSI" },
   { src: logoIpr, alt: "IPR Saúde" },
+  { src: logoJermute, alt: "Jermute Moraes" },
 ];
 
 const PortfolioSection = () => {
