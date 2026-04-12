@@ -43,7 +43,7 @@ const HeroSection = () => {
             </Button>
             <Button variant="hero-outline" size="xl" className="w-full sm:w-auto min-h-[52px] text-base" asChild>
               <a href="#produtos">
-                Conhecer Produtos
+                Ver Solução Digital
               </a>
             </Button>
           </div>
