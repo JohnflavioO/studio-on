@@ -15,7 +15,7 @@ const Footer = () => {
               />
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              Design, marketing e soluções digitais para empresas que querem crescer com estratégia e tecnologia.
+              Sites, apps e soluções digitais para empresas que querem crescer com estratégia e tecnologia.
             </p>
             <div className="flex gap-3">
               <a href="https://www.instagram.com/studio.on.design/" target="_blank" rel="noopener" className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" aria-label="Instagram">
@@ -34,7 +34,7 @@ const Footer = () => {
           <div>
             <h4 className="font-display font-semibold mb-3 sm:mb-4 text-sm">Serviços</h4>
             <ul className="space-y-2.5">
-              {["Identidade Visual", "Criação de Sites", "Tráfego Pago", "Soluções Digitais"].map((s) => (
+              {["Criação de Sites", "Desenvolvimento de Apps", "Soluções Digitais"].map((s) => (
                 <li key={s}>
                   <a href="#servicos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">{s}</a>
                 </li>
