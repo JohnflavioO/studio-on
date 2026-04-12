@@ -1,40 +1,46 @@
 import { ExternalLink } from "lucide-react";
+import portfolioJermute from "@/assets/portfolio-jermute.jpg";
+import portfolioMci from "@/assets/portfolio-mci.jpg";
+import portfolioXavier from "@/assets/portfolio-xavier.jpg";
+import portfolioIpr from "@/assets/portfolio-ipr.jpg";
+import portfolioPremier from "@/assets/portfolio-premier.jpg";
+import portfolioMcistore from "@/assets/portfolio-mcistore.jpg";
 
 const projects = [
   {
     title: "Jermute Moraes Advogado",
     category: "Website",
-    image: "https://studioondesign.com.br/wp-content/uploads/2026/02/site-jermute.jpg",
+    image: portfolioJermute,
     link: "https://www.behance.net/gallery/243598509/Novo-Layout-Site-Jermute-Moraes-Advogado",
   },
   {
     title: "MCI - Identidade Visual",
     category: "Branding",
-    image: "https://studioondesign.com.br/wp-content/uploads/2025/12/Page-1-scaled-e1765204078352.jpg",
+    image: portfolioMci,
     link: "https://www.behance.net/gallery/200797643/Nova-Identidade-Visual-da-MCI",
   },
   {
     title: "Xavier Alves Arquiteto",
-    category: "Identidade Visual",
-    image: "https://studioondesign.com.br/wp-content/uploads/2026/02/Screenshot_196.jpg",
+    category: "Website",
+    image: portfolioXavier,
     link: "https://www.behance.net/gallery/208669255/ID-Visual-Xavier-Alves-Arquiteto",
   },
   {
     title: "IPR Saúde",
     category: "Website",
-    image: "https://studioondesign.com.br/wp-content/uploads/2026/02/layout-site.jpg",
+    image: portfolioIpr,
     link: "https://iprsaude.com.br/",
   },
   {
     title: "Premier Air",
     category: "Website Internacional",
-    image: "https://studioondesign.com.br/wp-content/uploads/2026/02/Screenshot_197.jpg",
+    image: portfolioPremier,
     link: "https://premier-air.com/",
   },
   {
     title: "MCI Store - Formulários",
     category: "Sistema Web",
-    image: "https://studioondesign.com.br/wp-content/uploads/2026/02/Screenshot_196-1.jpg",
+    image: portfolioMcistore,
     link: "https://revenda.mcistore.blog/",
   },
 ];
@@ -72,6 +78,8 @@ const PortfolioSection = () => {
                 <img
                   src={p.image}
                   alt={p.title}
+                  width={800}
+                  height={512}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                 />
