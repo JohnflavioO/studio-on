@@ -1,5 +1,7 @@
 import { Target, Lightbulb, Rocket, Shield } from "lucide-react";
 
+const PHOTO_URL = "https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024005162_mjsbgt_John_site.png";
+
 const pillars = [
   { icon: Target, title: "Estratégia", desc: "Cada projeto começa com diagnóstico e planejamento focado nos objetivos do seu negócio." },
   { icon: Lightbulb, title: "Design", desc: "Identidade visual e interfaces que comunicam profissionalismo e geram confiança." },
@@ -14,8 +16,29 @@ const AboutSection = () => {
         <div className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full bg-primary/3 blur-[120px]" />
       </div>
       <div className="container mx-auto px-4 lg:px-8 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div>
+        {/* Top: Photo + Text */}
+        <div className="grid lg:grid-cols-5 gap-12 lg:gap-16 items-center mb-16">
+          {/* Photo */}
+          <div className="lg:col-span-2 flex justify-center">
+            <div className="relative">
+              <div className="absolute -inset-1 bg-gradient-primary rounded-3xl opacity-20 blur-xl" />
+              <div className="relative w-64 h-80 md:w-72 md:h-96 rounded-3xl overflow-hidden border-2 border-primary/20">
+                <img
+                  src={PHOTO_URL}
+                  alt="John — Fundador da Studio On Design"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              {/* Floating badge */}
+              <div className="absolute -bottom-4 -right-4 glass rounded-2xl px-4 py-3 border-primary/20">
+                <p className="text-xs text-muted-foreground">Desde</p>
+                <p className="font-display font-bold text-xl text-gradient">2013</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Text */}
+          <div className="lg:col-span-3">
             <span className="text-primary text-sm font-semibold uppercase tracking-widest">Quem Somos</span>
             <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6 leading-tight">
               Design, posicionamento e{" "}
@@ -28,22 +51,23 @@ const AboutSection = () => {
               Mais do que entregar design, criamos experiências digitais completas — do posicionamento de marca até sistemas SaaS próprios para potencializar vendas e fidelização de clientes. Nosso diferencial é pensar em cada projeto como uma solução real de negócio.
             </p>
           </div>
+        </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            {pillars.map((p, i) => (
-              <div
-                key={p.title}
-                className="group glass rounded-2xl p-6 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
-                style={{ animationDelay: `${i * 0.1}s` }}
-              >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <p.icon className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="font-display font-semibold text-lg mb-2">{p.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{p.desc}</p>
+        {/* Bottom: Pillars */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {pillars.map((p, i) => (
+            <div
+              key={p.title}
+              className="group glass rounded-2xl p-6 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
+              style={{ animationDelay: `${i * 0.1}s` }}
+            >
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                <p.icon className="w-6 h-6 text-primary" />
               </div>
-            ))}
-          </div>
+              <h3 className="font-display font-semibold text-lg mb-2">{p.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{p.desc}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
