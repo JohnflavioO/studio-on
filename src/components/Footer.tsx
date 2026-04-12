@@ -1,4 +1,4 @@
-import { Instagram, Facebook, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 const Footer = () => {
   return (
