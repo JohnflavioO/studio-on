@@ -45,10 +45,10 @@ const AboutSection = () => {
               <span className="text-gradient">soluções que funcionam</span>
             </h2>
             <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-4 sm:mb-6">
-              A Studio On Design é uma marca digital que une criatividade, tecnologia e visão comercial. Atuamos desde 2013 construindo marcas, sites e ferramentas digitais para empresas que querem se destacar no mercado.
+              A Studio On Design é uma empresa de tecnologia e design digital. Atuamos desde 2013 criando sites, aplicativos e sistemas comerciais para empresas que querem se destacar no mercado.
             </p>
             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-              Mais do que entregar design, criamos experiências digitais completas — do posicionamento de marca até sistemas SaaS próprios para potencializar vendas e fidelização de clientes. Nosso diferencial é pensar em cada projeto como uma solução real de negócio.
+              Além de desenvolver projetos sob medida, temos produtos SaaS próprios — como o PRO CRM e o FidelizaPRO — prontos para potencializar vendas e fidelização de clientes. Nosso diferencial é pensar em cada projeto como uma solução real de negócio.
             </p>
           </div>
         </div>
