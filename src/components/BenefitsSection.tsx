@@ -11,26 +11,26 @@ const benefits = [
 
 const BenefitsSection = () => {
   return (
-    <section className="py-24 lg:py-32 relative">
-      <div className="container mx-auto px-4 lg:px-8 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-primary text-sm font-semibold uppercase tracking-widest">Diferenciais</span>
-          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6">
+    <section className="py-16 sm:py-24 lg:py-32 relative">
+      <div className="container mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
+          <span className="text-primary text-xs sm:text-sm font-semibold uppercase tracking-widest">Diferenciais</span>
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 sm:mt-4 mb-4 sm:mb-6">
             Por que escolher a{" "}
             <span className="text-gradient">Studio On?</span>
           </h2>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {benefits.map((b, i) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {benefits.map((b) => (
             <div
               key={b.title}
-              className="group text-center glass rounded-2xl p-8 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
+              className="group text-center glass rounded-2xl p-6 sm:p-8 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
             >
-              <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-5 group-hover:bg-primary/20 transition-colors">
-                <b.icon className="w-8 h-8 text-primary" />
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 sm:mb-5 group-hover:bg-primary/20 transition-colors">
+                <b.icon className="w-7 h-7 sm:w-8 sm:h-8 text-primary" />
               </div>
-              <h3 className="font-display font-bold text-lg mb-3">{b.title}</h3>
+              <h3 className="font-display font-bold text-base sm:text-lg mb-2 sm:mb-3">{b.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{b.desc}</p>
             </div>
           ))}

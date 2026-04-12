@@ -22,18 +22,28 @@ const Header = () => {
     return () => window.removeEventListener("scroll", handler);
   }, []);
 
+  // Prevent body scroll when menu is open
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled ? "glass-strong shadow-lg" : "bg-transparent"
       }`}
     >
-      <div className="container mx-auto flex items-center justify-between h-16 md:h-20 px-4 lg:px-8">
+      <div className="container mx-auto flex items-center justify-between h-14 sm:h-16 md:h-20 px-4 sm:px-6 lg:px-8">
         <a href="#inicio" className="flex items-center">
           <img
             src="https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png"
             alt="Studio On Design"
-            className="h-7 md:h-9 w-auto"
+            className="h-6 sm:h-7 md:h-9 w-auto"
           />
         </a>
 
@@ -62,35 +72,36 @@ const Header = () => {
         </div>
 
         <button
-          className="lg:hidden text-foreground p-2"
+          className="lg:hidden text-foreground p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
           onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
         >
           {menuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
       {menuOpen && (
-        <div className="lg:hidden glass-strong border-t border-border/50 animate-fade-in">
-          <nav className="container mx-auto flex flex-col py-4 px-4 gap-1">
+        <div className="lg:hidden glass-strong border-t border-border/50 animate-fade-in max-h-[calc(100dvh-56px)] overflow-y-auto">
+          <nav className="container mx-auto flex flex-col py-4 px-5 gap-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="px-4 py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-lg transition-colors"
+                className="px-4 py-3.5 text-base text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-lg transition-colors min-h-[48px] flex items-center"
               >
                 {link.label}
               </a>
             ))}
-            <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border/50">
-              <Button variant="hero-outline" size="default" asChild>
+            <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-border/50">
+              <Button variant="hero-outline" size="lg" className="w-full min-h-[48px]" asChild>
                 <a href="https://wa.me/5585999132494?text=Olá, vim do site e gostaria de um orçamento" target="_blank" rel="noopener">
                   <MessageCircle className="w-4 h-4" />
                   WhatsApp
                 </a>
               </Button>
-              <Button variant="hero" size="default" asChild>
-                <a href="#contato">Solicitar Orçamento</a>
+              <Button variant="hero" size="lg" className="w-full min-h-[48px]" asChild>
+                <a href="#contato" onClick={() => setMenuOpen(false)}>Solicitar Orçamento</a>
               </Button>
             </div>
           </nav>
