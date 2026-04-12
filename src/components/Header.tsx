@@ -29,11 +29,12 @@ const Header = () => {
       }`}
     >
       <div className="container mx-auto flex items-center justify-between h-16 md:h-20 px-4 lg:px-8">
-        <a href="#inicio" className="flex items-center gap-2">
-          <span className="font-display text-xl font-bold tracking-tight text-foreground">
-            studio<span className="text-gradient">on</span>
-          </span>
-          <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground font-medium">design</span>
+        <a href="#inicio" className="flex items-center">
+          <img
+            src="https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png"
+            alt="Studio On Design"
+            className="h-10 md:h-12 w-auto"
+          />
         </a>
 
         <nav className="hidden lg:flex items-center gap-1">
