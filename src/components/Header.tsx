@@ -33,7 +33,7 @@ const Header = () => {
           <img
             src="https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png"
             alt="Studio On Design"
-            className="h-10 md:h-12 w-auto"
+            className="h-7 md:h-9 w-auto"
           />
         </a>
 
