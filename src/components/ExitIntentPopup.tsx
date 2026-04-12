@@ -2,9 +2,22 @@ import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { X, Gift, MessageCircle } from "lucide-react";
 
+const STORAGE_KEY = "exit_popup_dismissed_date";
+
+const wasDismissedToday = (): boolean => {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (!stored) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return stored === today;
+};
+
+const markDismissedToday = () => {
+  localStorage.setItem(STORAGE_KEY, new Date().toISOString().slice(0, 10));
+};
+
 const ExitIntentPopup = () => {
   const [show, setShow] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(() => wasDismissedToday());
 
   const handleMouseLeave = useCallback(
     (e: MouseEvent) => {
@@ -16,9 +29,10 @@ const ExitIntentPopup = () => {
   );
 
   useEffect(() => {
+    if (dismissed) return;
     document.addEventListener("mouseleave", handleMouseLeave);
     return () => document.removeEventListener("mouseleave", handleMouseLeave);
-  }, [handleMouseLeave]);
+  }, [handleMouseLeave, dismissed]);
 
   // Mobile: trigger on back/scroll-up-fast after 30s
   useEffect(() => {
@@ -42,6 +56,7 @@ const ExitIntentPopup = () => {
   const close = () => {
     setShow(false);
     setDismissed(true);
+    markDismissedToday();
   };
 
   if (!show) return null;
