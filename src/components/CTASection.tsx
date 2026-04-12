@@ -30,7 +30,7 @@ const CTASection = () => {
             </Button>
             <Button variant="hero-outline" size="xl" className="w-full sm:w-auto min-h-[52px] text-base" asChild>
               <a href="#produtos">
-                Ver Produtos SaaS
+                Ver Solução Digital
                 <ArrowRight className="w-5 h-5" />
               </a>
             </Button>
