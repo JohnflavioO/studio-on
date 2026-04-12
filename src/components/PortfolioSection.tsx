@@ -50,16 +50,16 @@ const clientLogos = [
 
 const PortfolioSection = () => {
   return (
-    <section id="portfolio" className="py-24 lg:py-32 relative">
-      <div className="container mx-auto px-4 lg:px-8 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-primary text-sm font-semibold uppercase tracking-widest">Portfólio</span>
-          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6">
+    <section id="portfolio" className="py-16 sm:py-24 lg:py-32 relative">
+      <div className="container mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
+          <span className="text-primary text-xs sm:text-sm font-semibold uppercase tracking-widest">Portfólio</span>
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 sm:mt-4 mb-4 sm:mb-6">
             Projetos que <span className="text-gradient">geram resultado</span>
           </h2>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-14 sm:mb-20">
           {projects.map((p) => (
             <a
               key={p.title}
@@ -76,12 +76,12 @@ const PortfolioSection = () => {
                   loading="lazy"
                 />
               </div>
-              <div className="p-5 flex items-center justify-between">
+              <div className="p-4 sm:p-5 flex items-center justify-between">
                 <div>
                   <h3 className="font-semibold text-sm mb-1">{p.title}</h3>
                   <span className="text-xs text-primary font-medium">{p.category}</span>
                 </div>
-                <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0 ml-2" />
               </div>
             </a>
           ))}
@@ -89,14 +89,14 @@ const PortfolioSection = () => {
 
         {/* Client logos */}
         <div className="text-center">
-          <p className="text-sm text-muted-foreground uppercase tracking-widest mb-8 font-medium">Empresas que confiam na Studio On</p>
-          <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12">
+          <p className="text-xs sm:text-sm text-muted-foreground uppercase tracking-widest mb-6 sm:mb-8 font-medium">Empresas que confiam na Studio On</p>
+          <div className="flex flex-wrap justify-center items-center gap-5 sm:gap-8 md:gap-12">
             {clientLogos.map((logo, i) => (
               <img
                 key={i}
                 src={logo}
                 alt="Cliente"
-                className="h-14 md:h-16 object-contain opacity-50 hover:opacity-100 transition-opacity duration-300 grayscale hover:grayscale-0"
+                className="h-10 sm:h-14 md:h-16 object-contain opacity-50 hover:opacity-100 transition-opacity duration-300 grayscale hover:grayscale-0"
                 loading="lazy"
               />
             ))}
