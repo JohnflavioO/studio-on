@@ -112,7 +112,7 @@ const PortfolioSection = () => {
                 key={i}
                 src={logo.src}
                 alt={logo.alt}
-                className="h-10 sm:h-12 md:h-14 w-auto object-contain opacity-50 hover:opacity-100 transition-opacity duration-300 grayscale hover:grayscale-0"
+                className="h-12 sm:h-16 md:h-20 w-auto object-contain opacity-50 hover:opacity-100 transition-opacity duration-300 grayscale hover:grayscale-0"
                 loading="lazy"
               />
             ))}
