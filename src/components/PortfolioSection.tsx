@@ -55,7 +55,7 @@ const clientLogos = [
   { src: logoBsi, alt: "BSI" },
   { src: logoIpr, alt: "IPR Saúde" },
   { src: logoJermute, alt: "Jermute Moraes" },
-  { src: logoMegacar, alt: "Megacar" },
+  { src: logoMegacar, alt: "Mega Car" },
 ];
 
 const PortfolioSection = () => {
