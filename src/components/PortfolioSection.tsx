@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import portfolioJermute from "@/assets/portfolio-jermute.jpg";
-import portfolioMci from "@/assets/portfolio-mci.jpg";
+import portfolioLhs from "@/assets/portfolio-lhs.jpg";
 import portfolioXavier from "@/assets/portfolio-xavier.jpg";
 import portfolioIpr from "@/assets/portfolio-ipr.jpg";
 import portfolioPremier from "@/assets/portfolio-premier.jpg";
@@ -21,10 +21,10 @@ const projects = [
     link: "https://www.behance.net/gallery/243598509/Novo-Layout-Site-Jermute-Moraes-Advogado",
   },
   {
-    title: "MCI - Identidade Visual",
-    category: "Branding",
-    image: portfolioMci,
-    link: "https://www.behance.net/gallery/200797643/Nova-Identidade-Visual-da-MCI",
+    title: "LHS Informática",
+    category: "Website",
+    image: portfolioLhs,
+    link: "https://lhsinformatica.com.br/",
   },
   {
     title: "Xavier Alves Arquiteto",
