@@ -11,6 +11,7 @@ import logoIpr from "@/assets/logo-ipr.png";
 import logoJermute from "@/assets/logo-jermute.png";
 import logoMegacar from "@/assets/logo-megacar.png";
 import logoMci from "@/assets/logo-mci.png";
+import logoLhs from "@/assets/logo-lhs.png";
 
 const projects = [
   {
@@ -58,6 +59,7 @@ const clientLogos = [
   { src: logoJermute, alt: "Jermute Moraes" },
   { src: logoMegacar, alt: "Mega Car" },
   { src: logoMci, alt: "MCI" },
+  { src: logoLhs, alt: "LHS" },
 ];
 
 const PortfolioSection = () => {
