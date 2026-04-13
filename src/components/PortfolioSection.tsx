@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import portfolioJermute from "@/assets/portfolio-jermute.jpg";
 import portfolioLhs from "@/assets/portfolio-lhs.jpg";
-import portfolioXavier from "@/assets/portfolio-xavier.jpg";
+import portfolioLamil from "@/assets/portfolio-lamil.jpg";
 import portfolioIpr from "@/assets/portfolio-ipr.jpg";
 import portfolioPremier from "@/assets/portfolio-premier.jpg";
 import portfolioMcistore from "@/assets/portfolio-mcistore.jpg";
@@ -27,10 +27,10 @@ const projects = [
     link: "https://lhsinformatica.com.br/",
   },
   {
-    title: "Xavier Alves Arquiteto",
+    title: "Lamil Transportes",
     category: "Website",
-    image: portfolioXavier,
-    link: "https://www.behance.net/gallery/208669255/ID-Visual-Xavier-Alves-Arquiteto",
+    image: portfolioLamil,
+    link: "https://lamiltransportes.com.br/",
   },
   {
     title: "IPR Saúde",
