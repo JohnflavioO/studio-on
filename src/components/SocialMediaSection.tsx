@@ -65,6 +65,7 @@ const SocialMediaSection = () => {
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MSG)}`;
 
   return (
+    <TooltipProvider delayDuration={150}>
     <section id="social-media" className="py-16 sm:py-24 lg:py-32 relative overflow-hidden">
       {/* Background effects */}
       <div className="absolute inset-0 pointer-events-none">
@@ -129,12 +130,30 @@ const SocialMediaSection = () => {
                     <span className="text-muted-foreground text-sm">,00</span>
                     <span className="text-muted-foreground text-sm ml-1">/ mês</span>
                   </div>
-                  <p className="text-muted-foreground text-xs sm:text-sm mt-2">
-                    Taxa de implantação:{" "}
-                    <span className="font-semibold text-foreground">
-                      R$ {plan.implantacao},00
+                  <div className="mt-3 inline-flex items-center gap-1.5 text-xs sm:text-[13px] text-muted-foreground/80 bg-muted/30 border border-border/50 rounded-full px-3 py-1">
+                    <span>
+                      Implantação{" "}
+                      <span className="text-muted-foreground/70">(opcional)</span>
+                      :{" "}
+                      <span className="font-medium text-foreground/80">
+                        R$ {plan.implantacao},00
+                      </span>
                     </span>
-                  </p>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label="Saiba mais sobre a implantação"
+                          className="inline-flex items-center justify-center text-muted-foreground/70 hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-full"
+                        >
+                          <Info className="w-3.5 h-3.5" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-[260px] text-xs leading-relaxed">
+                        {IMPLANTACAO_TOOLTIP}
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
                 </div>
 
                 {/* Divider */}
