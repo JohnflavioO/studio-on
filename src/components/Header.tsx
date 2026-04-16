@@ -8,7 +8,7 @@ const navLinks = [
   { label: "Serviços", href: "#servicos" },
   { label: "Produtos", href: "#produtos" },
   { label: "Portfólio", href: "#portfolio" },
-  { label: "Processo", href: "#processo" },
+  { label: "Mídia Design", href: "#social-media" },
   { label: "Contato", href: "#contato" },
 ];
 
