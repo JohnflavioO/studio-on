@@ -225,6 +225,14 @@ const SocialMediaSection = () => {
                       Falar com atendimento
                     </a>
                   </Button>
+                  <a
+                    href={STRIPE_LINKS.implantacao}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-center text-xs sm:text-sm text-muted-foreground hover:text-primary transition-colors underline-offset-4 hover:underline"
+                  >
+                    + Adicionar implantação (opcional)
+                  </a>
                 </div>
               </div>
             </div>
@@ -266,6 +274,7 @@ const SocialMediaSection = () => {
         </div>
       </div>
     </section>
+    </TooltipProvider>
   );
 };
 
