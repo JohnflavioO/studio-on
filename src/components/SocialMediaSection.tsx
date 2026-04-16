@@ -1,5 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { Check, ArrowRight, MessageCircle, Zap, Palette, Layout, Link2, Bot, Headphones } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Check, ArrowRight, MessageCircle, Zap, Palette, Layout, Link2, Bot, Headphones, Info, Sparkles } from "lucide-react";
 
 // ── Easy-to-update config ──────────────────────────────────────────────
 const WHATSAPP_NUMBER = "5585999132494";
@@ -9,7 +15,11 @@ const STRIPE_LINKS = {
   basic: "#", // Replace with Stripe payment link for Basic Digital
   pro: "#",   // Replace with Stripe payment link for Pro Digital
   automation: "#", // Replace with Stripe payment link for Automação DM
+  implantacao: "#", // Replace with Stripe payment link for optional Implantação add-on
 };
+
+const IMPLANTACAO_TOOLTIP =
+  "A implantação inclui a estruturação completa do perfil, com bio estratégica, links organizados e padronização visual.";
 
 const plans = [
   {
