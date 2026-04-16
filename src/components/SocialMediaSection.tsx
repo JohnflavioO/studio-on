@@ -209,17 +209,6 @@ const SocialMediaSection = () => {
                     className="w-full min-h-[52px] text-base"
                     asChild
                   >
-                    <a href={plan.stripeLink} target="_blank" rel="noopener noreferrer">
-                      Contratar plano
-                      <ArrowRight className="w-4 h-4" />
-                    </a>
-                  </Button>
-                  <Button
-                    variant="hero-outline"
-                    size="lg"
-                    className="w-full min-h-[52px]"
-                    asChild
-                  >
                     <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                       <MessageCircle className="w-4 h-4" />
                       Falar com atendimento
