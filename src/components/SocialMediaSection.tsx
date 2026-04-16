@@ -1,5 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { Check, ArrowRight, MessageCircle, Zap, Palette, Layout, Link2, Bot, Headphones } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Check, ArrowRight, MessageCircle, Zap, Palette, Layout, Link2, Bot, Headphones, Info, Sparkles } from "lucide-react";
 
 // ── Easy-to-update config ──────────────────────────────────────────────
 const WHATSAPP_NUMBER = "5585999132494";
@@ -9,7 +15,11 @@ const STRIPE_LINKS = {
   basic: "#", // Replace with Stripe payment link for Basic Digital
   pro: "#",   // Replace with Stripe payment link for Pro Digital
   automation: "#", // Replace with Stripe payment link for Automação DM
+  implantacao: "#", // Replace with Stripe payment link for optional Implantação add-on
 };
+
+const IMPLANTACAO_TOOLTIP =
+  "A implantação inclui a estruturação completa do perfil, com bio estratégica, links organizados e padronização visual.";
 
 const plans = [
   {
@@ -55,6 +65,7 @@ const SocialMediaSection = () => {
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MSG)}`;
 
   return (
+    <TooltipProvider delayDuration={150}>
     <section id="social-media" className="py-16 sm:py-24 lg:py-32 relative overflow-hidden">
       {/* Background effects */}
       <div className="absolute inset-0 pointer-events-none">
@@ -119,12 +130,30 @@ const SocialMediaSection = () => {
                     <span className="text-muted-foreground text-sm">,00</span>
                     <span className="text-muted-foreground text-sm ml-1">/ mês</span>
                   </div>
-                  <p className="text-muted-foreground text-xs sm:text-sm mt-2">
-                    Taxa de implantação:{" "}
-                    <span className="font-semibold text-foreground">
-                      R$ {plan.implantacao},00
+                  <div className="mt-3 inline-flex items-center gap-1.5 text-xs sm:text-[13px] text-muted-foreground/80 bg-muted/30 border border-border/50 rounded-full px-3 py-1">
+                    <span>
+                      Implantação{" "}
+                      <span className="text-muted-foreground/70">(opcional)</span>
+                      :{" "}
+                      <span className="font-medium text-foreground/80">
+                        R$ {plan.implantacao},00
+                      </span>
                     </span>
-                  </p>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label="Saiba mais sobre a implantação"
+                          className="inline-flex items-center justify-center text-muted-foreground/70 hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-full"
+                        >
+                          <Info className="w-3.5 h-3.5" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-[260px] text-xs leading-relaxed">
+                        {IMPLANTACAO_TOOLTIP}
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
                 </div>
 
                 {/* Divider */}
@@ -196,6 +225,14 @@ const SocialMediaSection = () => {
                       Falar com atendimento
                     </a>
                   </Button>
+                  <a
+                    href={STRIPE_LINKS.implantacao}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-center text-xs sm:text-sm text-muted-foreground hover:text-primary transition-colors underline-offset-4 hover:underline"
+                  >
+                    + Adicionar implantação (opcional)
+                  </a>
                 </div>
               </div>
             </div>
@@ -237,6 +274,7 @@ const SocialMediaSection = () => {
         </div>
       </div>
     </section>
+    </TooltipProvider>
   );
 };
 
