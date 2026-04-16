@@ -6,7 +6,7 @@ import ProductsSection from "@/components/ProductsSection";
 import SocialMediaSection from "@/components/SocialMediaSection";
 import BenefitsSection from "@/components/BenefitsSection";
 import PortfolioSection from "@/components/PortfolioSection";
-import ProcessSection from "@/components/ProcessSection";
+
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
@@ -22,7 +22,7 @@ const Index = () => {
       <SocialMediaSection />
       <BenefitsSection />
       <PortfolioSection />
-      <ProcessSection />
+      
       <CTASection />
       <Footer />
       <ExitIntentPopup />
