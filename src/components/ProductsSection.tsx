@@ -6,7 +6,7 @@ const products = [
     name: "PRO CRM",
     tagline: "Sistema comercial inteligente",
     desc: "Organize vendas, acompanhe propostas e gerencie todo o funil comercial da sua empresa em um único sistema profissional.",
-    color: "from-blue-500 to-cyan-400",
+    color: "from-primary to-primary/60",
     benefits: [
       { icon: BarChart3, text: "Funil de vendas visual" },
       { icon: Users, text: "Gestão de clientes e leads" },

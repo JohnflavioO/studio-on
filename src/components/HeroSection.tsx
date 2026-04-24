@@ -13,7 +13,7 @@ const HeroSection = () => {
 
       {/* Grid pattern */}
       <div className="absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: "linear-gradient(hsl(252 85% 63% / 0.3) 1px, transparent 1px), linear-gradient(90deg, hsl(252 85% 63% / 0.3) 1px, transparent 1px)",
+        backgroundImage: "linear-gradient(hsl(252 78% 60% / 0.3) 1px, transparent 1px), linear-gradient(90deg, hsl(252 78% 60% / 0.3) 1px, transparent 1px)",
         backgroundSize: "60px 60px"
       }} />
 
