@@ -14,6 +14,9 @@ const ProposalAdmin = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [companyId, setCompanyId] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [pendingUsers, setPendingUsers] = useState<any[]>([]);
+  const [showUserManagement, setShowUserManagement] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientCompanyName, setClientCompanyName] = useState("");
@@ -43,13 +46,36 @@ const ProposalAdmin = () => {
         return;
       }
 
-      const { data: profile } = await supabase
+      const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('company_id')
+        .select('company_id, is_approved, is_admin')
         .eq('id', user.id)
         .single();
 
-      if (profile?.company_id) {
+      if (profileError || !profile) {
+        toast.error("Erro ao carregar perfil.");
+        navigate("/admin/login");
+        return;
+      }
+
+      setIsAdmin(!!profile.is_admin);
+
+      if (profile.is_admin) {
+        const { data: users } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('is_approved', false);
+        setPendingUsers(users || []);
+      }
+
+      if (!profile.is_approved) {
+        await supabase.auth.signOut();
+        toast.error("Sua conta ainda não foi aprovada pelo administrador.");
+        navigate("/admin/login");
+        return;
+      }
+
+      if (profile.company_id) {
         setCompanyId(profile.company_id);
         const data = await getProposals();
         setProposals(data as Proposal[]);
@@ -154,6 +180,22 @@ const ProposalAdmin = () => {
     }
   };
 
+  const handleApproveUser = async (userId: string) => {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ is_approved: true })
+        .eq('id', userId);
+
+      if (error) throw error;
+
+      toast.success("Usuário aprovado com sucesso!");
+      setPendingUsers(pendingUsers.filter(u => u.id !== userId));
+    } catch (error: any) {
+      toast.error("Erro ao aprovar usuário: " + error.message);
+    }
+  };
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/admin/login");
@@ -180,11 +222,21 @@ const ProposalAdmin = () => {
               />
             </div>
             <div>
-              <h1 className="text-3xl font-bold">Gestão de Propostas</h1>
-              <p className="text-muted-foreground">Studio On Design Dashboard</p>
+              <h1 className="text-3xl font-bold">Studio On Pro</h1>
+              <p className="text-muted-foreground">Gestão de Propostas Comerciais</p>
             </div>
           </div>
           <div className="flex gap-3">
+            {isAdmin && (
+              <Button 
+                variant={showUserManagement ? "default" : "outline"} 
+                onClick={() => setShowUserManagement(!showUserManagement)} 
+                className="gap-2"
+              >
+                <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
+                {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
               <LayoutDashboard className="w-4 h-4" /> Site
             </Button>
@@ -194,7 +246,32 @@ const ProposalAdmin = () => {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {showUserManagement && isAdmin ? (
+          <div className="space-y-8 animate-fade-in">
+            <h2 className="text-2xl font-bold">Usuários Aguardando Aprovação</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {pendingUsers.length === 0 ? (
+                <div className="col-span-full py-12 glass rounded-2xl text-center">
+                  <p className="text-muted-foreground">Nenhum usuário pendente de aprovação.</p>
+                </div>
+              ) : (
+                pendingUsers.map(user => (
+                  <div key={user.id} className="glass p-6 rounded-2xl space-y-4">
+                    <div>
+                      <h4 className="font-bold text-lg">{user.full_name || 'Usuário sem nome'}</h4>
+                      <p className="text-sm text-muted-foreground">ID: {user.id.substring(0, 8)}...</p>
+                    </div>
+                    <Button className="w-full gap-2" onClick={() => handleApproveUser(user.id)}>
+                      <Check className="w-4 h-4" /> Aprovar Cadastro
+                    </Button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
           {/* Form Section */}
           <div className="lg:col-span-2 space-y-8">
             <div className="glass p-8 rounded-3xl glow-border space-y-8">
@@ -355,6 +432,7 @@ const ProposalAdmin = () => {
             </div>
           </div>
         </div>
+      )}
       </div>
     </div>
   );
