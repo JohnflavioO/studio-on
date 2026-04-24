@@ -80,7 +80,7 @@ const ProposalView = () => {
         {`
           @media print {
             @page {
-              margin: 0;
+              margin: 2cm;
               size: A4 portrait;
             }
             html, body {
@@ -100,8 +100,7 @@ const ProposalView = () => {
               display: block !important;
             }
             .page {
-              padding: 1cm;
-              width: 210mm;
+              width: 100%;
               min-height: auto;
               position: relative;
               page-break-after: always;
@@ -110,11 +109,10 @@ const ProposalView = () => {
               flex-direction: column;
               background-color: white !important;
               color: black !important;
+              padding-bottom: 2rem;
             }
             .page:last-child {
               page-break-after: auto;
-              min-height: 0;
-              height: auto;
             }
             .content-block {
               break-inside: avoid;
