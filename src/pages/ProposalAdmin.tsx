@@ -194,8 +194,13 @@ const ProposalAdmin = () => {
   };
 
   const handleGenerate = async () => {
-    if (!clientName || !setupFee || !companyId) {
-      toast.error("Preencha os campos obrigatórios!");
+    if (!clientName) {
+      toast.error("O nome do cliente é obrigatório!");
+      return;
+    }
+
+    if (!companyId) {
+      toast.error("Erro ao identificar empresa. Por favor, recarregue a página.");
       return;
     }
 
