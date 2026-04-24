@@ -14,6 +14,9 @@ const ProposalAdmin = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [companyId, setCompanyId] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [pendingUsers, setPendingUsers] = useState<any[]>([]);
+  const [showUserManagement, setShowUserManagement] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientCompanyName, setClientCompanyName] = useState("");
