@@ -1,18 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { saveProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
-import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search } from "lucide-react";
+import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
 const ProposalAdmin = () => {
   const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [pendingUsers, setPendingUsers] = useState<any[]>([]);
@@ -22,6 +24,11 @@ const ProposalAdmin = () => {
   const [clientCompanyName, setClientCompanyName] = useState("");
   const [serviceType, setServiceType] = useState("Showroom Digital");
   const [description, setDescription] = useState("");
+  const [shortSummary, setShortSummary] = useState("");
+  const [projectObjective, setProjectObjective] = useState("");
+  const [detailedDescription, setDetailedDescription] = useState("");
+  const [additionalNotes, setAdditionalNotes] = useState("");
+  const [projectImages, setProjectImages] = useState<string[]>([]);
   const [setupFee, setSetupFee] = useState("");
   const [monthlyFee, setMonthlyFee] = useState("");
   const [observations, setObservations] = useState("");
