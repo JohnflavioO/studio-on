@@ -70,7 +70,11 @@ const AdminLogin = () => {
         navigate("/admin/propostas");
       }
     } catch (error: any) {
-      toast.error(error.message || "Erro ao realizar login");
+      if (error.message === 'Failed to fetch') {
+        toast.error("Erro de conexão: Não foi possível alcançar o servidor. Verifique sua conexão ou a configuração do Supabase.");
+      } else {
+        toast.error(error.message || "Erro ao realizar login");
+      }
     } finally {
       setLoading(false);
     }
