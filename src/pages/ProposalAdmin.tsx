@@ -193,8 +193,8 @@ const ProposalAdmin = () => {
               />
             </div>
             <div>
-              <h1 className="text-3xl font-bold">Gestão de Propostas</h1>
-              <p className="text-muted-foreground">Studio On Design Dashboard</p>
+              <h1 className="text-3xl font-bold">Studio On Pro</h1>
+              <p className="text-muted-foreground">Gestão de Propostas Comerciais</p>
             </div>
           </div>
           <div className="flex gap-3">
