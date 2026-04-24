@@ -659,17 +659,23 @@ const ProposalAdmin = () => {
                     </div>
                     
                     <div className="flex flex-wrap gap-2 pt-2">
-                      <Button size="sm" variant="secondary" className="flex-1 gap-1" onClick={() => navigate(`/proposta/${p.slug}`)}>
-                        <ExternalLink className="w-3 h-3" /> Ver
+                      <Button size="sm" variant="secondary" className="flex-1 gap-1 h-9" onClick={() => navigate(`/proposta/${p.slug}`)}>
+                        <ExternalLink className="w-3.5 h-3.5" /> Ver
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1 gap-1" onClick={() => handleEdit(p)}>
-                        <Edit2 className="w-3 h-3" /> Editar
+                      <Button size="sm" variant="outline" className="flex-1 gap-1 h-9" onClick={() => handleEdit(p)}>
+                        <Edit2 className="w-3.5 h-3.5" /> Editar
                       </Button>
-                      <Button size="sm" variant="ghost" className="w-10 p-0" onClick={() => {
-                        navigator.clipboard.writeText(`${window.location.origin}/proposta/${p.slug}`);
-                        toast.success("Link copiado!");
-                      }}>
-                        <Copy className="w-3 h-3" />
+                      <Button 
+                        size="sm" 
+                        variant="default" 
+                        className="flex-1 gap-2 bg-primary/90 hover:bg-primary h-9" 
+                        onClick={() => {
+                          const url = `${window.location.origin}/proposta/${p.slug}`;
+                          navigator.clipboard.writeText(url);
+                          toast.success("Link da proposta copiado!");
+                        }}
+                      >
+                        <Copy className="w-3.5 h-3.5" /> Copiar Link
                       </Button>
                     </div>
                     

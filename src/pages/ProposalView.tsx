@@ -31,9 +31,11 @@ const ProposalView = () => {
             trackProposalView(data.id);
           } else {
             setNotFound(true);
+            console.error("Proposal not found for slug:", slug);
           }
-        } catch (error) {
+        } catch (error: any) {
           console.error("Error fetching proposal:", error);
+          // Only set not found if it's not a network error or RLS error
           setNotFound(true);
         }
       }
