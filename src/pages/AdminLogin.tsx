@@ -21,7 +21,6 @@ const AdminLogin = () => {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        // Antes de redirecionar, verificamos se o perfil existe e está aprovado
         const { data: profile } = await supabase
           .from('profiles')
           .select('*')
@@ -29,12 +28,10 @@ const AdminLogin = () => {
           .maybeSingle();
 
         if (profile && 'is_approved' in profile && profile.is_approved === false) {
-          // Se estiver pendente, não redireciona para propostas, fica aqui ou desloga
-          // Para evitar o loop, se ele já está aqui e está pendente, não faz nada
+          setIsPendingApproval(true);
           return;
         }
         
-        // Se não tiver perfil ou estiver aprovado, deixa o ProposalAdmin lidar
         navigate("/admin/propostas");
       }
     };
