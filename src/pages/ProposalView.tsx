@@ -100,9 +100,9 @@ const ProposalView = () => {
               display: block !important;
             }
             .page {
-              padding: 1.5cm;
+              padding: 1cm;
               width: 210mm;
-              min-height: 297mm;
+              min-height: auto;
               position: relative;
               page-break-after: always;
               box-sizing: border-box;
@@ -118,7 +118,7 @@ const ProposalView = () => {
             }
             .content-block {
               break-inside: avoid;
-              margin-bottom: 2rem;
+              margin-bottom: 1.25rem;
             }
             .text-gradient {
               background: none !important;
@@ -359,7 +359,7 @@ const ProposalView = () => {
           <div className="absolute top-16 left-1/2 -translate-x-1/2">
             <img src={logoUrl} alt="Studio On" className="h-14 w-auto brightness-0" />
           </div>
-          <div className="space-y-12">
+          <div className="space-y-8">
             <div className="space-y-4">
               <p className="text-xs font-bold tracking-[0.4em] uppercase opacity-40">Proposta Comercial</p>
               <h1 className="text-7xl font-display font-bold tracking-tighter leading-[0.85] uppercase">
@@ -394,12 +394,12 @@ const ProposalView = () => {
 
         {/* Página 2: Visual & Estratégia */}
         <div className="page">
-          <div className="flex justify-between items-center mb-10 border-b-2 border-black pb-4">
+          <div className="flex justify-between items-center mb-6 border-b-2 border-black pb-4">
             <h2 className="text-xl font-display font-bold uppercase tracking-widest">Conceito & Estratégia</h2>
             <img src={logoUrl} alt="Logo" className="h-6 w-auto brightness-0 opacity-20" />
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mb-12">
+          <div className="grid grid-cols-2 gap-4 mb-8">
             {proposal.project_images && proposal.project_images.length > 0 && (
               <>
                 <div className="col-span-2 aspect-[21/9] overflow-hidden rounded-sm bg-gray-50 border border-gray-100">
@@ -414,7 +414,7 @@ const ProposalView = () => {
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-10">
+          <div className="grid grid-cols-1 gap-6">
             {proposal.project_objective && (
               <div className="content-block mb-0">
                 <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-3">Objetivo do Projeto</h3>
@@ -440,22 +440,22 @@ const ProposalView = () => {
         {/* Página 3: Entregáveis & Observações */}
         {(proposal.items.some(i => i.included) || proposal.additional_notes || proposal.observations) && (
           <div className="page">
-            <div className="flex justify-between items-center mb-10 border-b-2 border-black pb-4">
+            <div className="flex justify-between items-center mb-6 border-b-2 border-black pb-4">
               <h2 className="text-xl font-display font-bold uppercase tracking-widest">Entregáveis & Condições</h2>
               <img src={logoUrl} alt="Logo" className="h-6 w-auto brightness-0 opacity-20" />
             </div>
             
-            <div className="grid grid-cols-2 gap-x-10 gap-y-4 mb-12">
+            <div className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8">
               {proposal.items.filter(i => i.included).map((item, idx) => (
-                <div key={idx} className="flex items-start gap-3 border-b border-gray-100 pb-3">
+                <div key={idx} className="flex items-start gap-3 border-b border-gray-100 pb-2">
                   <Check className="w-3 h-3 mt-1 flex-shrink-0 text-black" />
                   <span className="font-bold text-[11px] uppercase tracking-tight">{item.text}</span>
                 </div>
               ))}
             </div>
-
+            
             {(proposal.additional_notes || proposal.observations) && (
-              <div className="mt-auto">
+              <div className="mt-4">
                 <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-3">Notas Importantes</h3>
                 <div className="text-xs bg-black text-white p-8 rounded-sm whitespace-pre-wrap leading-relaxed">
                   {proposal.additional_notes || proposal.observations}
@@ -467,7 +467,7 @@ const ProposalView = () => {
 
         {/* Página Final: Investimento */}
         <div className="page justify-center items-center text-center">
-          <div className="w-full max-w-2xl space-y-12">
+          <div className="w-full max-w-2xl space-y-8">
             <div className="space-y-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.4em] opacity-40">Proposta Comercial</p>
               <h2 className="text-4xl font-display font-bold uppercase tracking-tight">Investimento</h2>
