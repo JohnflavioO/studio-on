@@ -14,16 +14,213 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      companies: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          is_admin: boolean
+          is_approved: boolean
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          is_admin?: boolean
+          is_approved?: boolean
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          is_admin?: boolean
+          is_approved?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          proposal_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          proposal_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          proposal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_events_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_views: {
+        Row: {
+          created_at: string
+          id: string
+          proposal_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          proposal_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          proposal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_views_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposals: {
+        Row: {
+          client_company_name: string | null
+          client_name: string
+          company_id: string
+          created_at: string
+          description: string | null
+          id: string
+          items: Json
+          monthly_fee: string | null
+          observations: string | null
+          service_type: string | null
+          setup_fee: string | null
+          slug: string
+          status: string
+          stripe_link: string | null
+          whatsapp_link: string | null
+        }
+        Insert: {
+          client_company_name?: string | null
+          client_name: string
+          company_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          items?: Json
+          monthly_fee?: string | null
+          observations?: string | null
+          service_type?: string | null
+          setup_fee?: string | null
+          slug: string
+          status?: string
+          stripe_link?: string | null
+          whatsapp_link?: string | null
+        }
+        Update: {
+          client_company_name?: string | null
+          client_name?: string
+          company_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          items?: Json
+          monthly_fee?: string | null
+          observations?: string | null
+          service_type?: string | null
+          setup_fee?: string | null
+          slug?: string
+          status?: string
+          stripe_link?: string | null
+          whatsapp_link?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      current_user_company_id: { Args: never; Returns: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +347,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
