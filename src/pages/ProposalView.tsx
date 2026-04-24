@@ -8,9 +8,17 @@ import { supabase } from "@/integrations/supabase/client";
 
 const ProposalView = () => {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setHasSession(!!session);
+    });
+  }, []);
 
   useEffect(() => {
     const fetchProposal = async () => {
