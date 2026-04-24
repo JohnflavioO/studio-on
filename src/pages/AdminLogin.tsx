@@ -146,7 +146,22 @@ const AdminLogin = () => {
             <TabsTrigger value="signup">Cadastrar</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="login">
+          {isPendingApproval ? (
+            <div className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-xl text-amber-500 text-sm text-center animate-pulse">
+              Sua conta está aguardando aprovação administrativa. Você receberá acesso em breve.
+              <Button 
+                variant="ghost" 
+                className="w-full mt-4 text-xs h-8 hover:bg-amber-500/10" 
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  setIsPendingApproval(false);
+                }}
+              >
+                Sair da conta
+              </Button>
+            </div>
+          ) : (
+            <TabsContent value="login">
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="email">E-mail</Label>
