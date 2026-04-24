@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap } from "lucide-react";
+import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap, Wallet, PieChart } from "lucide-react";
 
 const products = [
   {
@@ -19,6 +19,7 @@ const products = [
   {
     name: "FidelizaPRO",
     tagline: "Plataforma de fidelização de clientes",
+    isComingSoon: true,
     desc: "Crie programas de pontos, clube de vantagens e campanhas de recompra para transformar clientes em fãs da sua marca.",
     color: "from-violet-500 to-purple-400",
     benefits: [
@@ -28,7 +29,22 @@ const products = [
       { icon: Zap, text: "Automação de relacionamento" },
     ],
     audience: "Para empresas que querem aumentar retenção, recompra e fidelização de clientes.",
-    cta: "Conhecer FidelizaPRO",
+    cta: "Em Breve",
+  },
+  {
+    name: "Kontas",
+    tagline: "Gestão financeira inteligente",
+    desc: "Controle total do seu fluxo de caixa, contas a pagar e receber, e gestão financeira completa para o seu negócio.",
+    color: "from-emerald-500 to-teal-400",
+    link: "https://kontas.lovable.app",
+    benefits: [
+      { icon: Wallet, text: "Gestão de caixa" },
+      { icon: PieChart, text: "Contas a pagar/receber" },
+      { icon: TrendingUp, text: "Relatórios financeiros" },
+      { icon: Target, text: "Metas de economia" },
+    ],
+    audience: "Para empresas que buscam controle financeiro profissional e automatizado.",
+    cta: "Conhecer Kontas",
   },
 ];
 
