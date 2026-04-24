@@ -1,12 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// If credentials are missing, we use placeholder values to prevent the app from crashing
-// but we'll log a warning in the console.
+// Log helpful message for developers
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn('Supabase URL or Anon Key is missing. Check your project settings.');
+  console.error('Supabase credentials missing! Please click the "Connect to Supabase" button in the sidebar to fix this.');
 }
 
 export const supabase = createClient(
