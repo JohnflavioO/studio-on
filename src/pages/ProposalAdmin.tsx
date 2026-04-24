@@ -180,7 +180,22 @@ const ProposalAdmin = () => {
     }
   };
 
-  const handleLogout = async () => {
+  const handleApproveUser = async (userId: string) => {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ is_approved: true })
+        .eq('id', userId);
+
+      if (error) throw error;
+
+      toast.success("Usuário aprovado com sucesso!");
+      setPendingUsers(pendingUsers.filter(u => u.id !== userId));
+    } catch (error: any) {
+      toast.error("Erro ao aprovar usuário: " + error.message);
+    }
+  };
+
     await supabase.auth.signOut();
     navigate("/admin/login");
   };
