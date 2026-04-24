@@ -7,7 +7,15 @@ import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import ProposalView from "./pages/ProposalView.tsx";
 import ProposalAdmin from "./pages/ProposalAdmin.tsx";
+import AdminLogin from "./pages/AdminLogin.tsx";
+import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const isAdmin = localStorage.getItem("studio-on-admin") === "true";
+  if (!isAdmin) return <Navigate to="/admin/login" replace />;
+  return <>{children}</>;
+};
 
 const queryClient = new QueryClient();
 
@@ -20,7 +28,15 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/proposta/:slug" element={<ProposalView />} />
-          <Route path="/admin/propostas" element={<ProposalAdmin />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route 
+            path="/admin/propostas" 
+            element={
+              <ProtectedRoute>
+                <ProposalAdmin />
+              </ProtectedRoute>
+            } 
+          />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
 
