@@ -14,6 +14,7 @@ const AdminLogin = () => {
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isPendingApproval, setIsPendingApproval] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
