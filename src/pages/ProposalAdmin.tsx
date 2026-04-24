@@ -227,6 +227,16 @@ const ProposalAdmin = () => {
             </div>
           </div>
           <div className="flex gap-3">
+            {isAdmin && (
+              <Button 
+                variant={showUserManagement ? "default" : "outline"} 
+                onClick={() => setShowUserManagement(!showUserManagement)} 
+                className="gap-2"
+              >
+                <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
+                {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
               <LayoutDashboard className="w-4 h-4" /> Site
             </Button>
