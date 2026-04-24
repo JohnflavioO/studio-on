@@ -71,12 +71,14 @@ const ProposalView = () => {
         {`
           @media print {
             @page {
-              margin: 2cm;
-              size: A4;
+              margin: 0;
+              size: A4 portrait;
             }
-            body {
+            html, body {
               background: white !important;
               color: black !important;
+              margin: 0;
+              padding: 0;
             }
             .no-print {
               display: none !important;
@@ -84,35 +86,30 @@ const ProposalView = () => {
             .print-only {
               display: block !important;
             }
-            .glass, .glass-strong {
-              background: white !important;
-              border: 1px solid #e5e7eb !important;
-              box-shadow: none !important;
-              backdrop-filter: none !important;
+            .page {
+              padding: 2cm;
+              height: 297mm;
+              width: 210mm;
+              position: relative;
+              page-break-after: always;
+              overflow: hidden;
+              box-sizing: border-box;
+              display: flex;
+              flex-direction: column;
+              background-color: white !important;
               color: black !important;
+            }
+            .page:last-child {
+              page-break-after: auto;
+            }
+            .content-block {
+              break-inside: avoid;
             }
             .text-gradient {
               background: none !important;
               -webkit-text-fill-color: initial !important;
               color: black !important;
               font-weight: bold;
-            }
-            .bg-primary {
-              background-color: #000 !important;
-              color: white !important;
-            }
-            .text-primary {
-              color: #000 !important;
-            }
-            .text-muted-foreground {
-              color: #4b5563 !important;
-            }
-            section {
-              page-break-inside: avoid;
-              margin-bottom: 2rem;
-            }
-            .card {
-              page-break-inside: avoid;
             }
           }
           .print-only {
