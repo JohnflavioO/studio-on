@@ -674,7 +674,7 @@ const ProposalAdmin = () => {
                     </div>
                     
                     <div className="text-[10px] text-muted-foreground/60 flex justify-between pt-2 border-t border-border/30">
-                      <span>{p.service_type}</span>
+                      <span className={p.service_type === "Mídia Design" ? "text-primary font-bold" : ""}>{p.service_type}</span>
                       <span>{new Date(p.created_at).toLocaleDateString()}</span>
                     </div>
                   </div>
