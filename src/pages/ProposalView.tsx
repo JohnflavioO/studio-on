@@ -356,161 +356,160 @@ const ProposalView = () => {
       <div className="print-only">
         {/* Página 1: Capa */}
         <div className="page justify-center text-center">
-          <div className="absolute top-12 left-1/2 -translate-x-1/2">
-            <img src={logoUrl} alt="Studio On" className="h-12 w-auto brightness-0" />
+          <div className="absolute top-16 left-1/2 -translate-x-1/2">
+            <img src={logoUrl} alt="Studio On" className="h-14 w-auto brightness-0" />
           </div>
-          <div className="space-y-8">
-            <p className="text-sm font-bold tracking-[0.3em] uppercase opacity-60">Proposta Comercial</p>
-            <h1 className="text-6xl font-display font-bold tracking-tighter leading-[0.9] uppercase">
-              {proposal.service_type}
-            </h1>
-            <div className="w-24 h-1 bg-black mx-auto"></div>
-            <div className="space-y-2">
-              <p className="text-xl font-medium">Preparado exclusivamente para:</p>
-              <p className="text-4xl font-bold">{proposal.client_name}</p>
+          <div className="space-y-12">
+            <div className="space-y-4">
+              <p className="text-xs font-bold tracking-[0.4em] uppercase opacity-40">Proposta Comercial</p>
+              <h1 className="text-7xl font-display font-bold tracking-tighter leading-[0.85] uppercase">
+                {proposal.service_type}
+              </h1>
+              <div className="w-16 h-1 bg-black mx-auto mt-6"></div>
             </div>
+            
+            <div className="space-y-1 pt-10">
+              <p className="text-sm uppercase tracking-widest opacity-60">Exclusivo para</p>
+              <p className="text-4xl font-display font-bold tracking-tight">{proposal.client_name}</p>
+            </div>
+            
             {proposal.short_summary && (
-              <p className="text-lg text-gray-600 max-w-xl mx-auto mt-12 leading-relaxed">
-                {proposal.short_summary}
-              </p>
+              <div className="max-w-md mx-auto mt-8">
+                <p className="text-base text-gray-500 leading-relaxed font-medium">
+                  {proposal.short_summary}
+                </p>
+              </div>
             )}
           </div>
-          <div className="absolute bottom-12 left-12 right-12 flex justify-between items-end border-t border-gray-100 pt-8">
-            <div className="text-left text-xs space-y-1">
-              <p className="font-bold">STUDIO ON DESIGN</p>
-              <p>Comercial: +55 (11) 9....</p>
+          <div className="absolute bottom-16 left-16 right-16 flex justify-between items-end border-t border-gray-100 pt-8">
+            <div className="text-left text-[10px] space-y-1 opacity-60 uppercase tracking-widest font-bold">
+              <p>Studio On Design</p>
+              <p>Soluções Digitais Premium</p>
             </div>
-            <div className="text-right text-xs">
+            <div className="text-right text-[10px] opacity-60 font-bold">
               <p>{new Date(proposal.created_at).toLocaleDateString('pt-BR')}</p>
             </div>
           </div>
         </div>
 
-        {/* Página 2: Imagens */}
-        {proposal.project_images && proposal.project_images.length > 0 && (
-          <div className="page">
-            <h2 className="text-2xl font-display font-bold mb-8 uppercase tracking-widest border-b-2 border-black pb-4">Conceito Visual</h2>
-            <div className="grid grid-cols-2 gap-4 flex-grow content-start">
-              <div className="col-span-2 aspect-[16/7] overflow-hidden rounded-sm bg-gray-50 border border-gray-100">
-                <img src={proposal.project_images[0]} alt="Ref 1" className="w-full h-full object-cover" />
+        {/* Página 2: Visual & Estratégia */}
+        <div className="page">
+          <div className="flex justify-between items-center mb-10 border-b-2 border-black pb-4">
+            <h2 className="text-xl font-display font-bold uppercase tracking-widest">Conceito & Estratégia</h2>
+            <img src={logoUrl} alt="Logo" className="h-6 w-auto brightness-0 opacity-20" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 mb-12">
+            {proposal.project_images && proposal.project_images.length > 0 && (
+              <>
+                <div className="col-span-2 aspect-[21/9] overflow-hidden rounded-sm bg-gray-50 border border-gray-100">
+                  <img src={proposal.project_images[0]} alt="Ref 1" className="w-full h-full object-cover" />
+                </div>
+                {proposal.project_images.slice(1, 3).map((img, idx) => (
+                  <div key={idx} className="aspect-[16/9] overflow-hidden rounded-sm bg-gray-50 border border-gray-100">
+                    <img src={img} alt={`Ref ${idx + 2}`} className="w-full h-full object-cover" />
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-10">
+            {proposal.project_objective && (
+              <div className="content-block mb-0">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-3">Objetivo do Projeto</h3>
+                <p className="text-lg leading-relaxed font-medium font-display border-l-3 border-black pl-6">
+                  {proposal.project_objective}
+                </p>
               </div>
-              {proposal.project_images.slice(1, 5).map((img, idx) => (
-                <div key={idx} className="aspect-[4/3] overflow-hidden rounded-sm bg-gray-50 border border-gray-100">
-                  <img src={img} alt={`Ref ${idx + 2}`} className="w-full h-full object-cover" />
+            )}
+
+            {proposal.detailed_description && (
+              <div className="content-block">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-3">Escopo Detalhado</h3>
+                <div className="bg-gray-50 p-6 rounded-sm">
+                  <p className="text-sm whitespace-pre-wrap leading-relaxed text-gray-700">
+                    {proposal.detailed_description}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Página 3: Entregáveis & Observações */}
+        {(proposal.items.some(i => i.included) || proposal.additional_notes || proposal.observations) && (
+          <div className="page">
+            <div className="flex justify-between items-center mb-10 border-b-2 border-black pb-4">
+              <h2 className="text-xl font-display font-bold uppercase tracking-widest">Entregáveis & Condições</h2>
+              <img src={logoUrl} alt="Logo" className="h-6 w-auto brightness-0 opacity-20" />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-x-10 gap-y-4 mb-12">
+              {proposal.items.filter(i => i.included).map((item, idx) => (
+                <div key={idx} className="flex items-start gap-3 border-b border-gray-100 pb-3">
+                  <Check className="w-3 h-3 mt-1 flex-shrink-0 text-black" />
+                  <span className="font-bold text-[11px] uppercase tracking-tight">{item.text}</span>
                 </div>
               ))}
             </div>
-            <div className="mt-8 text-xs text-gray-400 italic">
-              * Imagens de referência para visualização do potencial estético e funcional do projeto.
-            </div>
-          </div>
-        )}
 
-        {/* Página 3: Objetivo + Recebíveis */}
-        {(proposal.project_objective || proposal.detailed_description) && (
-          <div className="page">
-            <h2 className="text-2xl font-display font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Estratégia & Entrega</h2>
-            
-            <div className="space-y-12">
-              {proposal.project_objective && (
-                <div className="space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Objetivo Estratégico</h3>
-                  <p className="text-xl leading-relaxed font-medium font-display">
-                    {proposal.project_objective}
-                  </p>
+            {(proposal.additional_notes || proposal.observations) && (
+              <div className="mt-auto">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-3">Notas Importantes</h3>
+                <div className="text-xs bg-black text-white p-8 rounded-sm whitespace-pre-wrap leading-relaxed">
+                  {proposal.additional_notes || proposal.observations}
                 </div>
-              )}
-
-              {proposal.detailed_description && (
-                <div className="space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">O que você vai receber</h3>
-                  <div className="grid grid-cols-1 gap-6">
-                    <div className="bg-gray-50 p-8 border-l-4 border-black">
-                      <p className="whitespace-pre-wrap leading-relaxed">
-                        {proposal.detailed_description}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Página 4: Inclusos + Obs */}
-        {(proposal.items.some(i => i.included) || proposal.additional_notes || proposal.observations) && (
-          <div className="page">
-            <h2 className="text-2xl font-display font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Escopo do Projeto</h2>
-            
-            <div className="flex-grow">
-              <div className="grid grid-cols-2 gap-x-12 gap-y-6">
-                {proposal.items.filter(i => i.included).map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3 border-b border-gray-100 pb-3">
-                    <Check className="w-4 h-4 mt-1 flex-shrink-0" />
-                    <span className="font-medium text-sm">{item.text}</span>
-                  </div>
-                ))}
               </div>
-
-              {(proposal.additional_notes || proposal.observations) && (
-                <div className="mt-16 space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Observações Importantes</h3>
-                  <div className="text-sm bg-gray-50 p-6 rounded-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                    {proposal.additional_notes || proposal.observations}
-                  </div>
-                </div>
-              )}
-            </div>
+            )}
           </div>
         )}
 
-        {/* Página 5: Investimento */}
+        {/* Página Final: Investimento */}
         <div className="page justify-center items-center text-center">
-          <div className="space-y-16 w-full max-w-2xl">
-            <h2 className="text-3xl font-display font-bold uppercase tracking-[0.2em]">Investimento</h2>
+          <div className="w-full max-w-2xl space-y-12">
+            <div className="space-y-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.4em] opacity-40">Proposta Comercial</p>
+              <h2 className="text-4xl font-display font-bold uppercase tracking-tight">Investimento</h2>
+              <div className="w-12 h-1 bg-black mx-auto"></div>
+            </div>
             
-            <div className="grid grid-cols-1 gap-12">
-              <div className="p-12 border-2 border-black rounded-3xl relative overflow-hidden bg-white">
-                <div className="absolute top-0 right-0 bg-black text-white px-6 py-2 text-xs font-bold uppercase tracking-widest">
+            <div className="grid grid-cols-1 gap-6">
+              <div className="p-10 border border-black rounded-sm relative overflow-hidden bg-white">
+                <div className="absolute top-0 right-0 bg-black text-white px-5 py-1.5 text-[10px] font-bold uppercase tracking-widest">
                   Setup
                 </div>
-                <p className="text-sm font-bold uppercase tracking-widest mb-4 opacity-60">Implantação Única</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest mb-4 opacity-40">Implantação Única</p>
                 <div className="flex justify-center items-baseline gap-2">
-                  <span className="text-3xl font-bold font-display">R$</span>
-                  <span className="text-7xl font-display font-black tracking-tighter">{proposal.setup_fee}</span>
+                  <span className="text-2xl font-bold font-display">R$</span>
+                  <span className="text-6xl font-display font-black tracking-tighter">{proposal.setup_fee}</span>
                 </div>
               </div>
 
-              <div className="p-12 border-2 border-gray-100 rounded-3xl relative overflow-hidden bg-gray-50">
-                <div className="absolute top-0 right-0 bg-gray-200 text-black px-6 py-2 text-xs font-bold uppercase tracking-widest">
-                  Recorrente
+              <div className="p-10 border border-gray-100 rounded-sm relative overflow-hidden bg-gray-50">
+                <div className="absolute top-0 right-0 bg-gray-200 text-black px-5 py-1.5 text-[10px] font-bold uppercase tracking-widest">
+                  Mensal
                 </div>
-                <p className="text-sm font-bold uppercase tracking-widest mb-4 opacity-60">Manutenção & Suporte</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest mb-4 opacity-40">Manutenção & Suporte</p>
                 <div className="flex justify-center items-baseline gap-2">
-                  <span className="text-3xl font-bold font-display">R$</span>
-                  <span className="text-7xl font-display font-black tracking-tighter">{proposal.monthly_fee}</span>
-                  <span className="text-xl font-bold text-gray-400">/mês</span>
-                </div>
-                
-                <div className="mt-8 flex justify-center gap-8 text-xs font-bold uppercase opacity-60">
-                  <span className="flex items-center gap-1"><Check className="w-3 h-3" /> Hospedagem</span>
-                  <span className="flex items-center gap-1"><Check className="w-3 h-3" /> Suporte</span>
-                  <span className="flex items-center gap-1"><Check className="w-3 h-3" /> Evolução</span>
+                  <span className="text-2xl font-bold font-display">R$</span>
+                  <span className="text-6xl font-display font-black tracking-tighter">{proposal.monthly_fee}</span>
+                  <span className="text-lg font-bold text-gray-400">/mês</span>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4 pt-12">
-              <p className="text-lg font-bold">Próximos passos:</p>
-              <p className="text-sm text-gray-500 max-w-md mx-auto">
+            <div className="space-y-6 pt-10 border-t border-gray-100">
+              <p className="text-sm font-bold uppercase tracking-widest">Próximos passos</p>
+              <p className="text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
                 Para iniciar o projeto, confirme o aceite desta proposta via WhatsApp. 
-                O faturamento será realizado após a confirmação.
+                Nossa equipe entrará em contato para os trâmites de faturamento e kickoff.
               </p>
             </div>
           </div>
           
-          <div className="absolute bottom-12 text-xs font-bold tracking-widest opacity-40">
-            STUDIO ON DESIGN — PROPOSTA DE {proposal.service_type.toUpperCase()}
+          <div className="absolute bottom-12 text-[9px] font-bold tracking-[0.3em] opacity-20 uppercase">
+            Studio On Design — {proposal.service_type} — {new Date().getFullYear()}
           </div>
         </div>
       </div>
