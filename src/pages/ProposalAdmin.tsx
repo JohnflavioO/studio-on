@@ -48,7 +48,7 @@ const ProposalAdmin = () => {
 
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('company_id, is_approved')
+        .select('company_id, is_approved, is_admin')
         .eq('id', user.id)
         .single();
 
@@ -56,6 +56,16 @@ const ProposalAdmin = () => {
         toast.error("Erro ao carregar perfil.");
         navigate("/admin/login");
         return;
+      }
+
+      setIsAdmin(!!profile.is_admin);
+
+      if (profile.is_admin) {
+        const { data: users } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('is_approved', false);
+        setPendingUsers(users || []);
       }
 
       if (!profile.is_approved) {
