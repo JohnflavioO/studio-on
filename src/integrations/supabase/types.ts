@@ -127,51 +127,66 @@ export type Database = {
       }
       proposals: {
         Row: {
+          additional_notes: string | null
           client_company_name: string | null
           client_name: string
           company_id: string
           created_at: string
           description: string | null
+          detailed_description: string | null
           id: string
           items: Json
           monthly_fee: string | null
           observations: string | null
+          project_images: string[] | null
+          project_objective: string | null
           service_type: string | null
           setup_fee: string | null
+          short_summary: string | null
           slug: string
           status: string
           stripe_link: string | null
           whatsapp_link: string | null
         }
         Insert: {
+          additional_notes?: string | null
           client_company_name?: string | null
           client_name: string
           company_id: string
           created_at?: string
           description?: string | null
+          detailed_description?: string | null
           id?: string
           items?: Json
           monthly_fee?: string | null
           observations?: string | null
+          project_images?: string[] | null
+          project_objective?: string | null
           service_type?: string | null
           setup_fee?: string | null
+          short_summary?: string | null
           slug: string
           status?: string
           stripe_link?: string | null
           whatsapp_link?: string | null
         }
         Update: {
+          additional_notes?: string | null
           client_company_name?: string | null
           client_name?: string
           company_id?: string
           created_at?: string
           description?: string | null
+          detailed_description?: string | null
           id?: string
           items?: Json
           monthly_fee?: string | null
           observations?: string | null
+          project_images?: string[] | null
+          project_objective?: string | null
           service_type?: string | null
           setup_fee?: string | null
+          short_summary?: string | null
           slug?: string
           status?: string
           stripe_link?: string | null
