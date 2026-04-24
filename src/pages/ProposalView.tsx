@@ -144,15 +144,26 @@ const ProposalView = () => {
       </div>
 
       <div className="no-print">
-        <header className="container mx-auto py-8 flex justify-between items-center border-b border-border/50 px-6">
-          <div className="flex items-center gap-3">
+        <header className="container mx-auto py-8 flex flex-col md:flex-row justify-between items-center gap-6 border-b border-border/50 px-6">
+          <div className="flex items-center gap-4">
+            {hasSession && (
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="gap-2 text-muted-foreground hover:text-primary transition-colors no-print"
+                onClick={() => navigate('/admin/propostas')}
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Dashboard
+              </Button>
+            )}
             <img 
               src={logoUrl} 
               alt="Studio On Design"
               className="h-10 w-auto"
             />
           </div>
-          <div className="flex flex-col items-end gap-1">
+          <div className="flex flex-col items-center md:items-end gap-1">
             <div className="text-xs font-medium px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full uppercase tracking-wider">
               Proposta Exclusiva
             </div>
