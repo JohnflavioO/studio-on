@@ -177,13 +177,15 @@ const ProposalView = () => {
                 </div>
 
                 <div className="space-y-3 pt-8">
-                  <Button 
-                    className="w-full h-14 text-lg font-bold bg-gradient-primary hover:shadow-lg hover:shadow-primary/20 transition-all group"
-                    onClick={() => proposal.stripe_link && handleAction('click_stripe', proposal.stripe_link)}
-                  >
-                    Contratar agora
-                    <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </Button>
+                  {proposal.stripe_link && (
+                    <Button 
+                      className="w-full h-14 text-lg font-bold bg-gradient-primary hover:shadow-lg hover:shadow-primary/20 transition-all group"
+                      onClick={() => handleAction('click_stripe', proposal.stripe_link)}
+                    >
+                      Contratar agora
+                      <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                  )}
                   
                   <Button 
                     variant="outline" 
@@ -195,10 +197,12 @@ const ProposalView = () => {
                   </Button>
                 </div>
 
-                <div className="flex items-center justify-center gap-2 text-[10px] text-muted-foreground uppercase tracking-[0.2em] mt-4">
-                  <CreditCard className="w-3 h-3" />
-                  Pagamento Seguro via Stripe
-                </div>
+                {proposal.stripe_link && (
+                  <div className="flex items-center justify-center gap-2 text-[10px] text-muted-foreground uppercase tracking-[0.2em] mt-4">
+                    <CreditCard className="w-3 h-3" />
+                    Pagamento Seguro via Stripe
+                  </div>
+                )}
               </div>
             </div>
 

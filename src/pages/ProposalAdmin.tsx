@@ -415,7 +415,7 @@ const ProposalAdmin = () => {
                     Links & Obs
                   </h3>
                   <div className="space-y-4">
-                    <Input placeholder="Link Stripe" value={stripeLink} onChange={e => setStripeLink(e.target.value)} />
+                    <Input placeholder="Link Stripe (Opcional)" value={stripeLink} onChange={e => setStripeLink(e.target.value)} />
                     <Input placeholder="Link WhatsApp" value={whatsappLink} onChange={e => setWhatsappLink(e.target.value)} />
                   </div>
                 </div>

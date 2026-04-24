@@ -18,8 +18,8 @@ export interface Proposal {
   setup_fee: string;
   monthly_fee: string;
   observations: string;
-  stripe_link: string;
-  whatsapp_link: string;
+  stripe_link: string | null;
+  whatsapp_link: string | null;
   status: 'draft' | 'sent' | 'accepted';
   created_at: string;
 }
