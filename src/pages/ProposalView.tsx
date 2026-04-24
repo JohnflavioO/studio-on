@@ -1,9 +1,10 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { getProposalBySlug, trackProposalView, trackProposalEvent, Proposal } from "@/lib/proposals";
 import { Button } from "@/components/ui/button";
-import { Check, MessageCircle, ArrowRight, Download, Copy, Calendar, Info, Target, Layout, ShieldCheck } from "lucide-react";
+import { Check, MessageCircle, ArrowRight, Download, Copy, Calendar, Info, Target, Layout, ShieldCheck, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const ProposalView = () => {
   const { slug } = useParams();
