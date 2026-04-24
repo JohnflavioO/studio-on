@@ -61,6 +61,9 @@ const Header = () => {
         </nav>
 
         <div className="hidden lg:flex items-center gap-3">
+          <Link to="/admin/login" className="p-2 text-muted-foreground hover:text-foreground transition-colors" title="Área Restrita">
+            <User className="w-4 h-4" />
+          </Link>
           <Button variant="hero-outline" size="sm" asChild>
             <a href="https://wa.me/5585999132494?text=Olá, vim do site e gostaria de um orçamento" target="_blank" rel="noopener">
               <MessageCircle className="w-4 h-4" />
@@ -72,13 +75,18 @@ const Header = () => {
           </Button>
         </div>
 
-        <button
-          className="lg:hidden text-foreground p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-        >
-          {menuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="flex lg:hidden items-center gap-2">
+          <Link to="/admin/login" className="p-2 text-muted-foreground hover:text-foreground transition-colors" title="Área Restrita">
+            <User className="w-5 h-5" />
+          </Link>
+          <button
+            className="text-foreground p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          >
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
