@@ -171,6 +171,11 @@ const ProposalAdmin = () => {
     setClientCompanyName("");
     setServiceType("Showroom Digital");
     setDescription("");
+    setShortSummary("");
+    setProjectObjective("");
+    setDetailedDescription("");
+    setAdditionalNotes("");
+    setProjectImages([]);
     setSetupFee("");
     setMonthlyFee("");
     setObservations("");
@@ -191,6 +196,11 @@ const ProposalAdmin = () => {
     setClientCompanyName(proposal.client_company_name);
     setServiceType(proposal.service_type);
     setDescription(proposal.description);
+    setShortSummary(proposal.short_summary || "");
+    setProjectObjective(proposal.project_objective || "");
+    setDetailedDescription(proposal.detailed_description || "");
+    setAdditionalNotes(proposal.additional_notes || "");
+    setProjectImages(proposal.project_images || []);
     setSetupFee(proposal.setup_fee);
     setMonthlyFee(proposal.monthly_fee);
     setObservations(proposal.observations || "");
@@ -198,6 +208,50 @@ const ProposalAdmin = () => {
     setWhatsappLink(proposal.whatsapp_link || "");
     setItems(proposal.items);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
+    if (projectImages.length + files.length > 5) {
+      toast.error("Limite de 5 imagens atingido!");
+      return;
+    }
+
+    setUploading(true);
+    const newImages = [...projectImages];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
+      const filePath = `proposals/${fileName}`;
+
+      try {
+        const { error: uploadError } = await supabase.storage
+          .from('proposal-images')
+          .upload(filePath, file);
+
+        if (uploadError) throw uploadError;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('proposal-images')
+          .getPublicUrl(filePath);
+
+        newImages.push(publicUrl);
+      } catch (error: any) {
+        toast.error(`Erro ao subir imagem: ${error.message}`);
+      }
+    }
+
+    setProjectImages(newImages);
+    setUploading(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const removeImage = (index: number) => {
+    setProjectImages(projectImages.filter((_, i) => i !== index));
   };
 
   const handleGenerate = async () => {
@@ -223,6 +277,11 @@ const ProposalAdmin = () => {
       client_company_name: clientCompanyName,
       service_type: serviceType,
       description,
+      short_summary: shortSummary,
+      project_objective: projectObjective,
+      detailed_description: detailedDescription,
+      additional_notes: additionalNotes,
+      project_images: projectImages,
       items,
       setup_fee: setupFee,
       monthly_fee: monthlyFee,
