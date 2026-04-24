@@ -161,86 +161,89 @@ const AdminLogin = () => {
               </Button>
             </div>
           ) : (
-            <TabsContent value="login">
-            <form onSubmit={handleLogin} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="email">E-mail</Label>
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="seu@email.com" 
-                  value={email} 
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Senha</Label>
-                <Input 
-                  id="password" 
-                  type="password" 
-                  placeholder="••••••••" 
-                  value={password} 
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <Button type="submit" disabled={loading} className="w-full h-12 bg-gradient-primary font-bold">
-                {loading ? "CARREGANDO..." : "ENTRAR NO PAINEL"}
-              </Button>
-            </form>
-          </TabsContent>
+            <>
+              <TabsContent value="login">
+                <form onSubmit={handleLogin} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">E-mail</Label>
+                    <Input 
+                      id="email" 
+                      type="email" 
+                      placeholder="seu@email.com" 
+                      value={email} 
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Senha</Label>
+                    <Input 
+                      id="password" 
+                      type="password" 
+                      placeholder="••••••••" 
+                      value={password} 
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit" disabled={loading} className="w-full h-12 bg-gradient-primary font-bold">
+                    {loading ? "CARREGANDO..." : "ENTRAR NO PAINEL"}
+                  </Button>
+                </form>
+              </TabsContent>
 
-          <TabsContent value="signup">
-            <form onSubmit={handleSignUp} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nome Completo</Label>
-                <Input 
-                  id="name" 
-                  placeholder="Seu nome" 
-                  value={fullName} 
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="company">Nome da Sua Empresa</Label>
-                <Input 
-                  id="company" 
-                  placeholder="Nome da sua agência/negócio" 
-                  value={companyName} 
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email-signup">E-mail</Label>
-                <Input 
-                  id="email-signup" 
-                  type="email" 
-                  placeholder="seu@email.com" 
-                  value={email} 
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password-signup">Senha</Label>
-                <Input 
-                  id="password-signup" 
-                  type="password" 
-                  placeholder="••••••••" 
-                  value={password} 
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <Button type="submit" disabled={loading} className="w-full h-12 bg-secondary font-bold gap-2">
-                <UserPlus className="w-5 h-5" />
-                {loading ? "CRIANDO CONTA..." : "CRIAR MINHA CONTA"}
-              </Button>
-            </form>
-          </TabsContent>
+              <TabsContent value="signup">
+                <form onSubmit={handleSignUp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Nome Completo</Label>
+                    <Input 
+                      id="name" 
+                      placeholder="Seu nome" 
+                      value={fullName} 
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="company">Nome da Sua Empresa</Label>
+                    <Input 
+                      id="company" 
+                      placeholder="Nome da sua agência/negócio" 
+                      value={companyName} 
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email-signup">E-mail</Label>
+                    <Input 
+                      id="email-signup" 
+                      type="email" 
+                      placeholder="seu@email.com" 
+                      value={email} 
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password-signup">Senha</Label>
+                    <Input 
+                      id="password-signup" 
+                      type="password" 
+                      placeholder="••••••••" 
+                      value={password} 
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit" disabled={loading} className="w-full h-12 bg-secondary font-bold gap-2">
+                    <UserPlus className="w-5 h-5" />
+                    {loading ? "CRIANDO CONTA..." : "CRIAR MINHA CONTA"}
+                  </Button>
+                </form>
+              </TabsContent>
+            </>
+          )}
         </Tabs>
       </div>
     </div>
