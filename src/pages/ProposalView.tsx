@@ -57,11 +57,12 @@ const ProposalView = () => {
       </div>
 
       <header className="container mx-auto py-8 flex justify-between items-center border-b border-border/50 px-6">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center font-bold text-white shadow-lg shadow-primary/20">
-            SO
-          </div>
-          <span className="font-bold text-xl tracking-tight">STUDIO ON</span>
+        <div className="flex items-center gap-3">
+          <img 
+            src="https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png" 
+            alt="Studio On Design"
+            className="h-10 w-auto"
+          />
         </div>
         <div className="text-xs font-medium px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full animate-pulse uppercase tracking-wider">
           Proposta Exclusiva
