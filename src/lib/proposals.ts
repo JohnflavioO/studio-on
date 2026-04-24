@@ -14,6 +14,11 @@ export interface Proposal {
   client_company_name: string;
   service_type: string;
   description: string;
+  short_summary?: string;
+  project_objective?: string;
+  detailed_description?: string;
+  additional_notes?: string;
+  project_images?: string[];
   items: ProposalItem[];
   setup_fee: string;
   monthly_fee: string;
