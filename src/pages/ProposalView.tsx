@@ -100,9 +100,9 @@ const ProposalView = () => {
               display: block !important;
             }
             .page {
-              padding: 1.5cm;
+              padding: 1cm;
               width: 210mm;
-              min-height: 297mm;
+              min-height: 280mm;
               position: relative;
               page-break-after: always;
               box-sizing: border-box;
