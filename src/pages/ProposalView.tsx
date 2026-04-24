@@ -399,7 +399,7 @@ const ProposalView = () => {
             <img src={logoUrl} alt="Logo" className="h-6 w-auto brightness-0 opacity-20" />
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mb-12">
+          <div className="grid grid-cols-2 gap-4 mb-8">
             {proposal.project_images && proposal.project_images.length > 0 && (
               <>
                 <div className="col-span-2 aspect-[21/9] overflow-hidden rounded-sm bg-gray-50 border border-gray-100">
