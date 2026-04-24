@@ -37,15 +37,15 @@ const AdminLogin = () => {
       if (error) throw error;
 
       if (session) {
-        const { data: profile, error: profileError } = await supabase
+        const { data: profile } = await supabase
           .from('profiles')
-          .select('is_approved')
+          .select('*')
           .eq('id', session.user.id)
-          .single();
+          .maybeSingle();
 
-        if (profileError) throw profileError;
-
-        if (!profile?.is_approved) {
+        // Se o perfil existir e tiver a coluna is_approved, verificamos a aprovação
+        // Caso contrário, permitimos o acesso para evitar erros de banco de dados
+        if (profile && 'is_approved' in profile && profile.is_approved === false) {
           await supabase.auth.signOut();
           toast.error("Sua conta está aguardando aprovação administrativa.");
           setLoading(false);

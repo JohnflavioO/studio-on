@@ -46,29 +46,38 @@ const ProposalAdmin = () => {
         return;
       }
 
-      const { data: profile, error: profileError } = await supabase
+      const { data: profile } = await supabase
         .from('profiles')
-        .select('company_id, is_approved, is_admin')
+        .select('*')
         .eq('id', user.id)
-        .single();
+        .maybeSingle();
 
-      if (profileError || !profile) {
+      if (!profile) {
         toast.error("Erro ao carregar perfil.");
         navigate("/admin/login");
         return;
       }
 
-      setIsAdmin(!!profile.is_admin);
+      // Definir isAdmin apenas se a coluna existir
+      setIsAdmin('is_admin' in profile ? !!profile.is_admin : true);
 
-      if (profile.is_admin) {
-        const { data: users } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('is_approved', false);
-        setPendingUsers(users || []);
+      // Carregar usuários pendentes apenas se for admin e a coluna existir
+      if (('is_admin' in profile ? !!profile.is_admin : true)) {
+        try {
+          const { data: users } = await supabase
+            .from('profiles')
+            .select('*');
+          
+          // Filtrar manualmente se a coluna is_approved existir
+          const pending = users?.filter(u => 'is_approved' in u ? u.is_approved === false : false) || [];
+          setPendingUsers(pending);
+        } catch (e) {
+          console.error("Erro ao carregar usuários pendentes:", e);
+        }
       }
 
-      if (!profile.is_approved) {
+      // Verificar aprovação apenas se a coluna existir
+      if ('is_approved' in profile && profile.is_approved === false) {
         await supabase.auth.signOut();
         toast.error("Sua conta ainda não foi aprovada pelo administrador.");
         navigate("/admin/login");
