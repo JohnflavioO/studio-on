@@ -359,7 +359,7 @@ const ProposalView = () => {
           <div className="absolute top-16 left-1/2 -translate-x-1/2">
             <img src={logoUrl} alt="Studio On" className="h-14 w-auto brightness-0" />
           </div>
-          <div className="space-y-12">
+          <div className="space-y-8">
             <div className="space-y-4">
               <p className="text-xs font-bold tracking-[0.4em] uppercase opacity-40">Proposta Comercial</p>
               <h1 className="text-7xl font-display font-bold tracking-tighter leading-[0.85] uppercase">
