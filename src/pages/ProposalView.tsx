@@ -396,58 +396,62 @@ const ProposalView = () => {
         )}
 
         {/* Página 3: Objetivo + Recebíveis */}
-        <div className="page">
-          <h2 className="text-2xl font-display font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Estratégia & Entrega</h2>
-          
-          <div className="space-y-12">
-            {proposal.project_objective && (
-              <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Objetivo Estratégico</h3>
-                <p className="text-xl leading-relaxed font-medium font-display">
-                  {proposal.project_objective}
-                </p>
-              </div>
-            )}
+        {(proposal.project_objective || proposal.detailed_description) && (
+          <div className="page">
+            <h2 className="text-2xl font-display font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Estratégia & Entrega</h2>
+            
+            <div className="space-y-12">
+              {proposal.project_objective && (
+                <div className="space-y-4">
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Objetivo Estratégico</h3>
+                  <p className="text-xl leading-relaxed font-medium font-display">
+                    {proposal.project_objective}
+                  </p>
+                </div>
+              )}
 
-            <div className="space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">O que você vai receber</h3>
-              <div className="grid grid-cols-1 gap-6">
-                {proposal.detailed_description && (
-                  <div className="bg-gray-50 p-8 border-l-4 border-black">
-                    <p className="whitespace-pre-wrap leading-relaxed">
-                      {proposal.detailed_description}
-                    </p>
+              {proposal.detailed_description && (
+                <div className="space-y-4">
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">O que você vai receber</h3>
+                  <div className="grid grid-cols-1 gap-6">
+                    <div className="bg-gray-50 p-8 border-l-4 border-black">
+                      <p className="whitespace-pre-wrap leading-relaxed">
+                        {proposal.detailed_description}
+                      </p>
+                    </div>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
-        </div>
+        )}
 
         {/* Página 4: Inclusos + Obs */}
-        <div className="page">
-          <h2 className="text-2xl font-display font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Escopo do Projeto</h2>
-          
-          <div className="flex-grow">
-            <div className="grid grid-cols-2 gap-x-12 gap-y-6">
-              {proposal.items.filter(i => i.included).map((item, idx) => (
-                <div key={idx} className="flex items-start gap-3 border-b border-gray-100 pb-3">
-                  <Check className="w-4 h-4 mt-1 flex-shrink-0" />
-                  <span className="font-medium text-sm">{item.text}</span>
-                </div>
-              ))}
-            </div>
-
-            {(proposal.additional_notes || proposal.observations) && (
-              <div className="mt-16 space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Observações Importantes</h3>
-                <div className="text-sm bg-gray-50 p-6 rounded-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                  {proposal.additional_notes || proposal.observations}
-                </div>
+        {(proposal.items.some(i => i.included) || proposal.additional_notes || proposal.observations) && (
+          <div className="page">
+            <h2 className="text-2xl font-display font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Escopo do Projeto</h2>
+            
+            <div className="flex-grow">
+              <div className="grid grid-cols-2 gap-x-12 gap-y-6">
+                {proposal.items.filter(i => i.included).map((item, idx) => (
+                  <div key={idx} className="flex items-start gap-3 border-b border-gray-100 pb-3">
+                    <Check className="w-4 h-4 mt-1 flex-shrink-0" />
+                    <span className="font-medium text-sm">{item.text}</span>
+                  </div>
+                ))}
               </div>
-            )}
+
+              {(proposal.additional_notes || proposal.observations) && (
+                <div className="mt-16 space-y-4">
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Observações Importantes</h3>
+                  <div className="text-sm bg-gray-50 p-6 rounded-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
+                    {proposal.additional_notes || proposal.observations}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Página 5: Investimento */}
         <div className="page justify-center items-center text-center">
