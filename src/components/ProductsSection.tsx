@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap } from "lucide-react";
+import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap, Wallet, PieChart } from "lucide-react";
 
 const products = [
   {
@@ -19,6 +19,7 @@ const products = [
   {
     name: "FidelizaPRO",
     tagline: "Plataforma de fidelização de clientes",
+    isComingSoon: true,
     desc: "Crie programas de pontos, clube de vantagens e campanhas de recompra para transformar clientes em fãs da sua marca.",
     color: "from-violet-500 to-purple-400",
     benefits: [
@@ -28,7 +29,22 @@ const products = [
       { icon: Zap, text: "Automação de relacionamento" },
     ],
     audience: "Para empresas que querem aumentar retenção, recompra e fidelização de clientes.",
-    cta: "Conhecer FidelizaPRO",
+    cta: "Em Breve",
+  },
+  {
+    name: "Kontas",
+    tagline: "Gestão financeira inteligente",
+    desc: "Controle total do seu fluxo de caixa, contas a pagar e receber, e gestão financeira completa para o seu negócio.",
+    color: "from-emerald-500 to-teal-400",
+    link: "https://kontas.lovable.app",
+    benefits: [
+      { icon: Wallet, text: "Gestão de caixa" },
+      { icon: PieChart, text: "Contas a pagar/receber" },
+      { icon: TrendingUp, text: "Relatórios financeiros" },
+      { icon: Target, text: "Metas de economia" },
+    ],
+    audience: "Para empresas que buscam controle financeiro profissional e automatizado.",
+    cta: "Conhecer Kontas",
   },
 ];
 
@@ -49,49 +65,58 @@ const ProductsSection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {products.map((p) => (
-            <div key={p.name} className="group glass rounded-2xl sm:rounded-3xl overflow-hidden hover:border-primary/30 transition-all duration-500 hover:-translate-y-2">
+            <div key={p.name} className="group glass rounded-2xl sm:rounded-3xl overflow-hidden hover:border-primary/30 transition-all duration-500 hover:-translate-y-2 flex flex-col">
               {/* Gradient bar */}
               <div className={`h-1 bg-gradient-to-r ${p.color}`} />
               
-              <div className="p-5 sm:p-8 lg:p-10">
+              <div className="p-5 sm:p-8 flex-1 flex flex-col">
                 <div className="mb-4 sm:mb-6">
-                  <h3 className="font-display text-xl sm:text-2xl md:text-3xl font-bold mb-1 sm:mb-2">{p.name}</h3>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <h3 className="font-display text-xl sm:text-2xl font-bold">{p.name}</h3>
+                    {p.isComingSoon && (
+                      <span className="text-[10px] uppercase tracking-wider bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold shrink-0">
+                        Em Breve
+                      </span>
+                    )}
+                  </div>
                   <p className="text-primary font-medium text-xs sm:text-sm">{p.tagline}</p>
                 </div>
 
-                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-6 sm:mb-8">{p.desc}</p>
+                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-6 sm:mb-8 flex-1">{p.desc}</p>
 
-                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
                   {p.benefits.map((b) => (
                     <div key={b.text} className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                         <b.icon className="w-4 h-4 text-primary" />
                       </div>
-                      <span className="text-sm font-medium">{b.text}</span>
+                      <span className="text-xs sm:text-sm font-medium">{b.text}</span>
                     </div>
                   ))}
                 </div>
 
                 <div className="bg-secondary/50 rounded-xl p-3.5 sm:p-4 mb-6 sm:mb-8">
-                  <p className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">Ideal para:</span> {p.audience}
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    <span className="font-semibold text-foreground text-xs sm:text-sm">Ideal para:</span> {p.audience}
                   </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Button variant="hero" size="lg" className="flex-1 min-h-[48px]" asChild>
-                    <a href={`https://wa.me/5585999132494?text=Olá, quero saber mais sobre o ${p.name}`} target="_blank" rel="noopener">
+                <div className="flex flex-col gap-3 mt-auto">
+                  <Button variant="hero" size="lg" className="w-full min-h-[48px]" asChild>
+                    <a href={p.link || `https://wa.me/5585999132494?text=Olá, quero saber mais sobre o ${p.name}`} target="_blank" rel="noopener">
                       {p.cta}
                       <ArrowRight className="w-4 h-4" />
                     </a>
                   </Button>
-                  <Button variant="hero-outline" size="lg" className="min-h-[48px]" asChild>
-                    <a href={`https://wa.me/5585999132494?text=Olá, gostaria de uma demonstração do ${p.name}`} target="_blank" rel="noopener">
-                      Demonstração
-                    </a>
-                  </Button>
+                  {!p.isComingSoon && (
+                    <Button variant="hero-outline" size="lg" className="w-full min-h-[48px]" asChild>
+                      <a href={p.link || `https://wa.me/5585999132494?text=Olá, gostaria de uma demonstração do ${p.name}`} target="_blank" rel="noopener">
+                        Demonstração
+                      </a>
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
