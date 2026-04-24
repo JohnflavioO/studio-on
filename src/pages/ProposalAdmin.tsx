@@ -180,7 +180,7 @@ const ProposalAdmin = () => {
     setMonthlyFee("");
     setObservations("");
     setStripeLink("");
-    setWhatsappLink("https://wa.me/55...");
+    setWhatsappLink("https://wa.me/5585999132494");
     setItems([
       { id: "1", text: "Design Premium e Exclusivo", included: true },
       { id: "2", text: "Desenvolvimento Low-code de alta performance", included: true },
@@ -188,6 +188,38 @@ const ProposalAdmin = () => {
       { id: "4", text: "Otimização SEO (Google)", included: true },
       { id: "5", text: "Suporte prioritário 24/7", included: false },
     ]);
+  };
+
+  const applyPreset = (type: 'showroom' | 'midia') => {
+    if (type === 'showroom') {
+      setServiceType("Showroom Digital");
+      setShortSummary("Transformamos sua vitrine física em uma experiência digital de alto impacto, capturando leads e automatizando suas vendas.");
+      setProjectObjective("Criar uma plataforma de vendas online de alta performance, com design exclusivo e foco em conversão.");
+      setSetupFee("997");
+      setMonthlyFee("297");
+      setItems([
+        { id: "1", text: "Design Premium e Exclusivo", included: true },
+        { id: "2", text: "Desenvolvimento Low-code de alta performance", included: true },
+        { id: "3", text: "Integração com CRM", included: true },
+        { id: "4", text: "Otimização SEO (Google)", included: true },
+        { id: "5", text: "Suporte prioritário 24/7", included: false },
+      ]);
+    } else {
+      setServiceType("Mídia Design");
+      setShortSummary("Fortalecemos sua presença digital com identidade, consistência e estratégia visual profissional para suas redes sociais.");
+      setProjectObjective("Gerar autoridade e conexão com seu público através de um design estratégico e presença constante nas redes.");
+      setSetupFee("249");
+      setMonthlyFee("369");
+      setItems([
+        { id: "1", text: "Design Estratégico de Posts (Feed)", included: true },
+        { id: "2", text: "Criação de Stories Engajadores", included: true },
+        { id: "3", text: "Identidade Visual e Padronização do Perfil", included: true },
+        { id: "4", text: "BIO Estratégica com Links Otimizados", included: true },
+        { id: "5", text: "Automação de DMs (Opcional)", included: false },
+        { id: "6", text: "Relatório de Performance Mensal", included: false },
+      ]);
+    }
+    toast.info(`Preset "${type === 'showroom' ? 'Showroom Digital' : 'Mídia Design'}" aplicado!`);
   };
 
   const handleEdit = (proposal: Proposal) => {
@@ -410,8 +442,27 @@ const ProposalAdmin = () => {
                   {editingId ? <Edit2 className="w-6 h-6 text-primary" /> : <Plus className="w-6 h-6 text-primary" />}
                   {editingId ? "Editar Proposta" : "Nova Proposta"}
                 </h2>
-                {editingId && (
+                {editingId ? (
                   <Button variant="ghost" onClick={handleReset}>Cancelar Edição</Button>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="text-[10px] h-8"
+                      onClick={() => applyPreset('showroom')}
+                    >
+                      Preset Showroom
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="text-[10px] h-8 border-primary/50 text-primary hover:bg-primary/10"
+                      onClick={() => applyPreset('midia')}
+                    >
+                      Preset Mídia Design
+                    </Button>
+                  </div>
                 )}
               </div>
 
@@ -623,7 +674,7 @@ const ProposalAdmin = () => {
                     </div>
                     
                     <div className="text-[10px] text-muted-foreground/60 flex justify-between pt-2 border-t border-border/30">
-                      <span>{p.service_type}</span>
+                      <span className={p.service_type === "Mídia Design" ? "text-primary font-bold" : ""}>{p.service_type}</span>
                       <span>{new Date(p.created_at).toLocaleDateString()}</span>
                     </div>
                   </div>
