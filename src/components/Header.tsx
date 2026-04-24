@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, MessageCircle } from "lucide-react";
+import { Menu, X, MessageCircle, User } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const navLinks = [
   { label: "Início", href: "#inicio" },
