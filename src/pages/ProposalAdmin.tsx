@@ -432,20 +432,90 @@ const ProposalAdmin = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="space-y-2 h-full flex flex-col">
-                    <Label>Descrição Curta</Label>
+                  <div className="space-y-2">
+                    <Label>Resumo curto da proposta (Max 280 carac.)</Label>
                     <Textarea 
-                      placeholder="Descreva brevemente o projeto..." 
-                      className="flex-1 min-h-[140px]"
-                      value={description} 
-                      onChange={e => setDescription(e.target.value)} 
+                      placeholder="Um resumo matador para a capa..." 
+                      maxLength={280}
+                      className="min-h-[100px]"
+                      value={shortSummary} 
+                      onChange={e => setShortSummary(e.target.value)} 
                     />
+                    <p className="text-[10px] text-right text-muted-foreground">{shortSummary.length}/280</p>
                   </div>
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label>Objetivo do projeto</Label>
+                  <Textarea 
+                    placeholder="O que o cliente busca alcançar?" 
+                    className="min-h-[120px]"
+                    value={projectObjective} 
+                    onChange={e => setProjectObjective(e.target.value)} 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Descrição detalhada</Label>
+                  <Textarea 
+                    placeholder="Detalhes técnicos, metodologia, etc..." 
+                    className="min-h-[120px]"
+                    value={detailedDescription} 
+                    onChange={e => setDetailedDescription(e.target.value)} 
+                  />
+                </div>
+              </div>
+
               <div className="space-y-4">
-                <Label className="text-lg font-bold">Itens da Proposta</Label>
+                <div className="flex justify-between items-center">
+                  <Label className="text-lg font-bold flex items-center gap-2">
+                    <ImageIcon className="w-5 h-5 text-primary" />
+                    Imagens do Projeto (Máx 5)
+                  </Label>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading || projectImages.length >= 5}
+                    className="gap-2"
+                  >
+                    {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                    Upload
+                  </Button>
+                  <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    className="hidden" 
+                    accept="image/jpeg,image/png,image/webp" 
+                    multiple 
+                    onChange={handleFileUpload}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                  {projectImages.map((img, index) => (
+                    <div key={index} className="relative aspect-video rounded-xl overflow-hidden border border-border group">
+                      <img src={img} alt={`Preview ${index}`} className="w-full h-full object-cover" />
+                      <button 
+                        onClick={() => removeImage(index)}
+                        className="absolute top-1 right-1 bg-destructive text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                  {projectImages.length === 0 && (
+                    <div className="col-span-full py-8 border-2 border-dashed border-border rounded-2xl flex flex-col items-center justify-center text-muted-foreground">
+                      <ImageIcon className="w-8 h-8 mb-2 opacity-20" />
+                      <p className="text-sm">Nenhuma imagem adicionada</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <Label className="text-lg font-bold">Itens da Proposta (O que está incluso)</Label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {items.map(item => (
                     <div key={item.id} className="flex items-center gap-3 p-3 bg-secondary/20 rounded-xl border border-border/50">
