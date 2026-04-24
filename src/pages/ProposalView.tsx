@@ -147,6 +147,10 @@ const ProposalView = () => {
             <div className="text-xs font-medium px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full uppercase tracking-wider">
               Proposta Exclusiva
             </div>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-1 opacity-70">
+              <Calendar className="w-3 h-3" />
+              {new Date(proposal.created_at).toLocaleDateString('pt-BR')}
+            </div>
           </div>
         </header>
 
