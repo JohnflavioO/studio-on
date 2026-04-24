@@ -17,11 +17,27 @@ const AdminLogin = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
       if (session) {
+        // Antes de redirecionar, verificamos se o perfil existe e está aprovado
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .maybeSingle();
+
+        if (profile && 'is_approved' in profile && profile.is_approved === false) {
+          // Se estiver pendente, não redireciona para propostas, fica aqui ou desloga
+          // Para evitar o loop, se ele já está aqui e está pendente, não faz nada
+          return;
+        }
+        
+        // Se não tiver perfil ou estiver aprovado, deixa o ProposalAdmin lidar
         navigate("/admin/propostas");
       }
-    });
+    };
+    checkSession();
   }, [navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
