@@ -43,13 +43,26 @@ const ProposalAdmin = () => {
         return;
       }
 
-      const { data: profile } = await supabase
+      const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('company_id')
+        .select('company_id, is_approved')
         .eq('id', user.id)
         .single();
 
-      if (profile?.company_id) {
+      if (profileError || !profile) {
+        toast.error("Erro ao carregar perfil.");
+        navigate("/admin/login");
+        return;
+      }
+
+      if (!profile.is_approved) {
+        await supabase.auth.signOut();
+        toast.error("Sua conta ainda não foi aprovada pelo administrador.");
+        navigate("/admin/login");
+        return;
+      }
+
+      if (profile.company_id) {
         setCompanyId(profile.company_id);
         const data = await getProposals();
         setProposals(data as Proposal[]);
