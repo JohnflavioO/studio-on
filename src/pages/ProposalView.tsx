@@ -357,7 +357,7 @@ const ProposalView = () => {
         {/* Página 2: Imagens */}
         {proposal.project_images && proposal.project_images.length > 0 && (
           <div className="page">
-            <h2 className="text-2xl font-bold mb-8 uppercase tracking-widest border-b-2 border-black pb-4">Conceito Visual</h2>
+            <h2 className="text-2xl font-display font-bold mb-8 uppercase tracking-widest border-b-2 border-black pb-4">Conceito Visual</h2>
             <div className="grid grid-cols-2 gap-4 flex-grow content-start">
               <div className="col-span-2 aspect-[16/7] overflow-hidden rounded-sm bg-gray-50 border border-gray-100">
                 <img src={proposal.project_images[0]} alt="Ref 1" className="w-full h-full object-cover" />
@@ -376,13 +376,13 @@ const ProposalView = () => {
 
         {/* Página 3: Objetivo + Recebíveis */}
         <div className="page">
-          <h2 className="text-2xl font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Estratégia & Entrega</h2>
+          <h2 className="text-2xl font-display font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Estratégia & Entrega</h2>
           
           <div className="space-y-12">
             {proposal.project_objective && (
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Objetivo Estratégico</h3>
-                <p className="text-xl leading-relaxed font-medium">
+                <p className="text-xl leading-relaxed font-medium font-display">
                   {proposal.project_objective}
                 </p>
               </div>
@@ -405,7 +405,7 @@ const ProposalView = () => {
 
         {/* Página 4: Inclusos + Obs */}
         <div className="page">
-          <h2 className="text-2xl font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Escopo do Projeto</h2>
+          <h2 className="text-2xl font-display font-bold mb-10 uppercase tracking-widest border-b-2 border-black pb-4">Escopo do Projeto</h2>
           
           <div className="flex-grow">
             <div className="grid grid-cols-2 gap-x-12 gap-y-6">
@@ -431,7 +431,7 @@ const ProposalView = () => {
         {/* Página 5: Investimento */}
         <div className="page justify-center items-center text-center">
           <div className="space-y-16 w-full max-w-2xl">
-            <h2 className="text-3xl font-bold uppercase tracking-[0.2em]">Investimento</h2>
+            <h2 className="text-3xl font-display font-bold uppercase tracking-[0.2em]">Investimento</h2>
             
             <div className="grid grid-cols-1 gap-12">
               <div className="p-12 border-2 border-black rounded-3xl relative overflow-hidden bg-white">
@@ -440,8 +440,8 @@ const ProposalView = () => {
                 </div>
                 <p className="text-sm font-bold uppercase tracking-widest mb-4 opacity-60">Implantação Única</p>
                 <div className="flex justify-center items-baseline gap-2">
-                  <span className="text-3xl font-bold">R$</span>
-                  <span className="text-7xl font-black tracking-tighter">{proposal.setup_fee}</span>
+                  <span className="text-3xl font-bold font-display">R$</span>
+                  <span className="text-7xl font-display font-black tracking-tighter">{proposal.setup_fee}</span>
                 </div>
               </div>
 
@@ -451,8 +451,8 @@ const ProposalView = () => {
                 </div>
                 <p className="text-sm font-bold uppercase tracking-widest mb-4 opacity-60">Manutenção & Suporte</p>
                 <div className="flex justify-center items-baseline gap-2">
-                  <span className="text-3xl font-bold">R$</span>
-                  <span className="text-7xl font-black tracking-tighter">{proposal.monthly_fee}</span>
+                  <span className="text-3xl font-bold font-display">R$</span>
+                  <span className="text-7xl font-display font-black tracking-tighter">{proposal.monthly_fee}</span>
                   <span className="text-xl font-bold text-gray-400">/mês</span>
                 </div>
                 
