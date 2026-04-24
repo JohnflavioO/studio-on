@@ -14,14 +14,28 @@ const AdminLogin = () => {
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isPendingApproval, setIsPendingApproval] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
       if (session) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .maybeSingle();
+
+        if (profile && 'is_approved' in profile && profile.is_approved === false) {
+          setIsPendingApproval(true);
+          return;
+        }
+        
         navigate("/admin/propostas");
       }
-    });
+    };
+    checkSession();
   }, [navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -132,86 +146,104 @@ const AdminLogin = () => {
             <TabsTrigger value="signup">Cadastrar</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="login">
-            <form onSubmit={handleLogin} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="email">E-mail</Label>
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="seu@email.com" 
-                  value={email} 
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Senha</Label>
-                <Input 
-                  id="password" 
-                  type="password" 
-                  placeholder="••••••••" 
-                  value={password} 
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <Button type="submit" disabled={loading} className="w-full h-12 bg-gradient-primary font-bold">
-                {loading ? "CARREGANDO..." : "ENTRAR NO PAINEL"}
+          {isPendingApproval ? (
+            <div className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-xl text-amber-500 text-sm text-center animate-pulse">
+              Sua conta está aguardando aprovação administrativa. Você receberá acesso em breve.
+              <Button 
+                variant="ghost" 
+                className="w-full mt-4 text-xs h-8 hover:bg-amber-500/10" 
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  setIsPendingApproval(false);
+                }}
+              >
+                Sair da conta
               </Button>
-            </form>
-          </TabsContent>
+            </div>
+          ) : (
+            <>
+              <TabsContent value="login">
+                <form onSubmit={handleLogin} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">E-mail</Label>
+                    <Input 
+                      id="email" 
+                      type="email" 
+                      placeholder="seu@email.com" 
+                      value={email} 
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Senha</Label>
+                    <Input 
+                      id="password" 
+                      type="password" 
+                      placeholder="••••••••" 
+                      value={password} 
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit" disabled={loading} className="w-full h-12 bg-gradient-primary font-bold">
+                    {loading ? "CARREGANDO..." : "ENTRAR NO PAINEL"}
+                  </Button>
+                </form>
+              </TabsContent>
 
-          <TabsContent value="signup">
-            <form onSubmit={handleSignUp} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nome Completo</Label>
-                <Input 
-                  id="name" 
-                  placeholder="Seu nome" 
-                  value={fullName} 
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="company">Nome da Sua Empresa</Label>
-                <Input 
-                  id="company" 
-                  placeholder="Nome da sua agência/negócio" 
-                  value={companyName} 
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email-signup">E-mail</Label>
-                <Input 
-                  id="email-signup" 
-                  type="email" 
-                  placeholder="seu@email.com" 
-                  value={email} 
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password-signup">Senha</Label>
-                <Input 
-                  id="password-signup" 
-                  type="password" 
-                  placeholder="••••••••" 
-                  value={password} 
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <Button type="submit" disabled={loading} className="w-full h-12 bg-secondary font-bold gap-2">
-                <UserPlus className="w-5 h-5" />
-                {loading ? "CRIANDO CONTA..." : "CRIAR MINHA CONTA"}
-              </Button>
-            </form>
-          </TabsContent>
+              <TabsContent value="signup">
+                <form onSubmit={handleSignUp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Nome Completo</Label>
+                    <Input 
+                      id="name" 
+                      placeholder="Seu nome" 
+                      value={fullName} 
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="company">Nome da Sua Empresa</Label>
+                    <Input 
+                      id="company" 
+                      placeholder="Nome da sua agência/negócio" 
+                      value={companyName} 
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email-signup">E-mail</Label>
+                    <Input 
+                      id="email-signup" 
+                      type="email" 
+                      placeholder="seu@email.com" 
+                      value={email} 
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password-signup">Senha</Label>
+                    <Input 
+                      id="password-signup" 
+                      type="password" 
+                      placeholder="••••••••" 
+                      value={password} 
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit" disabled={loading} className="w-full h-12 bg-secondary font-bold gap-2">
+                    <UserPlus className="w-5 h-5" />
+                    {loading ? "CRIANDO CONTA..." : "CRIAR MINHA CONTA"}
+                  </Button>
+                </form>
+              </TabsContent>
+            </>
+          )}
         </Tabs>
       </div>
     </div>
