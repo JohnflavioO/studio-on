@@ -354,27 +354,27 @@ const ProposalView = () => {
       <div className="print-only">
         {/* Página 1: Capa */}
         <div className="page justify-center text-center">
-          <div className="absolute top-16 left-1/2 -translate-x-1/2">
-            <img src={logoUrl} alt="Studio On" className="h-14 w-auto brightness-0" />
+          <div className="mb-12">
+            <img src={logoUrl} alt="Studio On" className="h-12 w-auto brightness-0 mx-auto" />
           </div>
-          <div className="space-y-8">
-            <div className="space-y-4">
-              <p className="text-xs font-bold tracking-[0.4em] uppercase opacity-40">Proposta Comercial</p>
-              <h1 className="text-7xl font-display font-bold tracking-tighter leading-[0.85] uppercase">
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-[0.4em] opacity-40">Proposta Comercial</p>
+              <h1 className="text-6xl font-display font-bold tracking-tighter leading-tight uppercase">
                 {proposal.service_type}
               </h1>
-              <div className="w-16 h-1 bg-black mx-auto mt-6"></div>
+              <div className="w-12 h-1 bg-black mx-auto mt-4"></div>
             </div>
             
-            <div className="space-y-1 pt-10">
-              <p className="text-sm uppercase tracking-widest opacity-60">Exclusivo para</p>
-              <p className="text-4xl font-display font-bold tracking-tight">{proposal.client_name}</p>
+            <div className="space-y-1 pt-8">
+              <p className="text-[10px] uppercase tracking-[0.2em] opacity-60">Exclusivo para</p>
+              <p className="text-3xl font-display font-bold tracking-tight">{proposal.client_name}</p>
             </div>
             
             {proposal.short_summary && (
-              <div className="max-w-md mx-auto mt-8">
-                <p className="text-base text-gray-500 leading-relaxed font-medium">
-                  {proposal.short_summary}
+              <div className="max-w-md mx-auto mt-6">
+                <p className="text-sm text-gray-600 leading-relaxed font-medium italic">
+                  "{proposal.short_summary}"
                 </p>
               </div>
             )}
