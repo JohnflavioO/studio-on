@@ -563,8 +563,8 @@ const ProposalAdmin = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Observações Adicionais</Label>
-                <Textarea placeholder="Prazos, garantias, etc..." value={observations} onChange={e => setObservations(e.target.value)} />
+                <Label>Observações Adicionais (Prazos, garantias, etc...)</Label>
+                <Textarea placeholder="Prazos, garantias, etc..." value={additionalNotes} onChange={e => setAdditionalNotes(e.target.value)} />
               </div>
 
               <Button size="lg" className="w-full h-16 text-xl font-bold bg-gradient-primary glow-border" onClick={handleGenerate}>
