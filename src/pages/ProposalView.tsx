@@ -477,8 +477,5 @@ const ProposalView = () => {
     </div>
   );
 };
-    </div>
-  );
-};
 
 export default ProposalView;
