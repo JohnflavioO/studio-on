@@ -5,29 +5,40 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Lock } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const isAdmin = localStorage.getItem("studio-on-admin");
-    if (isAdmin === "true") {
-      navigate("/admin/propostas");
-    }
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        navigate("/admin/propostas");
+      }
+    });
   }, [navigate]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
     
-    // Using requested credentials
-    if (email === "john.flavio@gmail.com" && password === "B17%st26") {
-      localStorage.setItem("studio-on-admin", "true");
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) throw error;
+
       toast.success("Login realizado com sucesso!");
       navigate("/admin/propostas");
-    } else {
-      toast.error("Credenciais inválidas!");
+    } catch (error: any) {
+      toast.error(error.message || "Erro ao realizar login");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -43,8 +54,8 @@ const AdminLogin = () => {
           <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
             <Lock className="w-8 h-8 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold">Painel Admin</h1>
-          <p className="text-muted-foreground">Studio On Design</p>
+          <h1 className="text-3xl font-bold">Painel SaaS</h1>
+          <p className="text-muted-foreground">Sistema de Propostas Comerciais</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-6">
@@ -70,8 +81,8 @@ const AdminLogin = () => {
               required
             />
           </div>
-          <Button type="submit" className="w-full h-12 bg-gradient-primary font-bold">
-            ENTRAR NO PAINEL
+          <Button type="submit" disabled={loading} className="w-full h-12 bg-gradient-primary font-bold">
+            {loading ? "CARREGANDO..." : "ENTRAR NO PAINEL"}
           </Button>
         </form>
       </div>
