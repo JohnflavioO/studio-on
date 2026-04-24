@@ -74,9 +74,15 @@ const Footer = () => {
           <p className="text-xs text-muted-foreground text-center sm:text-left">
             © {new Date().getFullYear()} Studio On Design. Todos os direitos reservados.
           </p>
-          <a href="#" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-            Política de Privacidade
-          </a>
+          <div className="flex items-center gap-4">
+            <Link to="/admin/login" className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
+              <Lock className="w-3 h-3" />
+              Área Restrita
+            </Link>
+            <a href="#" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+              Política de Privacidade
+            </a>
+          </div>
         </div>
       </div>
     </footer>
