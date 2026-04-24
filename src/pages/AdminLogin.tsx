@@ -72,19 +72,35 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-6">
-      <div className="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
-        <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full" />
-        <div className="absolute bottom-0 right-0 w-[30%] h-[30%] bg-accent/10 blur-[100px] rounded-full" />
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 relative overflow-hidden">
+      {/* Figma-like Background Elements */}
+      <div className="fixed inset-0 w-full h-full -z-10 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+        <div className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-primary/20 blur-[120px] rounded-full animate-pulse" />
+        <div className="absolute top-[20%] -right-[10%] w-[40%] h-[40%] bg-accent/15 blur-[100px] rounded-full" />
+        <div className="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] bg-secondary/10 blur-[100px] rounded-full" />
       </div>
 
-      <div className="w-full max-w-md space-y-8 glass p-8 rounded-2xl glow-border animate-fade-in">
-        <div className="text-center space-y-2">
-          <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-            <Lock className="w-8 h-8 text-primary" />
+      <div className="absolute top-8 left-8">
+        <Button 
+          variant="ghost" 
+          onClick={() => navigate("/")}
+          className="hover:bg-primary/10 gap-2 text-muted-foreground hover:text-primary transition-all duration-300"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          Voltar para o site
+        </Button>
+      </div>
+
+      <div className="w-full max-w-md space-y-8 glass p-8 rounded-3xl glow-border animate-fade-in relative z-10">
+        <div className="text-center space-y-3">
+          <div className="mx-auto w-20 h-20 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl flex items-center justify-center mb-6 shadow-xl rotate-3 hover:rotate-0 transition-transform duration-500">
+            <div className="w-12 h-12 bg-background/50 backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/10 shadow-inner">
+              <Lock className="w-6 h-6 text-primary" />
+            </div>
           </div>
-          <h1 className="text-3xl font-bold">Proposal SaaS</h1>
-          <p className="text-muted-foreground">Sistema de Propostas Comerciais</p>
+          <h1 className="text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">Studio On Pro</h1>
+          <p className="text-muted-foreground text-sm uppercase tracking-[0.2em] font-medium">Gestão Inteligente de Propostas</p>
         </div>
 
         <Tabs defaultValue="login" className="w-full">
