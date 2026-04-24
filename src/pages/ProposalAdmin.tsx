@@ -40,58 +40,104 @@ const ProposalAdmin = () => {
 
   useEffect(() => {
     const init = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        navigate("/admin/login");
-        return;
-      }
-
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .maybeSingle();
-
-      if (!profile) {
-        toast.error("Erro ao carregar perfil.");
-        navigate("/admin/login");
-        return;
-      }
-
-      // Definir isAdmin apenas se a coluna existir
-      setIsAdmin('is_admin' in profile ? !!profile.is_admin : true);
-
-      // Carregar usuários pendentes apenas se for admin e a coluna existir
-      if (('is_admin' in profile ? !!profile.is_admin : true)) {
-        try {
-          const { data: users } = await supabase
-            .from('profiles')
-            .select('*');
-          
-          // Filtrar manualmente se a coluna is_approved existir
-          const pending = users?.filter(u => 'is_approved' in u ? u.is_approved === false : false) || [];
-          setPendingUsers(pending);
-        } catch (e) {
-          console.error("Erro ao carregar usuários pendentes:", e);
+      try {
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        
+        if (userError || !user) {
+          console.error("Auth error:", userError);
+          navigate("/admin/login");
+          return;
         }
-      }
 
-      // Verificar aprovação apenas se a coluna existir
-      if ('is_approved' in profile && profile.is_approved === false) {
-        await supabase.auth.signOut();
-        toast.error("Sua conta ainda não foi aprovada pelo administrador.");
-        navigate("/admin/login");
-        return;
-      }
+        let { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle();
 
-      if (profile.company_id) {
-        setCompanyId(profile.company_id);
-        const data = await getProposals();
-        setProposals(data as Proposal[]);
-      } else {
-        toast.error("Você não tem uma empresa vinculada!");
+        if (profileError) {
+          console.error("Profile error:", profileError);
+          toast.error("Erro ao carregar perfil.");
+          setLoading(false);
+          return;
+        }
+
+        // Se o perfil não existir, tentamos criar um (fallback caso o trigger falhe)
+        if (!profile) {
+          console.log("Perfil não encontrado, tentando criar fallback...");
+          const { data: newCompany, error: companyError } = await supabase
+            .from('companies')
+            .insert({ 
+              name: user.user_metadata?.company_name || "Minha Empresa",
+              slug: `company-${user.id.substring(0, 8)}`
+            })
+            .select()
+            .single();
+
+          if (companyError && companyError.code !== '23505') { // 23505 is unique violation
+            console.error("Error creating company fallback:", companyError);
+          }
+
+          const { data: newProfile, error: createProfileError } = await supabase
+            .from('profiles')
+            .insert({
+              id: user.id,
+              company_id: newCompany?.id,
+              full_name: user.user_metadata?.full_name || user.email?.split('@')[0],
+            })
+            .select()
+            .single();
+
+          if (createProfileError) {
+            console.error("Error creating profile fallback:", createProfileError);
+            toast.error("Não foi possível criar seu perfil. Entre em contato com o suporte.");
+            setLoading(false);
+            return;
+          }
+          profile = newProfile;
+        }
+
+        if (profile) {
+          // Definir isAdmin apenas se a coluna existir
+          setIsAdmin('is_admin' in profile ? !!profile.is_admin : true);
+
+          // Carregar usuários pendentes apenas se for admin e a coluna existir
+          if (('is_admin' in profile ? !!profile.is_admin : true)) {
+            try {
+              const { data: users } = await supabase
+                .from('profiles')
+                .select('*');
+              
+              // Filtrar manualmente se a coluna is_approved existir
+              const pending = users?.filter(u => 'is_approved' in u ? u.is_approved === false : false) || [];
+              setPendingUsers(pending);
+            } catch (e) {
+              console.error("Erro ao carregar usuários pendentes:", e);
+            }
+          }
+
+          // Verificar aprovação apenas se a coluna existir
+          if ('is_approved' in profile && profile.is_approved === false) {
+            await supabase.auth.signOut();
+            toast.error("Sua conta ainda não foi aprovada pelo administrador.");
+            navigate("/admin/login");
+            return;
+          }
+
+          if (profile.company_id) {
+            setCompanyId(profile.company_id);
+            const data = await getProposals();
+            setProposals(data as Proposal[]);
+          } else {
+            toast.error("Você não tem uma empresa vinculada!");
+          }
+        }
+      } catch (err) {
+        console.error("Unexpected error in init:", err);
+        toast.error("Ocorreu um erro inesperado.");
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     init();
