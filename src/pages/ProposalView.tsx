@@ -445,17 +445,17 @@ const ProposalView = () => {
               <img src={logoUrl} alt="Logo" className="h-6 w-auto brightness-0 opacity-20" />
             </div>
             
-            <div className="grid grid-cols-2 gap-x-10 gap-y-4 mb-12">
+            <div className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8">
               {proposal.items.filter(i => i.included).map((item, idx) => (
-                <div key={idx} className="flex items-start gap-3 border-b border-gray-100 pb-3">
+                <div key={idx} className="flex items-start gap-3 border-b border-gray-100 pb-2">
                   <Check className="w-3 h-3 mt-1 flex-shrink-0 text-black" />
                   <span className="font-bold text-[11px] uppercase tracking-tight">{item.text}</span>
                 </div>
               ))}
             </div>
-
+            
             {(proposal.additional_notes || proposal.observations) && (
-              <div className="mt-auto">
+              <div className="mt-4">
                 <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-3">Notas Importantes</h3>
                 <div className="text-xs bg-black text-white p-8 rounded-sm whitespace-pre-wrap leading-relaxed">
                   {proposal.additional_notes || proposal.observations}
