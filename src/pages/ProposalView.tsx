@@ -465,48 +465,48 @@ const ProposalView = () => {
 
         {/* Página Final: Investimento */}
         <div className="page justify-center items-center text-center">
-          <div className="w-full max-w-2xl space-y-8">
-            <div className="space-y-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.4em] opacity-40">Proposta Comercial</p>
-              <h2 className="text-4xl font-display font-bold uppercase tracking-tight">Investimento</h2>
-              <div className="w-12 h-1 bg-black mx-auto"></div>
+          <div className="w-full max-w-xl space-y-6">
+            <div className="space-y-2">
+              <p className="text-[9px] font-bold uppercase tracking-[0.4em] opacity-40">Proposta Comercial</p>
+              <h2 className="text-3xl font-display font-bold uppercase tracking-tight">Investimento</h2>
+              <div className="w-10 h-1 bg-black mx-auto"></div>
             </div>
             
-            <div className="grid grid-cols-1 gap-6">
-              <div className="p-10 border border-black rounded-sm relative overflow-hidden bg-white">
-                <div className="absolute top-0 right-0 bg-black text-white px-5 py-1.5 text-[10px] font-bold uppercase tracking-widest">
+            <div className="grid grid-cols-1 gap-4">
+              <div className="p-8 border border-black rounded-sm relative overflow-hidden bg-white">
+                <div className="absolute top-0 right-0 bg-black text-white px-4 py-1 text-[8px] font-bold uppercase tracking-widest">
                   Setup
                 </div>
-                <p className="text-[10px] font-bold uppercase tracking-widest mb-4 opacity-40">Implantação Única</p>
-                <div className="flex justify-center items-baseline gap-2">
-                  <span className="text-2xl font-bold font-display">R$</span>
-                  <span className="text-6xl font-display font-black tracking-tighter">{proposal.setup_fee}</span>
+                <p className="text-[8px] font-bold uppercase tracking-widest mb-2 opacity-40">Implantação Única</p>
+                <div className="flex justify-center items-baseline gap-1">
+                  <span className="text-xl font-bold font-display">R$</span>
+                  <span className="text-5xl font-display font-black tracking-tighter">{proposal.setup_fee}</span>
                 </div>
               </div>
 
-              <div className="p-10 border border-gray-100 rounded-sm relative overflow-hidden bg-gray-50">
-                <div className="absolute top-0 right-0 bg-gray-200 text-black px-5 py-1.5 text-[10px] font-bold uppercase tracking-widest">
+              <div className="p-8 border border-gray-100 rounded-sm relative overflow-hidden bg-gray-50">
+                <div className="absolute top-0 right-0 bg-gray-200 text-black px-4 py-1 text-[8px] font-bold uppercase tracking-widest">
                   Mensal
                 </div>
-                <p className="text-[10px] font-bold uppercase tracking-widest mb-4 opacity-40">Manutenção & Suporte</p>
-                <div className="flex justify-center items-baseline gap-2">
-                  <span className="text-2xl font-bold font-display">R$</span>
-                  <span className="text-6xl font-display font-black tracking-tighter">{proposal.monthly_fee}</span>
-                  <span className="text-lg font-bold text-gray-400">/mês</span>
+                <p className="text-[8px] font-bold uppercase tracking-widest mb-2 opacity-40">Manutenção & Suporte</p>
+                <div className="flex justify-center items-baseline gap-1">
+                  <span className="text-xl font-bold font-display">R$</span>
+                  <span className="text-5xl font-display font-black tracking-tighter">{proposal.monthly_fee}</span>
+                  <span className="text-base font-bold text-gray-400">/mês</span>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-6 pt-10 border-t border-gray-100">
-              <p className="text-sm font-bold uppercase tracking-widest">Próximos passos</p>
-              <p className="text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
+            <div className="space-y-4 pt-8 border-t border-gray-100">
+              <p className="text-xs font-bold uppercase tracking-widest">Próximos passos</p>
+              <p className="text-[10px] text-gray-500 max-w-xs mx-auto leading-relaxed">
                 Para iniciar o projeto, confirme o aceite desta proposta via WhatsApp. 
                 Nossa equipe entrará em contato para os trâmites de faturamento e kickoff.
               </p>
             </div>
           </div>
           
-          <div className="absolute bottom-12 text-[9px] font-bold tracking-[0.3em] opacity-20 uppercase">
+          <div className="mt-auto pt-10 text-[8px] font-bold tracking-[0.3em] opacity-20 uppercase">
             Studio On Design — {proposal.service_type} — {new Date().getFullYear()}
           </div>
         </div>
