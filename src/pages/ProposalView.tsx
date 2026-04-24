@@ -97,8 +97,8 @@ const ProposalView = () => {
             }
             .page {
               padding: 2cm;
-              min-height: 297mm;
               width: 210mm;
+              min-height: 297mm;
               position: relative;
               page-break-after: always;
               box-sizing: border-box;
@@ -109,7 +109,8 @@ const ProposalView = () => {
             }
             .page:last-child {
               page-break-after: auto;
-              min-height: auto;
+              min-height: 0;
+              height: auto;
             }
             .content-block {
               break-inside: avoid;
