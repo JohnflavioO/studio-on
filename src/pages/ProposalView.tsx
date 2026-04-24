@@ -329,7 +329,7 @@ const ProposalView = () => {
           </div>
           <div className="space-y-8">
             <p className="text-sm font-bold tracking-[0.3em] uppercase opacity-60">Proposta Comercial</p>
-            <h1 className="text-6xl font-bold tracking-tighter leading-[0.9] uppercase">
+            <h1 className="text-6xl font-display font-bold tracking-tighter leading-[0.9] uppercase">
               {proposal.service_type}
             </h1>
             <div className="w-24 h-1 bg-black mx-auto"></div>
