@@ -379,22 +379,22 @@ const ProposalView = () => {
               </div>
             )}
           </div>
-          <div className="absolute bottom-16 left-16 right-16 flex justify-between items-end border-t border-gray-100 pt-8">
-            <div className="text-left text-[10px] space-y-1 opacity-60 uppercase tracking-widest font-bold">
+          <div className="mt-20 flex justify-between items-end border-t border-gray-100 pt-8">
+            <div className="text-left text-[9px] space-y-1 opacity-40 uppercase tracking-widest font-bold">
               <p>Studio On Design</p>
               <p>Soluções Digitais Premium</p>
             </div>
-            <div className="text-right text-[10px] opacity-60 font-bold">
+            <div className="text-right text-[9px] opacity-40 font-bold">
               <p>{new Date(proposal.created_at).toLocaleDateString('pt-BR')}</p>
             </div>
           </div>
         </div>
 
-        {/* Página 2: Visual & Estratégia */}
+        {/* Conteúdo Principal */}
         <div className="page">
-          <div className="flex justify-between items-center mb-6 border-b-2 border-black pb-4">
-            <h2 className="text-xl font-display font-bold uppercase tracking-widest">Conceito & Estratégia</h2>
-            <img src={logoUrl} alt="Logo" className="h-6 w-auto brightness-0 opacity-20" />
+          <div className="flex justify-between items-center mb-8 border-b-2 border-black pb-4">
+            <h2 className="text-lg font-display font-bold uppercase tracking-widest">Conceito & Estratégia</h2>
+            <img src={logoUrl} alt="Logo" className="h-5 w-auto brightness-0 opacity-20" />
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-8">
