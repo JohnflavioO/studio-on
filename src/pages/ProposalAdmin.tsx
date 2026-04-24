@@ -195,6 +195,8 @@ const ProposalAdmin = () => {
       setServiceType("Showroom Digital");
       setShortSummary("Transformamos sua vitrine física em uma experiência digital de alto impacto, capturando leads e automatizando suas vendas.");
       setProjectObjective("Criar uma plataforma de vendas online de alta performance, com design exclusivo e foco em conversão.");
+      setSetupFee("997");
+      setMonthlyFee("297");
       setItems([
         { id: "1", text: "Design Premium e Exclusivo", included: true },
         { id: "2", text: "Desenvolvimento Low-code de alta performance", included: true },
@@ -206,6 +208,8 @@ const ProposalAdmin = () => {
       setServiceType("Mídia Design");
       setShortSummary("Fortalecemos sua presença digital com identidade, consistência e estratégia visual profissional para suas redes sociais.");
       setProjectObjective("Gerar autoridade e conexão com seu público através de um design estratégico e presença constante nas redes.");
+      setSetupFee("249");
+      setMonthlyFee("369");
       setItems([
         { id: "1", text: "Design Estratégico de Posts (Feed)", included: true },
         { id: "2", text: "Criação de Stories Engajadores", included: true },
