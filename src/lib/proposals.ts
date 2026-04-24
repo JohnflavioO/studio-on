@@ -27,7 +27,7 @@ export interface Proposal {
 export const saveProposal = async (proposal: Partial<Proposal>) => {
   const { data, error } = await supabase
     .from('proposals')
-    .upsert(proposal)
+    .upsert(proposal as any)
     .select()
     .single();
 
