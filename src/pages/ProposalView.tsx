@@ -88,6 +88,10 @@ const ProposalView = () => {
               color: black !important;
               margin: 0;
               padding: 0;
+              font-family: 'Inter', sans-serif !important;
+            }
+            .font-display {
+              font-family: 'Space Grotesk', sans-serif !important;
             }
             .no-print {
               display: none !important;
@@ -96,7 +100,7 @@ const ProposalView = () => {
               display: block !important;
             }
             .page {
-              padding: 2cm;
+              padding: 1.5cm;
               width: 210mm;
               min-height: 297mm;
               position: relative;
@@ -114,6 +118,7 @@ const ProposalView = () => {
             }
             .content-block {
               break-inside: avoid;
+              margin-bottom: 2rem;
             }
             .text-gradient {
               background: none !important;
@@ -121,11 +126,17 @@ const ProposalView = () => {
               color: black !important;
               font-weight: bold;
             }
+            h1, h2, h3 {
+              page-break-after: avoid;
+            }
+            .grid {
+              display: grid !important;
+            }
           }
           .print-only {
             display: none;
           }
-        `}
+        `},search:
       </style>
 
       {/* Glow effects - Hidden in print */}
