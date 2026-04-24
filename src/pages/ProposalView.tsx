@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { getProposalBySlug } from "@/lib/proposals";
+import { getProposalBySlug, trackProposalView, trackProposalEvent, Proposal } from "@/lib/proposals";
 import { Button } from "@/components/ui/button";
 import { Check, CreditCard, MessageCircle, ArrowRight, Download, Copy } from "lucide-react";
 import { toast } from "sonner";
@@ -7,16 +7,32 @@ import { useEffect, useState } from "react";
 
 const ProposalView = () => {
   const { slug } = useParams();
-  const proposal = slug ? getProposalBySlug(slug) : null;
+  const [proposal, setProposal] = useState<Proposal | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    if (proposal) {
-      setIsLoaded(true);
-    }
-  }, [proposal]);
+    const fetchProposal = async () => {
+      if (slug) {
+        try {
+          const data = await getProposalBySlug(slug);
+          if (data) {
+            setProposal(data as Proposal);
+            setIsLoaded(true);
+            trackProposalView(data.id);
+          } else {
+            setNotFound(true);
+          }
+        } catch (error) {
+          console.error("Error fetching proposal:", error);
+          setNotFound(true);
+        }
+      }
+    };
+    fetchProposal();
+  }, [slug]);
 
-  if (!proposal) {
+  if (notFound) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-foreground">
         <div className="text-center space-y-4">
@@ -28,6 +44,10 @@ const ProposalView = () => {
     );
   }
 
+  if (!proposal) {
+    return <div className="min-h-screen flex items-center justify-center">Carregando...</div>;
+  }
+
   const copyLink = () => {
     const url = window.location.href;
     navigator.clipboard.writeText(url);
@@ -36,6 +56,11 @@ const ProposalView = () => {
 
   const downloadPDF = () => {
     window.print();
+  };
+
+  const handleAction = (type: string, url: string) => {
+    trackProposalEvent(proposal.id, type);
+    window.open(url, '_blank');
   };
 
   return (
@@ -72,9 +97,9 @@ const ProposalView = () => {
       <main className="container mx-auto px-6 py-16 md:py-24 max-w-5xl">
         {/* Hero Section */}
         <div className="space-y-6 mb-20 animate-fade-in">
-          <p className="text-primary font-medium tracking-[0.2em] uppercase">Preparado para {proposal.clientName}</p>
+          <p className="text-primary font-medium tracking-[0.2em] uppercase">Preparado para {proposal.client_name}</p>
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-tight">
-            Proposta de <span className="text-gradient">{proposal.serviceType}</span>
+            Proposta de <span className="text-gradient">{proposal.service_type}</span>
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl leading-relaxed">
             {proposal.description}
@@ -113,7 +138,7 @@ const ProposalView = () => {
               </h3>
               <div className="glass p-8 rounded-2xl glow-border">
                 <p className="text-lg leading-relaxed text-muted-foreground italic">
-                  "Nosso foco não é apenas entregar um serviço, mas construir uma vantagem competitiva digital para a {proposal.companyName}. Utilizamos as mesmas tecnologias de gigantes do SaaS para garantir performance e escalabilidade."
+                  "Nosso foco não é apenas entregar um serviço, mas construir uma vantagem competitiva digital para a {proposal.client_company_name}. Utilizamos as mesmas tecnologias de gigantes do SaaS para garantir performance e escalabilidade."
                 </p>
               </div>
             </section>
@@ -137,7 +162,7 @@ const ProposalView = () => {
                   <p className="text-sm text-muted-foreground mb-1 uppercase tracking-wider">Implantação</p>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-bold text-primary">R$</span>
-                    <span className="text-5xl font-extrabold tracking-tighter">{proposal.setupFee}</span>
+                    <span className="text-5xl font-extrabold tracking-tighter">{proposal.setup_fee}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">Pagamento único inicial</p>
                 </div>
@@ -146,7 +171,7 @@ const ProposalView = () => {
                   <p className="text-sm text-muted-foreground mb-1 uppercase tracking-wider">Mensalidade</p>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-bold text-primary">R$</span>
-                    <span className="text-5xl font-extrabold tracking-tighter">{proposal.monthlyFee}</span>
+                    <span className="text-5xl font-extrabold tracking-tighter">{proposal.monthly_fee}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">Suporte e evolução contínua</p>
                 </div>
@@ -154,7 +179,7 @@ const ProposalView = () => {
                 <div className="space-y-3 pt-8">
                   <Button 
                     className="w-full h-14 text-lg font-bold bg-gradient-primary hover:shadow-lg hover:shadow-primary/20 transition-all group"
-                    onClick={() => proposal.stripeLink && window.open(proposal.stripeLink, '_blank')}
+                    onClick={() => proposal.stripe_link && handleAction('click_stripe', proposal.stripe_link)}
                   >
                     Contratar agora
                     <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -163,7 +188,7 @@ const ProposalView = () => {
                   <Button 
                     variant="outline" 
                     className="w-full h-14 text-lg font-bold border-border/50 hover:bg-secondary/50"
-                    onClick={() => proposal.whatsappLink && window.open(proposal.whatsappLink, '_blank')}
+                    onClick={() => proposal.whatsapp_link && handleAction('click_whatsapp', proposal.whatsapp_link)}
                   >
                     <MessageCircle className="mr-2 w-5 h-5" />
                     Falar no WhatsApp
@@ -180,7 +205,7 @@ const ProposalView = () => {
             {/* Anchoring / Comparison */}
             <div className="bg-secondary/30 border border-border/50 p-6 rounded-2xl text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-widest mb-2">Valor de Mercado Estimado</p>
-              <p className="text-xl font-bold line-through opacity-40 mb-1">R$ {(parseFloat(proposal.setupFee.replace('.','').replace(',','.')) * 1.8).toLocaleString('pt-BR')}</p>
+              <p className="text-xl font-bold line-through opacity-40 mb-1">R$ {(parseFloat(proposal.setup_fee.replace('.','').replace(',','.')) * 1.8).toLocaleString('pt-BR')}</p>
               <p className="text-xs text-primary font-medium">Economia de 45% com Studio On</p>
             </div>
           </div>

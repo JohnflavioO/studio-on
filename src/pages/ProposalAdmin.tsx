@@ -8,12 +8,15 @@ import { saveProposal, Proposal, ProposalItem, getProposals } from "@/lib/propos
 import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 const ProposalAdmin = () => {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [companyId, setCompanyId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
-  const [companyName, setCompanyName] = useState("");
+  const [clientCompanyName, setClientCompanyName] = useState("");
   const [serviceType, setServiceType] = useState("Showroom Digital");
   const [description, setDescription] = useState("");
   const [setupFee, setSetupFee] = useState("");
@@ -33,8 +36,31 @@ const ProposalAdmin = () => {
   const [proposals, setProposals] = useState<Proposal[]>([]);
 
   useEffect(() => {
-    setProposals(getProposals());
-  }, []);
+    const init = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        navigate("/admin/login");
+        return;
+      }
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('company_id')
+        .eq('id', user.id)
+        .single();
+
+      if (profile?.company_id) {
+        setCompanyId(profile.company_id);
+        const data = await getProposals();
+        setProposals(data as Proposal[]);
+      } else {
+        toast.error("Você não tem uma empresa vinculada!");
+      }
+      setLoading(false);
+    };
+
+    init();
+  }, [navigate]);
 
   const toggleItem = (id: string) => {
     setItems(items.map(item => item.id === id ? { ...item, included: !item.included } : item));
@@ -54,7 +80,7 @@ const ProposalAdmin = () => {
   const handleReset = () => {
     setEditingId(null);
     setClientName("");
-    setCompanyName("");
+    setClientCompanyName("");
     setServiceType("Showroom Digital");
     setDescription("");
     setSetupFee("");
@@ -73,21 +99,21 @@ const ProposalAdmin = () => {
 
   const handleEdit = (proposal: Proposal) => {
     setEditingId(proposal.id);
-    setClientName(proposal.clientName);
-    setCompanyName(proposal.companyName);
-    setServiceType(proposal.serviceType);
+    setClientName(proposal.client_name);
+    setClientCompanyName(proposal.client_company_name);
+    setServiceType(proposal.service_type);
     setDescription(proposal.description);
-    setSetupFee(proposal.setupFee);
-    setMonthlyFee(proposal.monthlyFee);
+    setSetupFee(proposal.setup_fee);
+    setMonthlyFee(proposal.monthly_fee);
     setObservations(proposal.observations || "");
-    setStripeLink(proposal.stripeLink || "");
-    setWhatsappLink(proposal.whatsappLink || "");
+    setStripeLink(proposal.stripe_link || "");
+    setWhatsappLink(proposal.whatsapp_link || "");
     setItems(proposal.items);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleGenerate = () => {
-    if (!clientName || !companyName || !setupFee) {
+  const handleGenerate = async () => {
+    if (!clientName || !setupFee || !companyId) {
       toast.error("Preencha os campos obrigatórios!");
       return;
     }
@@ -96,45 +122,50 @@ const ProposalAdmin = () => {
       ? proposals.find(p => p.id === editingId)?.slug || `${clientName.toLowerCase().replace(/\s+/g, '-')}-${Math.random().toString(36).substring(2, 7)}`
       : `${clientName.toLowerCase().replace(/\s+/g, '-')}-${Math.random().toString(36).substring(2, 7)}`;
 
-    const newProposal: Proposal = {
-      id: editingId || Date.now().toString(),
+    const newProposal: Partial<Proposal> = {
+      id: editingId || undefined,
+      company_id: companyId,
       slug,
-      clientName,
-      companyName,
-      serviceType,
+      client_name: clientName,
+      client_company_name: clientCompanyName,
+      service_type: serviceType,
       description,
       items,
-      setupFee,
-      monthlyFee,
+      setup_fee: setupFee,
+      monthly_fee: monthlyFee,
       observations,
-      stripeLink,
-      whatsappLink,
+      stripe_link: stripeLink,
+      whatsapp_link: whatsappLink,
       status: 'sent',
-      createdAt: editingId ? (proposals.find(p => p.id === editingId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
     };
 
-    saveProposal(newProposal);
-    setProposals(getProposals());
-    toast.success(editingId ? "Proposta atualizada com sucesso!" : "Proposta gerada com sucesso!");
-    if (!editingId) {
-      navigate(`/proposta/${slug}`);
-    } else {
-      handleReset();
+    try {
+      await saveProposal(newProposal);
+      const data = await getProposals();
+      setProposals(data as Proposal[]);
+      toast.success(editingId ? "Proposta atualizada com sucesso!" : "Proposta gerada com sucesso!");
+      if (!editingId) {
+        navigate(`/proposta/${slug}`);
+      } else {
+        handleReset();
+      }
+    } catch (error: any) {
+      toast.error("Erro ao salvar proposta: " + error.message);
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("studio-on-admin");
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     navigate("/admin/login");
   };
 
   const filteredProposals = proposals
-    .slice()
-    .reverse()
     .filter(p => 
-      p.clientName.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      p.companyName.toLowerCase().includes(searchTerm.toLowerCase())
+      p.client_name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      p.client_company_name?.toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center">Carregando...</div>;
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6 md:p-12">
@@ -184,8 +215,8 @@ const ProposalAdmin = () => {
                     <Input placeholder="Ex: João Silva" value={clientName} onChange={e => setClientName(e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <Label>Nome da Empresa</Label>
-                    <Input placeholder="Ex: Tech Solutions" value={companyName} onChange={e => setCompanyName(e.target.value)} />
+                    <Label>Nome da Empresa do Cliente</Label>
+                    <Input placeholder="Ex: Tech Solutions" value={clientCompanyName} onChange={e => setClientCompanyName(e.target.value)} />
                   </div>
                   <div className="space-y-2">
                     <Label>Tipo de Serviço</Label>
@@ -291,8 +322,8 @@ const ProposalAdmin = () => {
                   <div key={p.id} className="glass p-5 rounded-2xl space-y-4 border border-border/50 hover:border-primary/50 transition-colors group">
                     <div className="flex justify-between items-start">
                       <div className="space-y-1">
-                        <h4 className="font-bold text-lg group-hover:text-primary transition-colors">{p.clientName}</h4>
-                        <p className="text-sm text-muted-foreground">{p.companyName}</p>
+                        <h4 className="font-bold text-lg group-hover:text-primary transition-colors">{p.client_name}</h4>
+                        <p className="text-sm text-muted-foreground">{p.client_company_name}</p>
                       </div>
                       <div className="text-[10px] font-bold px-2 py-1 bg-primary/10 text-primary border border-primary/20 rounded-md uppercase tracking-wider">
                         {p.status}
@@ -315,8 +346,8 @@ const ProposalAdmin = () => {
                     </div>
                     
                     <div className="text-[10px] text-muted-foreground/60 flex justify-between pt-2 border-t border-border/30">
-                      <span>{p.serviceType}</span>
-                      <span>{new Date(p.createdAt).toLocaleDateString()}</span>
+                      <span>{p.service_type}</span>
+                      <span>{new Date(p.created_at).toLocaleDateString()}</span>
                     </div>
                   </div>
                 ))
