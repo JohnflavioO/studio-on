@@ -440,7 +440,7 @@ const ProposalView = () => {
         {/* Página 3: Entregáveis & Observações */}
         {(proposal.items.some(i => i.included) || proposal.additional_notes || proposal.observations) && (
           <div className="page">
-            <div className="flex justify-between items-center mb-10 border-b-2 border-black pb-4">
+            <div className="flex justify-between items-center mb-6 border-b-2 border-black pb-4">
               <h2 className="text-xl font-display font-bold uppercase tracking-widest">Entregáveis & Condições</h2>
               <img src={logoUrl} alt="Logo" className="h-6 w-auto brightness-0 opacity-20" />
             </div>
