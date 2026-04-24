@@ -80,7 +80,7 @@ const AdminLogin = () => {
 
       if (error) throw error;
 
-      toast.success("Cadastro realizado! Verifique seu e-mail.");
+      toast.success("Cadastro realizado! Aguarde a aprovação do administrador para acessar o sistema.");
     } catch (error: any) {
       toast.error(error.message || "Erro ao realizar cadastro");
     } finally {
