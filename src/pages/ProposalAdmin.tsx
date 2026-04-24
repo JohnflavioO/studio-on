@@ -438,8 +438,27 @@ const ProposalAdmin = () => {
                   {editingId ? <Edit2 className="w-6 h-6 text-primary" /> : <Plus className="w-6 h-6 text-primary" />}
                   {editingId ? "Editar Proposta" : "Nova Proposta"}
                 </h2>
-                {editingId && (
+                {editingId ? (
                   <Button variant="ghost" onClick={handleReset}>Cancelar Edição</Button>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="text-[10px] h-8"
+                      onClick={() => applyPreset('showroom')}
+                    >
+                      Preset Showroom
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="text-[10px] h-8 border-primary/50 text-primary hover:bg-primary/10"
+                      onClick={() => applyPreset('midia')}
+                    >
+                      Preset Mídia Design
+                    </Button>
+                  </div>
                 )}
               </div>
 
