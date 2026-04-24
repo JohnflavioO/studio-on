@@ -118,7 +118,7 @@ const ProposalView = () => {
             }
             .content-block {
               break-inside: avoid;
-              margin-bottom: 2rem;
+              margin-bottom: 1.25rem;
             }
             .text-gradient {
               background: none !important;
