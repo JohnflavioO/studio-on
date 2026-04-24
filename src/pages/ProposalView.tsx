@@ -414,7 +414,7 @@ const ProposalView = () => {
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-10">
+          <div className="grid grid-cols-1 gap-6">
             {proposal.project_objective && (
               <div className="content-block mb-0">
                 <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-3">Objetivo do Projeto</h3>
