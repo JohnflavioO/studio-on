@@ -467,7 +467,7 @@ const ProposalView = () => {
 
         {/* Página Final: Investimento */}
         <div className="page justify-center items-center text-center">
-          <div className="w-full max-w-2xl space-y-12">
+          <div className="w-full max-w-2xl space-y-8">
             <div className="space-y-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.4em] opacity-40">Proposta Comercial</p>
               <h2 className="text-4xl font-display font-bold uppercase tracking-tight">Investimento</h2>
