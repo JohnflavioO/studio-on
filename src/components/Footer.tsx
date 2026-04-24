@@ -1,4 +1,5 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Lock } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
