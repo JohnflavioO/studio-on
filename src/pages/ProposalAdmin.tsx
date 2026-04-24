@@ -1,16 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { saveProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
-import { Plus, Trash2, Send, ExternalLink, Copy, Check } from "lucide-react";
+import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
 const ProposalAdmin = () => {
   const navigate = useNavigate();
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [serviceType, setServiceType] = useState("Showroom Digital");
@@ -20,6 +21,7 @@ const ProposalAdmin = () => {
   const [observations, setObservations] = useState("");
   const [stripeLink, setStripeLink] = useState("");
   const [whatsappLink, setWhatsappLink] = useState("https://wa.me/55...");
+  const [searchTerm, setSearchTerm] = useState("");
   const [items, setItems] = useState<ProposalItem[]>([
     { id: "1", text: "Design Premium e Exclusivo", included: true },
     { id: "2", text: "Desenvolvimento Low-code de alta performance", included: true },
@@ -27,6 +29,12 @@ const ProposalAdmin = () => {
     { id: "4", text: "Otimização SEO (Google)", included: true },
     { id: "5", text: "Suporte prioritário 24/7", included: false },
   ]);
+
+  const [proposals, setProposals] = useState<Proposal[]>([]);
+
+  useEffect(() => {
+    setProposals(getProposals());
+  }, []);
 
   const toggleItem = (id: string) => {
     setItems(items.map(item => item.id === id ? { ...item, included: !item.included } : item));
@@ -43,15 +51,53 @@ const ProposalAdmin = () => {
     setItems(items.filter(item => item.id !== id));
   };
 
+  const handleReset = () => {
+    setEditingId(null);
+    setClientName("");
+    setCompanyName("");
+    setServiceType("Showroom Digital");
+    setDescription("");
+    setSetupFee("");
+    setMonthlyFee("");
+    setObservations("");
+    setStripeLink("");
+    setWhatsappLink("https://wa.me/55...");
+    setItems([
+      { id: "1", text: "Design Premium e Exclusivo", included: true },
+      { id: "2", text: "Desenvolvimento Low-code de alta performance", included: true },
+      { id: "3", text: "Integração com CRM", included: true },
+      { id: "4", text: "Otimização SEO (Google)", included: true },
+      { id: "5", text: "Suporte prioritário 24/7", included: false },
+    ]);
+  };
+
+  const handleEdit = (proposal: Proposal) => {
+    setEditingId(proposal.id);
+    setClientName(proposal.clientName);
+    setCompanyName(proposal.companyName);
+    setServiceType(proposal.serviceType);
+    setDescription(proposal.description);
+    setSetupFee(proposal.setupFee);
+    setMonthlyFee(proposal.monthlyFee);
+    setObservations(proposal.observations || "");
+    setStripeLink(proposal.stripeLink || "");
+    setWhatsappLink(proposal.whatsappLink || "");
+    setItems(proposal.items);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleGenerate = () => {
     if (!clientName || !companyName || !setupFee) {
       toast.error("Preencha os campos obrigatórios!");
       return;
     }
 
-    const slug = `${clientName.toLowerCase().replace(/\s+/g, '-')}-${Math.random().toString(36).substring(2, 7)}`;
+    const slug = editingId 
+      ? proposals.find(p => p.id === editingId)?.slug || `${clientName.toLowerCase().replace(/\s+/g, '-')}-${Math.random().toString(36).substring(2, 7)}`
+      : `${clientName.toLowerCase().replace(/\s+/g, '-')}-${Math.random().toString(36).substring(2, 7)}`;
+
     const newProposal: Proposal = {
-      id: Date.now().toString(),
+      id: editingId || Date.now().toString(),
       slug,
       clientName,
       companyName,
@@ -64,148 +110,220 @@ const ProposalAdmin = () => {
       stripeLink,
       whatsappLink,
       status: 'sent',
-      createdAt: new Date().toISOString(),
+      createdAt: editingId ? (proposals.find(p => p.id === editingId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
     };
 
     saveProposal(newProposal);
-    toast.success("Proposta gerada com sucesso!");
-    navigate(`/proposta/${slug}`);
+    setProposals(getProposals());
+    toast.success(editingId ? "Proposta atualizada com sucesso!" : "Proposta gerada com sucesso!");
+    if (!editingId) {
+      navigate(`/proposta/${slug}`);
+    } else {
+      handleReset();
+    }
   };
 
-  const proposals = getProposals();
+  const handleLogout = () => {
+    localStorage.removeItem("studio-on-admin");
+    navigate("/admin/login");
+  };
+
+  const filteredProposals = proposals
+    .slice()
+    .reverse()
+    .filter(p => 
+      p.clientName.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      p.companyName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6 md:p-12">
-      <div className="max-w-4xl mx-auto space-y-12">
-        <header className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold">Gerador de Propostas</h1>
-            <p className="text-muted-foreground">Crie apresentações premium em segundos</p>
-          </div>
-          <Button variant="outline" onClick={() => window.location.href = '/'}>Sair</Button>
-        </header>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="space-y-6 glass p-8 rounded-2xl">
-            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-              <Send className="w-5 h-5 text-primary" />
-              Dados do Cliente
-            </h2>
-            
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Nome do Cliente</Label>
-                <Input placeholder="Ex: João Silva" value={clientName} onChange={e => setClientName(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label>Nome da Empresa</Label>
-                <Input placeholder="Ex: Tech Solutions" value={companyName} onChange={e => setCompanyName(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label>Tipo de Serviço</Label>
-                <Input placeholder="Ex: Showroom Digital" value={serviceType} onChange={e => setServiceType(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label>Descrição Curta</Label>
-                <Textarea placeholder="Descreva brevemente o projeto..." value={description} onChange={e => setDescription(e.target.value)} />
-              </div>
+      <div className="max-w-6xl mx-auto space-y-12">
+        <header className="flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-primary/10 rounded-2xl">
+              <img 
+                src="https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png" 
+                alt="Studio On"
+                className="h-8 w-auto"
+              />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold">Gestão de Propostas</h1>
+              <p className="text-muted-foreground">Studio On Design Dashboard</p>
             </div>
           </div>
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
+              <LayoutDashboard className="w-4 h-4" /> Site
+            </Button>
+            <Button variant="destructive" onClick={handleLogout} className="gap-2">
+              <LogOut className="w-4 h-4" /> Sair
+            </Button>
+          </div>
+        </header>
 
-          <div className="space-y-6 glass p-8 rounded-2xl">
-            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-              <Plus className="w-5 h-5 text-primary" />
-              Itens da Proposta
-            </h2>
-            
-            <div className="space-y-3">
-              {items.map(item => (
-                <div key={item.id} className="flex items-center gap-3 p-2 bg-secondary/30 rounded-lg">
-                  <Checkbox checked={item.included} onCheckedChange={() => toggleItem(item.id)} />
-                  <span className={`flex-1 text-sm ${item.included ? '' : 'text-muted-foreground line-through'}`}>{item.text}</span>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => removeItem(item.id)}>
-                    <Trash2 className="w-4 h-4" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Form Section */}
+          <div className="lg:col-span-2 space-y-8">
+            <div className="glass p-8 rounded-3xl glow-border space-y-8">
+              <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold flex items-center gap-2">
+                  {editingId ? <Edit2 className="w-6 h-6 text-primary" /> : <Plus className="w-6 h-6 text-primary" />}
+                  {editingId ? "Editar Proposta" : "Nova Proposta"}
+                </h2>
+                {editingId && (
+                  <Button variant="ghost" onClick={handleReset}>Cancelar Edição</Button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Nome do Cliente</Label>
+                    <Input placeholder="Ex: João Silva" value={clientName} onChange={e => setClientName(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Nome da Empresa</Label>
+                    <Input placeholder="Ex: Tech Solutions" value={companyName} onChange={e => setCompanyName(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Tipo de Serviço</Label>
+                    <Input placeholder="Ex: Showroom Digital" value={serviceType} onChange={e => setServiceType(e.target.value)} />
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2 h-full flex flex-col">
+                    <Label>Descrição Curta</Label>
+                    <Textarea 
+                      placeholder="Descreva brevemente o projeto..." 
+                      className="flex-1 min-h-[140px]"
+                      value={description} 
+                      onChange={e => setDescription(e.target.value)} 
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <Label className="text-lg font-bold">Itens da Proposta</Label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {items.map(item => (
+                    <div key={item.id} className="flex items-center gap-3 p-3 bg-secondary/20 rounded-xl border border-border/50">
+                      <Checkbox checked={item.included} onCheckedChange={() => toggleItem(item.id)} />
+                      <span className={`flex-1 text-sm ${item.included ? '' : 'text-muted-foreground line-through'}`}>{item.text}</span>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => removeItem(item.id)}>
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  <Button variant="outline" className="h-full border-dashed min-h-[46px]" onClick={addItem}>
+                    <Plus className="w-4 h-4 mr-2" /> Adicionar Item
                   </Button>
                 </div>
-              ))}
-              <Button variant="outline" className="w-full mt-4 border-dashed" onClick={addItem}>
-                <Plus className="w-4 h-4 mr-2" /> Adicionar Item
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                <div className="space-y-4">
+                  <h3 className="font-bold flex items-center gap-2">
+                    <ExternalLink className="w-4 h-4 text-primary" />
+                    Valores
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Implantação (R$)</Label>
+                      <Input placeholder="5.000,00" value={setupFee} onChange={e => setSetupFee(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Mensal (R$)</Label>
+                      <Input placeholder="497,00" value={monthlyFee} onChange={e => setMonthlyFee(e.target.value)} />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="font-bold flex items-center gap-2">
+                    <Send className="w-4 h-4 text-primary" />
+                    Links & Obs
+                  </h3>
+                  <div className="space-y-4">
+                    <Input placeholder="Link Stripe" value={stripeLink} onChange={e => setStripeLink(e.target.value)} />
+                    <Input placeholder="Link WhatsApp" value={whatsappLink} onChange={e => setWhatsappLink(e.target.value)} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Observações Adicionais</Label>
+                <Textarea placeholder="Prazos, garantias, etc..." value={observations} onChange={e => setObservations(e.target.value)} />
+              </div>
+
+              <Button size="lg" className="w-full h-16 text-xl font-bold bg-gradient-primary glow-border" onClick={handleGenerate}>
+                {editingId ? "SALVAR ALTERAÇÕES" : "GERAR PROPOSTA AGORA"}
+                {editingId ? <Check className="ml-2 w-6 h-6" /> : <ExternalLink className="ml-2 w-6 h-6" />}
               </Button>
             </div>
           </div>
 
-          <div className="space-y-6 glass p-8 rounded-2xl">
-            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-              <ExternalLink className="w-5 h-5 text-primary" />
-              Links e Valores
-            </h2>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Implantação (R$)</Label>
-                <Input placeholder="5.000,00" value={setupFee} onChange={e => setSetupFee(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label>Mensal (R$)</Label>
-                <Input placeholder="497,00" value={monthlyFee} onChange={e => setMonthlyFee(e.target.value)} />
+          {/* List Section */}
+          <div className="space-y-6">
+            <div className="flex flex-col gap-4">
+              <h2 className="text-2xl font-bold">Propostas Enviadas</h2>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input 
+                  placeholder="Buscar por cliente ou empresa..." 
+                  className="pl-10"
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                />
               </div>
             </div>
-            
-            <div className="space-y-4 pt-4">
-              <div className="space-y-2">
-                <Label>Link Stripe</Label>
-                <Input placeholder="https://buy.stripe.com/..." value={stripeLink} onChange={e => setStripeLink(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label>Link WhatsApp</Label>
-                <Input placeholder="https://wa.me/..." value={whatsappLink} onChange={e => setWhatsappLink(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label>Observações (opcional)</Label>
-                <Textarea placeholder="Prazos, garantias, etc..." value={observations} onChange={e => setObservations(e.target.value)} />
-              </div>
-            </div>
-          </div>
 
-          <div className="flex flex-col justify-end">
-            <Button size="lg" className="w-full h-20 text-xl font-bold bg-gradient-primary glow-border" onClick={handleGenerate}>
-              GERAR PROPOSTA AGORA
-              <ExternalLink className="ml-2 w-6 h-6" />
-            </Button>
+            <div className="space-y-4 max-h-[800px] overflow-y-auto pr-2 custom-scrollbar">
+              {filteredProposals.length === 0 ? (
+                <div className="text-center py-12 glass rounded-2xl">
+                  <p className="text-muted-foreground">Nenhuma proposta encontrada.</p>
+                </div>
+              ) : (
+                filteredProposals.map(p => (
+                  <div key={p.id} className="glass p-5 rounded-2xl space-y-4 border border-border/50 hover:border-primary/50 transition-colors group">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-1">
+                        <h4 className="font-bold text-lg group-hover:text-primary transition-colors">{p.clientName}</h4>
+                        <p className="text-sm text-muted-foreground">{p.companyName}</p>
+                      </div>
+                      <div className="text-[10px] font-bold px-2 py-1 bg-primary/10 text-primary border border-primary/20 rounded-md uppercase tracking-wider">
+                        {p.status}
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      <Button size="sm" variant="secondary" className="flex-1 gap-1" onClick={() => navigate(`/proposta/${p.slug}`)}>
+                        <ExternalLink className="w-3 h-3" /> Ver
+                      </Button>
+                      <Button size="sm" variant="outline" className="flex-1 gap-1" onClick={() => handleEdit(p)}>
+                        <Edit2 className="w-3 h-3" /> Editar
+                      </Button>
+                      <Button size="sm" variant="ghost" className="w-10 p-0" onClick={() => {
+                        navigator.clipboard.writeText(`${window.location.origin}/proposta/${p.slug}`);
+                        toast.success("Link copiado!");
+                      }}>
+                        <Copy className="w-3 h-3" />
+                      </Button>
+                    </div>
+                    
+                    <div className="text-[10px] text-muted-foreground/60 flex justify-between pt-2 border-t border-border/30">
+                      <span>{p.serviceType}</span>
+                      <span>{new Date(p.createdAt).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
-
-        {proposals.length > 0 && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-bold">Propostas Recentes</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {proposals.slice().reverse().map(p => (
-                <div key={p.id} className="glass p-6 rounded-xl space-y-3 relative group">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="font-bold">{p.clientName}</h4>
-                      <p className="text-xs text-muted-foreground">{p.companyName}</p>
-                    </div>
-                    <div className="text-[10px] px-2 py-0.5 bg-primary/20 text-primary rounded-full uppercase">
-                      {p.status}
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="secondary" className="flex-1" onClick={() => navigate(`/proposta/${p.slug}`)}>
-                      Ver
-                    </Button>
-                    <Button size="sm" variant="outline" className="flex-1" onClick={() => {
-                      navigator.clipboard.writeText(`${window.location.origin}/proposta/${p.slug}`);
-                      toast.success("Link copiado!");
-                    }}>
-                      <Copy className="w-3 h-3 mr-1" /> Link
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
