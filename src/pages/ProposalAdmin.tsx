@@ -127,7 +127,7 @@ const ProposalAdmin = () => {
           if (profile.company_id) {
             setCompanyId(profile.company_id);
             const data = await getProposals();
-            setProposals(data as Proposal[]);
+            setProposals(data as unknown as Proposal[]);
           } else {
             toast.error("Você não tem uma empresa vinculada!");
           }
@@ -223,7 +223,7 @@ const ProposalAdmin = () => {
     try {
       await saveProposal(newProposal);
       const data = await getProposals();
-      setProposals(data as Proposal[]);
+      setProposals(data as unknown as Proposal[]);
       toast.success(editingId ? "Proposta atualizada com sucesso!" : "Proposta gerada com sucesso!");
       if (!editingId) {
         navigate(`/proposta/${slug}`);

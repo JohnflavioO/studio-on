@@ -17,7 +17,7 @@ const ProposalView = () => {
         try {
           const data = await getProposalBySlug(slug);
           if (data) {
-            setProposal(data as Proposal);
+            setProposal(data as unknown as Proposal);
             setIsLoaded(true);
             trackProposalView(data.id);
           } else {
