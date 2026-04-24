@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { getProposalBySlug, trackProposalView, trackProposalEvent, Proposal } from "@/lib/proposals";
 import { Button } from "@/components/ui/button";
-import { Check, CreditCard, MessageCircle, ArrowRight, Download, Copy, Calendar, Info, Target, Layout, ShieldCheck } from "lucide-react";
+import { Check, MessageCircle, ArrowRight, Download, Copy, Calendar, Info, Target, Layout, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
