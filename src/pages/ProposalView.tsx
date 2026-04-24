@@ -154,7 +154,7 @@ const ProposalView = () => {
                 onClick={() => navigate('/admin/propostas')}
               >
                 <ArrowLeft className="w-4 h-4" />
-                Dashboard
+                Voltar ao Dashboard
               </Button>
             )}
             <img 
