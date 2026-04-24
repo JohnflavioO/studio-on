@@ -231,7 +231,11 @@ const ProposalAdmin = () => {
         handleReset();
       }
     } catch (error: any) {
-      toast.error("Erro ao salvar proposta: " + error.message);
+      if (error.message === 'Failed to fetch') {
+        toast.error("Erro de conexão: Verifique se o Supabase está conectado corretamente.");
+      } else {
+        toast.error("Erro ao salvar proposta: " + error.message);
+      }
     }
   };
 
