@@ -29,15 +29,32 @@ const AdminLogin = () => {
     setLoading(true);
     
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data: { session }, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (error) throw error;
 
-      toast.success("Login realizado com sucesso!");
-      navigate("/admin/propostas");
+      if (session) {
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('is_approved')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profileError) throw profileError;
+
+        if (!profile?.is_approved) {
+          await supabase.auth.signOut();
+          toast.error("Sua conta está aguardando aprovação administrativa.");
+          setLoading(false);
+          return;
+        }
+
+        toast.success("Login realizado com sucesso!");
+        navigate("/admin/propostas");
+      }
     } catch (error: any) {
       toast.error(error.message || "Erro ao realizar login");
     } finally {
