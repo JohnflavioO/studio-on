@@ -246,7 +246,32 @@ const ProposalAdmin = () => {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {showUserManagement && isAdmin ? (
+          <div className="space-y-8 animate-fade-in">
+            <h2 className="text-2xl font-bold">Usuários Aguardando Aprovação</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {pendingUsers.length === 0 ? (
+                <div className="col-span-full py-12 glass rounded-2xl text-center">
+                  <p className="text-muted-foreground">Nenhum usuário pendente de aprovação.</p>
+                </div>
+              ) : (
+                pendingUsers.map(user => (
+                  <div key={user.id} className="glass p-6 rounded-2xl space-y-4">
+                    <div>
+                      <h4 className="font-bold text-lg">{user.full_name || 'Usuário sem nome'}</h4>
+                      <p className="text-sm text-muted-foreground">ID: {user.id.substring(0, 8)}...</p>
+                    </div>
+                    <Button className="w-full gap-2" onClick={() => handleApproveUser(user.id)}>
+                      <Check className="w-4 h-4" /> Aprovar Cadastro
+                    </Button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
           {/* Form Section */}
           <div className="lg:col-span-2 space-y-8">
             <div className="glass p-8 rounded-3xl glow-border space-y-8">
