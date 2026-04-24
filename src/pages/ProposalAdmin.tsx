@@ -1,18 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { saveProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
-import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search } from "lucide-react";
+import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
 const ProposalAdmin = () => {
   const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [pendingUsers, setPendingUsers] = useState<any[]>([]);
@@ -22,6 +24,11 @@ const ProposalAdmin = () => {
   const [clientCompanyName, setClientCompanyName] = useState("");
   const [serviceType, setServiceType] = useState("Showroom Digital");
   const [description, setDescription] = useState("");
+  const [shortSummary, setShortSummary] = useState("");
+  const [projectObjective, setProjectObjective] = useState("");
+  const [detailedDescription, setDetailedDescription] = useState("");
+  const [additionalNotes, setAdditionalNotes] = useState("");
+  const [projectImages, setProjectImages] = useState<string[]>([]);
   const [setupFee, setSetupFee] = useState("");
   const [monthlyFee, setMonthlyFee] = useState("");
   const [observations, setObservations] = useState("");
@@ -164,6 +171,11 @@ const ProposalAdmin = () => {
     setClientCompanyName("");
     setServiceType("Showroom Digital");
     setDescription("");
+    setShortSummary("");
+    setProjectObjective("");
+    setDetailedDescription("");
+    setAdditionalNotes("");
+    setProjectImages([]);
     setSetupFee("");
     setMonthlyFee("");
     setObservations("");
@@ -184,6 +196,11 @@ const ProposalAdmin = () => {
     setClientCompanyName(proposal.client_company_name);
     setServiceType(proposal.service_type);
     setDescription(proposal.description);
+    setShortSummary(proposal.short_summary || "");
+    setProjectObjective(proposal.project_objective || "");
+    setDetailedDescription(proposal.detailed_description || "");
+    setAdditionalNotes(proposal.additional_notes || "");
+    setProjectImages(proposal.project_images || []);
     setSetupFee(proposal.setup_fee);
     setMonthlyFee(proposal.monthly_fee);
     setObservations(proposal.observations || "");
@@ -191,6 +208,50 @@ const ProposalAdmin = () => {
     setWhatsappLink(proposal.whatsapp_link || "");
     setItems(proposal.items);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
+    if (projectImages.length + files.length > 5) {
+      toast.error("Limite de 5 imagens atingido!");
+      return;
+    }
+
+    setUploading(true);
+    const newImages = [...projectImages];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
+      const filePath = `proposals/${fileName}`;
+
+      try {
+        const { error: uploadError } = await supabase.storage
+          .from('proposal-images')
+          .upload(filePath, file);
+
+        if (uploadError) throw uploadError;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('proposal-images')
+          .getPublicUrl(filePath);
+
+        newImages.push(publicUrl);
+      } catch (error: any) {
+        toast.error(`Erro ao subir imagem: ${error.message}`);
+      }
+    }
+
+    setProjectImages(newImages);
+    setUploading(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const removeImage = (index: number) => {
+    setProjectImages(projectImages.filter((_, i) => i !== index));
   };
 
   const handleGenerate = async () => {
@@ -216,6 +277,11 @@ const ProposalAdmin = () => {
       client_company_name: clientCompanyName,
       service_type: serviceType,
       description,
+      short_summary: shortSummary,
+      project_objective: projectObjective,
+      detailed_description: detailedDescription,
+      additional_notes: additionalNotes,
+      project_images: projectImages,
       items,
       setup_fee: setupFee,
       monthly_fee: monthlyFee,
@@ -366,20 +432,90 @@ const ProposalAdmin = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="space-y-2 h-full flex flex-col">
-                    <Label>Descrição Curta</Label>
+                  <div className="space-y-2">
+                    <Label>Resumo curto da proposta (Max 280 carac.)</Label>
                     <Textarea 
-                      placeholder="Descreva brevemente o projeto..." 
-                      className="flex-1 min-h-[140px]"
-                      value={description} 
-                      onChange={e => setDescription(e.target.value)} 
+                      placeholder="Um resumo matador para a capa..." 
+                      maxLength={280}
+                      className="min-h-[100px]"
+                      value={shortSummary} 
+                      onChange={e => setShortSummary(e.target.value)} 
                     />
+                    <p className="text-[10px] text-right text-muted-foreground">{shortSummary.length}/280</p>
                   </div>
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label>Objetivo do projeto</Label>
+                  <Textarea 
+                    placeholder="O que o cliente busca alcançar?" 
+                    className="min-h-[120px]"
+                    value={projectObjective} 
+                    onChange={e => setProjectObjective(e.target.value)} 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Descrição detalhada</Label>
+                  <Textarea 
+                    placeholder="Detalhes técnicos, metodologia, etc..." 
+                    className="min-h-[120px]"
+                    value={detailedDescription} 
+                    onChange={e => setDetailedDescription(e.target.value)} 
+                  />
+                </div>
+              </div>
+
               <div className="space-y-4">
-                <Label className="text-lg font-bold">Itens da Proposta</Label>
+                <div className="flex justify-between items-center">
+                  <Label className="text-lg font-bold flex items-center gap-2">
+                    <ImageIcon className="w-5 h-5 text-primary" />
+                    Imagens do Projeto (Máx 5)
+                  </Label>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading || projectImages.length >= 5}
+                    className="gap-2"
+                  >
+                    {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                    Upload
+                  </Button>
+                  <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    className="hidden" 
+                    accept="image/jpeg,image/png,image/webp" 
+                    multiple 
+                    onChange={handleFileUpload}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                  {projectImages.map((img, index) => (
+                    <div key={index} className="relative aspect-video rounded-xl overflow-hidden border border-border group">
+                      <img src={img} alt={`Preview ${index}`} className="w-full h-full object-cover" />
+                      <button 
+                        onClick={() => removeImage(index)}
+                        className="absolute top-1 right-1 bg-destructive text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                  {projectImages.length === 0 && (
+                    <div className="col-span-full py-8 border-2 border-dashed border-border rounded-2xl flex flex-col items-center justify-center text-muted-foreground">
+                      <ImageIcon className="w-8 h-8 mb-2 opacity-20" />
+                      <p className="text-sm">Nenhuma imagem adicionada</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <Label className="text-lg font-bold">Itens da Proposta (O que está incluso)</Label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {items.map(item => (
                     <div key={item.id} className="flex items-center gap-3 p-3 bg-secondary/20 rounded-xl border border-border/50">
@@ -427,8 +563,8 @@ const ProposalAdmin = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Observações Adicionais</Label>
-                <Textarea placeholder="Prazos, garantias, etc..." value={observations} onChange={e => setObservations(e.target.value)} />
+                <Label>Observações Adicionais (Prazos, garantias, etc...)</Label>
+                <Textarea placeholder="Prazos, garantias, etc..." value={additionalNotes} onChange={e => setAdditionalNotes(e.target.value)} />
               </div>
 
               <Button size="lg" className="w-full h-16 text-xl font-bold bg-gradient-primary glow-border" onClick={handleGenerate}>

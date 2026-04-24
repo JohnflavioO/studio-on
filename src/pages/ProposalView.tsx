@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { getProposalBySlug, trackProposalView, trackProposalEvent, Proposal } from "@/lib/proposals";
 import { Button } from "@/components/ui/button";
-import { Check, CreditCard, MessageCircle, ArrowRight, Download, Copy } from "lucide-react";
+import { Check, CreditCard, MessageCircle, ArrowRight, Download, Copy, Calendar, Info, Target, Layout, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
@@ -63,120 +63,262 @@ const ProposalView = () => {
     window.open(url, '_blank');
   };
 
+  const logoUrl = "https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png";
+
   return (
-    <div className={`min-h-screen bg-background text-foreground transition-opacity duration-1000 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
-      {/* Glow effects */}
-      <div className="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+    <div className={`min-h-screen bg-background text-foreground transition-opacity duration-1000 ${isLoaded ? 'opacity-100' : 'opacity-0'} print:bg-white print:text-black`}>
+      <style>
+        {`
+          @media print {
+            @page {
+              margin: 2cm;
+              size: A4;
+            }
+            body {
+              background: white !important;
+              color: black !important;
+            }
+            .no-print {
+              display: none !important;
+            }
+            .print-only {
+              display: block !important;
+            }
+            .glass, .glass-strong {
+              background: white !important;
+              border: 1px solid #e5e7eb !important;
+              box-shadow: none !important;
+              backdrop-filter: none !important;
+              color: black !important;
+            }
+            .text-gradient {
+              background: none !important;
+              -webkit-text-fill-color: initial !important;
+              color: black !important;
+              font-weight: bold;
+            }
+            .bg-primary {
+              background-color: #000 !important;
+              color: white !important;
+            }
+            .text-primary {
+              color: #000 !important;
+            }
+            .text-muted-foreground {
+              color: #4b5563 !important;
+            }
+            section {
+              page-break-inside: avoid;
+              margin-bottom: 2rem;
+            }
+            .card {
+              page-break-inside: avoid;
+            }
+          }
+          .print-only {
+            display: none;
+          }
+        `}
+      </style>
+
+      {/* Glow effects - Hidden in print */}
+      <div className="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none no-print">
         <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full" />
         <div className="absolute top-[40%] -right-[10%] w-[30%] h-[50%] bg-accent/10 blur-[100px] rounded-full" />
       </div>
 
-      {/* Floating Actions (Internal) */}
-      <div className="fixed bottom-6 right-6 flex flex-col gap-3 print:hidden">
-        <Button size="icon" variant="secondary" className="rounded-full glass-strong glow-border shadow-lg" onClick={copyLink}>
+      {/* Floating Actions - Hidden in print */}
+      <div className="fixed bottom-6 right-6 flex flex-col gap-3 no-print z-50">
+        <Button size="icon" variant="secondary" title="Copiar link" className="rounded-full glass-strong glow-border shadow-lg" onClick={copyLink}>
           <Copy className="w-5 h-5" />
         </Button>
-        <Button size="icon" variant="secondary" className="rounded-full glass-strong glow-border shadow-lg" onClick={downloadPDF}>
+        <Button size="icon" variant="secondary" title="Exportar PDF" className="rounded-full glass-strong glow-border shadow-lg" onClick={downloadPDF}>
           <Download className="w-5 h-5" />
         </Button>
       </div>
 
-      <header className="container mx-auto py-8 flex justify-between items-center border-b border-border/50 px-6">
+      <header className="container mx-auto py-8 flex justify-between items-center border-b border-border/50 px-6 print:border-black">
         <div className="flex items-center gap-3">
           <img 
-            src="https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png" 
+            src={logoUrl} 
             alt="Studio On Design"
-            className="h-10 w-auto"
+            className="h-10 w-auto print:brightness-0"
           />
         </div>
-        <div className="text-xs font-medium px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full animate-pulse uppercase tracking-wider">
-          Proposta Exclusiva
+        <div className="flex flex-col items-end gap-1">
+          <div className="text-xs font-medium px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full no-print uppercase tracking-wider">
+            Proposta Exclusiva
+          </div>
+          <div className="hidden print:flex items-center gap-2 text-xs text-muted-foreground">
+            <Calendar className="w-3 h-3" />
+            {new Date(proposal.created_at).toLocaleDateString('pt-BR')}
+          </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-16 md:py-24 max-w-5xl">
+      <main className="container mx-auto px-6 py-12 md:py-20 max-w-5xl">
         {/* Hero Section */}
-        <div className="space-y-6 mb-20 animate-fade-in">
+        <div className="space-y-6 mb-16 animate-fade-in">
           <p className="text-primary font-medium tracking-[0.2em] uppercase">Preparado para {proposal.client_name}</p>
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-tight">
             Proposta de <span className="text-gradient">{proposal.service_type}</span>
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl leading-relaxed">
-            {proposal.description}
-          </p>
+          {proposal.short_summary && (
+            <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl leading-relaxed italic border-l-4 border-primary pl-6 py-2">
+              {proposal.short_summary}
+            </p>
+          )}
+          {!proposal.short_summary && proposal.description && (
+             <p className="text-xl text-muted-foreground max-w-3xl leading-relaxed">
+              {proposal.description}
+            </p>
+          )}
         </div>
 
-        {/* Content Blocks */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {/* Visual Preview Section */}
+        {proposal.project_images && proposal.project_images.length > 0 && (
+          <section className="space-y-8 mb-20">
+            <h3 className="text-2xl font-bold flex items-center gap-3">
+              <Layout className="w-6 h-6 text-primary" />
+              Prévia visual do projeto
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="md:col-span-4 lg:col-span-3 aspect-video md:aspect-[21/9] rounded-2xl overflow-hidden shadow-2xl group border border-border/50">
+                <img 
+                  src={proposal.project_images[0]} 
+                  alt="Principal" 
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-1 gap-4 lg:col-span-1">
+                {proposal.project_images.slice(1, 5).map((img, idx) => (
+                  <div key={idx} className="aspect-square rounded-xl overflow-hidden border border-border/50 shadow-lg group">
+                    <img 
+                      src={img} 
+                      alt={`Secundária ${idx + 1}`} 
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           {/* Main Content */}
-          <div className="md:col-span-2 space-y-12">
+          <div className="md:col-span-2 space-y-16">
+            {/* Objective */}
+            {proposal.project_objective && (
+              <section className="space-y-6">
+                <h3 className="text-2xl font-bold flex items-center gap-3">
+                  <Target className="w-6 h-6 text-primary" />
+                  Objetivo do projeto
+                </h3>
+                <div className="glass p-8 rounded-2xl border-l-4 border-primary">
+                  <p className="text-lg leading-relaxed text-muted-foreground whitespace-pre-wrap">
+                    {proposal.project_objective}
+                  </p>
+                </div>
+              </section>
+            )}
+
+            {/* Detailed Description */}
+            {proposal.detailed_description && (
+              <section className="space-y-6">
+                <h3 className="text-2xl font-bold flex items-center gap-3">
+                  <Info className="w-6 h-6 text-primary" />
+                  Descrição detalhada
+                </h3>
+                <div className="prose prose-invert max-w-none text-muted-foreground">
+                  <p className="text-lg leading-relaxed whitespace-pre-wrap">
+                    {proposal.detailed_description}
+                  </p>
+                </div>
+              </section>
+            )}
+
             {/* What's Included */}
-            <section className="space-y-6">
+            <section className="space-y-8">
               <h3 className="text-2xl font-bold flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-sm">01</span>
+                <ShieldCheck className="w-6 h-6 text-primary" />
                 O que está incluso
               </h3>
-              <div className="grid grid-cols-1 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {proposal.items.map((item) => (
-                  <div key={item.id} className={`flex items-start gap-4 p-4 rounded-xl border transition-all duration-300 ${item.included ? 'bg-card/50 border-border/50' : 'opacity-40 grayscale border-transparent'}`}>
-                    <div className={`mt-1 w-5 h-5 rounded-full flex items-center justify-center ${item.included ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'}`}>
-                      <Check className="w-3 h-3" />
+                  <div key={item.id} className={`flex items-start gap-4 p-5 rounded-2xl border transition-all duration-300 ${item.included ? 'bg-card/30 border-border/50 hover:border-primary/30' : 'opacity-40 grayscale border-transparent no-print'}`}>
+                    <div className={`mt-1 w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${item.included ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'}`}>
+                      <Check className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className={`font-medium ${item.included ? 'text-foreground' : 'text-muted-foreground line-through'}`}>{item.text}</p>
+                      <p className={`font-bold ${item.included ? 'text-foreground' : 'text-muted-foreground line-through'}`}>{item.text}</p>
+                      {/* Optional short description could go here if we added it to items */}
                     </div>
                   </div>
                 ))}
               </div>
             </section>
 
-            {/* Differential */}
-            <section className="space-y-6">
-              <h3 className="text-2xl font-bold flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-sm">02</span>
-                Diferencial Estratégico
-              </h3>
-              <div className="glass p-8 rounded-2xl glow-border">
-                <p className="text-lg leading-relaxed text-muted-foreground italic">
-                  "Nosso foco não é apenas entregar um serviço, mas construir uma vantagem competitiva digital para a {proposal.client_company_name}. Utilizamos as mesmas tecnologias de gigantes do SaaS para garantir performance e escalabilidade."
-                </p>
-              </div>
-            </section>
-
-            {/* Observations */}
-            {proposal.observations && (
-              <section className="space-y-4">
-                <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Observações Adicionais</h4>
-                <p className="text-muted-foreground">{proposal.observations}</p>
+            {/* Important Observations */}
+            {(proposal.additional_notes || proposal.observations) && (
+              <section className="space-y-6">
+                <h3 className="text-2xl font-bold flex items-center gap-3">
+                  <Info className="w-6 h-6 text-primary" />
+                  Observações importantes
+                </h3>
+                <div className="glass-strong p-8 rounded-2xl border border-primary/20 bg-primary/5">
+                  <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                    {proposal.additional_notes || proposal.observations}
+                  </p>
+                </div>
               </section>
             )}
           </div>
 
-          {/* Pricing Sidebar */}
+          {/* Investment Sidebar */}
           <div className="space-y-8">
-            <div className="glass-strong p-8 rounded-3xl glow-border-lg border-primary/20 sticky top-12">
-              <h3 className="text-xl font-bold mb-6">Investimento</h3>
+            <div className="glass-strong p-8 rounded-3xl glow-border-lg border-primary/20 sticky top-12 shadow-2xl">
+              <h3 className="text-xl font-bold mb-8 border-b border-border/50 pb-4">Investimento</h3>
               
-              <div className="space-y-6">
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1 uppercase tracking-wider">Implantação</p>
+              <div className="space-y-8">
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center text-xs text-muted-foreground uppercase tracking-widest font-bold">
+                    <span>Implantação</span>
+                    <span className="bg-primary/10 text-primary px-2 py-0.5 rounded">Pagamento Único</span>
+                  </div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-bold text-primary">R$</span>
                     <span className="text-5xl font-extrabold tracking-tighter">{proposal.setup_fee}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">Pagamento único inicial</p>
+                  <p className="text-xs text-muted-foreground">Investimento inicial para configuração e design</p>
                 </div>
 
-                <div className="pt-6 border-t border-border">
-                  <p className="text-sm text-muted-foreground mb-1 uppercase tracking-wider">Mensalidade</p>
+                <div className="pt-8 border-t border-border/50 space-y-2">
+                  <div className="flex justify-between items-center text-xs text-muted-foreground uppercase tracking-widest font-bold">
+                    <span>Mensalidade</span>
+                    <span className="bg-primary/10 text-primary px-2 py-0.5 rounded">Recorrente</span>
+                  </div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-bold text-primary">R$</span>
                     <span className="text-5xl font-extrabold tracking-tighter">{proposal.monthly_fee}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">Suporte e evolução contínua</p>
+                  <div className="space-y-2 mt-4">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Check className="w-3 h-3 text-primary" />
+                      Hospedagem inclusa
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Check className="w-3 h-3 text-primary" />
+                      Suporte prioritário
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Check className="w-3 h-3 text-primary" />
+                      Evolução contínua
+                    </div>
+                  </div>
                 </div>
 
-                <div className="space-y-3 pt-8">
+                <div className="space-y-4 pt-4 no-print">
                   {proposal.stripe_link && (
                     <Button 
                       className="w-full h-14 text-lg font-bold bg-gradient-primary hover:shadow-lg hover:shadow-primary/20 transition-all group"
@@ -195,31 +337,45 @@ const ProposalView = () => {
                     <MessageCircle className="mr-2 w-5 h-5" />
                     Falar no WhatsApp
                   </Button>
+
+                  <Button 
+                    variant="ghost" 
+                    className="w-full h-12 text-sm text-muted-foreground"
+                    onClick={downloadPDF}
+                  >
+                    <Download className="mr-2 w-4 h-4" />
+                    Baixar em PDF
+                  </Button>
                 </div>
 
-                {proposal.stripe_link && (
-                  <div className="flex items-center justify-center gap-2 text-[10px] text-muted-foreground uppercase tracking-[0.2em] mt-4">
-                    <CreditCard className="w-3 h-3" />
-                    Pagamento Seguro via Stripe
-                  </div>
-                )}
+                <div className="hidden print:block pt-8 border-t border-black space-y-4">
+                  <p className="text-xs font-bold uppercase">Próximos passos:</p>
+                  <p className="text-sm">Entre em contato via WhatsApp ou e-mail para aprovação e início do projeto.</p>
+                </div>
               </div>
             </div>
 
-            {/* Anchoring / Comparison */}
-            <div className="bg-secondary/30 border border-border/50 p-6 rounded-2xl text-center">
-              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-2">Valor de Mercado Estimado</p>
-              <p className="text-xl font-bold line-through opacity-40 mb-1">R$ {(parseFloat(proposal.setup_fee.replace('.','').replace(',','.')) * 1.8).toLocaleString('pt-BR')}</p>
-              <p className="text-xs text-primary font-medium">Economia de 45% com Studio On</p>
+            {/* Bottom Contact (Print only) */}
+            <div className="hidden print:block pt-12 text-sm space-y-1">
+              <p className="font-bold">Studio On Design</p>
+              <p>Comercial: +55 (11) 9....</p>
+              <p>www.studioondesign.com.br</p>
             </div>
           </div>
         </div>
       </main>
 
-      <footer className="container mx-auto py-12 px-6 border-t border-border/50 text-center mt-20">
-        <p className="text-muted-foreground text-sm">
-          © {new Date().getFullYear()} Studio On - Todos os direitos reservados.
-        </p>
+      <footer className="container mx-auto py-12 px-6 border-t border-border/50 text-center mt-20 print:border-black">
+        <div className="flex flex-col items-center gap-4">
+          <img 
+            src={logoUrl} 
+            alt="Studio On"
+            className="h-6 w-auto opacity-50 grayscale print:brightness-0"
+          />
+          <p className="text-muted-foreground text-sm">
+            © {new Date().getFullYear()} Studio On - Todos os direitos reservados.
+          </p>
+        </div>
       </footer>
     </div>
   );
