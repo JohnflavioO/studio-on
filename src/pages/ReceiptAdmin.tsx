@@ -330,13 +330,13 @@ const ReceiptAdmin = () => {
                 </Button>
               </div>
               
-              <div className="bg-white text-black p-8 rounded-xl shadow-2xl receipt-paper min-h-[600px] flex flex-col font-serif">
-                <div className="flex justify-between items-start mb-12">
-                  <img src={logoUrl} alt="Studio On" className="h-10 w-auto brightness-0" />
+              <div className="bg-white text-black p-8 rounded-xl shadow-2xl receipt-paper min-h-[500px] flex flex-col font-serif">
+                <div className="flex justify-between items-start mb-10">
+                  <img src={logoUrl} alt="Studio On" className="h-8 w-auto brightness-0" />
                   <div className="text-right">
-                    <h2 className="text-3xl font-bold tracking-tighter">RECIBO</h2>
-                    <p className="text-sm font-sans font-bold text-gray-400">Nº {currentReceipt.receipt_number}</p>
-                    <p className="text-xs font-sans text-gray-400">{new Date(currentReceipt.payment_date || '').toLocaleDateString('pt-BR')}</p>
+                    <h2 className="text-2xl font-bold tracking-tighter">RECIBO</h2>
+                    <p className="text-[10px] font-sans font-bold text-gray-400 uppercase tracking-widest">Nº {currentReceipt.receipt_number}</p>
+                    <p className="text-[10px] font-sans text-gray-400">{new Date(currentReceipt.payment_date || '').toLocaleDateString('pt-BR')}</p>
                   </div>
                 </div>
 
