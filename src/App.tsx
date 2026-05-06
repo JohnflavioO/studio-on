@@ -8,6 +8,7 @@ import NotFound from "./pages/NotFound.tsx";
 import ProposalView from "./pages/ProposalView.tsx";
 import ProposalAdmin from "./pages/ProposalAdmin.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
+import ReceiptAdmin from "./pages/ReceiptAdmin.tsx";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,6 +52,14 @@ const App = () => (
             element={
               <ProtectedRoute>
                 <ProposalAdmin />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/recibos" 
+            element={
+              <ProtectedRoute>
+                <ReceiptAdmin />
               </ProtectedRoute>
             } 
           />

@@ -48,6 +48,9 @@ const Footer = () => {
             <h4 className="font-display font-semibold mb-3 sm:mb-4 text-sm">Produtos</h4>
             <ul className="space-y-2.5">
               <li>
+                <Link to="/admin/recibos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">Recibos PRO</Link>
+              </li>
+              <li>
                 <a href="#produtos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">PRO CRM</a>
               </li>
               <li>

@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { saveProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
-import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2 } from "lucide-react";
+import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2, FileCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -388,17 +388,24 @@ const ProposalAdmin = () => {
               <p className="text-muted-foreground">Gestão de Propostas Comerciais</p>
             </div>
           </div>
-          <div className="flex gap-3">
-            {isAdmin && (
+            <div className="flex gap-3">
               <Button 
-                variant={showUserManagement ? "default" : "outline"} 
-                onClick={() => setShowUserManagement(!showUserManagement)} 
-                className="gap-2"
+                variant="outline" 
+                onClick={() => navigate('/admin/recibos')} 
+                className="gap-2 border-primary/20 text-primary hover:bg-primary/5"
               >
-                <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
-                {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
+                <FileCheck className="w-4 h-4" /> Recibos
               </Button>
-            )}
+              {isAdmin && (
+                <Button 
+                  variant={showUserManagement ? "default" : "outline"} 
+                  onClick={() => setShowUserManagement(!showUserManagement)} 
+                  className="gap-2"
+                >
+                  <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
+                  {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
+                </Button>
+              )}
             <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
               <LayoutDashboard className="w-4 h-4" /> Site
             </Button>
@@ -676,6 +683,25 @@ const ProposalAdmin = () => {
                         }}
                       >
                         <Copy className="w-3.5 h-3.5" /> Copiar Link
+                      </Button>
+                    </div>
+                    
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="flex-1 gap-2 text-[10px] h-8 text-muted-foreground hover:text-primary" 
+                        onClick={() => navigate('/admin/recibos', { 
+                          state: { 
+                            fromProposal: { 
+                              client_name: p.client_name, 
+                              amount: p.setup_fee, 
+                              description: `Serviço de ${p.service_type} - Implantação` 
+                            } 
+                          } 
+                        })}
+                      >
+                        <FileCheck className="w-3.5 h-3.5" /> Gerar Recibo
                       </Button>
                     </div>
                     
