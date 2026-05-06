@@ -36,16 +36,19 @@ export const saveReceipt = async (receipt: Partial<Receipt>) => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Usuário não autenticado");
 
+  // Remove campos que não devem ser enviados ou que são gerados pelo banco
+  const { id, created_at, ...updateData } = receipt;
+  
   const receiptData = {
-    ...receipt,
+    ...updateData,
     company_id: user.id,
-  };
+  } as any;
 
-  if (receipt.id) {
+  if (id) {
     const { data, error } = await supabase
       .from('receipts')
       .update(receiptData)
-      .eq('id', receipt.id)
+      .eq('id', id)
       .select()
       .single();
 
@@ -54,7 +57,7 @@ export const saveReceipt = async (receipt: Partial<Receipt>) => {
   } else {
     const { data, error } = await supabase
       .from('receipts')
-      .insert(receiptData)
+      .insert([receiptData])
       .select()
       .single();
 
