@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { saveProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
-import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2 } from "lucide-react";
+import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2, FileCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
