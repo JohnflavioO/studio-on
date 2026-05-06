@@ -55,6 +55,14 @@ const App = () => (
               </ProtectedRoute>
             } 
           />
+          <Route 
+            path="/admin/recibos" 
+            element={
+              <ProtectedRoute>
+                <ReceiptAdmin />
+              </ProtectedRoute>
+            } 
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
