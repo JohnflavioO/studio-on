@@ -340,20 +340,20 @@ const ReceiptAdmin = () => {
                   </div>
                 </div>
 
-                <div className="space-y-8 flex-1">
-                  <div className="grid grid-cols-2 gap-8 border-b pb-8">
+                <div className="space-y-6 flex-1">
+                  <div className="grid grid-cols-2 gap-8 border-b pb-6">
                     <div>
                       <label className="text-[10px] uppercase font-sans font-bold text-gray-400 block mb-1">Recebemos de</label>
-                      <p className="font-bold text-xl">{currentReceipt.client_name || "—"}</p>
-                      {currentReceipt.document && <p className="text-sm text-gray-500 font-sans">{currentReceipt.document}</p>}
+                      <p className="font-bold text-lg">{currentReceipt.client_name || "—"}</p>
+                      {currentReceipt.document && <p className="text-[10px] text-gray-500 font-sans">{currentReceipt.document}</p>}
                     </div>
                     <div className="text-right">
                       <label className="text-[10px] uppercase font-sans font-bold text-gray-400 block mb-1">Valor</label>
-                      <p className="text-4xl font-black font-sans">R$ {currentReceipt.amount?.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+                      <p className="text-3xl font-black font-sans">R$ {currentReceipt.amount?.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
                     </div>
                   </div>
 
-                  <div className="space-y-6">
+                  <div className="space-y-5">
                     <div>
                       <label className="text-[10px] uppercase font-sans font-bold text-gray-400 block mb-2">Referente a</label>
                       <p className="text-lg leading-relaxed">{currentReceipt.description || "—"}</p>
