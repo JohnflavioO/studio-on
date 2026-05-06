@@ -43,7 +43,9 @@ const ReceiptAdmin = () => {
     payment_method: "Pix",
     payment_date: new Date().toISOString().split('T')[0],
     receipt_number: "",
-    notes: ""
+    notes: "",
+    city: "",
+    state: ""
   });
 
   const logoUrl = "https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png";
