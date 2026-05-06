@@ -96,7 +96,9 @@ const ReceiptAdmin = () => {
       payment_method: "Pix",
       payment_date: new Date().toISOString().split('T')[0],
       receipt_number: nextNumber,
-      notes: ""
+      notes: "",
+      city: "",
+      state: ""
     });
     setIsEditing(false);
   };
@@ -111,7 +113,9 @@ const ReceiptAdmin = () => {
       payment_method: "Pix",
       payment_date: new Date().toISOString().split('T')[0],
       receipt_number: nextNumber,
-      notes: ""
+      notes: "",
+      city: "",
+      state: ""
     });
     setIsEditing(true);
   };
