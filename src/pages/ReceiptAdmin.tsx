@@ -375,10 +375,15 @@ const ReceiptAdmin = () => {
                   </div>
                 </div>
 
-                <div className="mt-20 pt-12 border-t flex justify-between items-end">
+                <div className="mt-16 pt-8 border-t flex justify-between items-end">
                   <div className="space-y-1">
-                    <p className="font-bold">Studio On Design</p>
+                    <p className="font-bold text-sm">Studio On Design</p>
                     <p className="text-[10px] font-sans text-gray-400">contato@studioondesign.com.br</p>
+                    {currentReceipt.city && (
+                      <p className="text-[10px] font-sans text-gray-500">
+                        {currentReceipt.city}{currentReceipt.state ? `, ${currentReceipt.state}` : ''}
+                      </p>
+                    )}
                   </div>
                   <div className="w-48 border-t border-black pt-2 text-center">
                     <p className="text-[10px] font-sans uppercase font-bold">Assinatura</p>
