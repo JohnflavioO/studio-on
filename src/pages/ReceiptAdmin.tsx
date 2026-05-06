@@ -166,7 +166,7 @@ const ReceiptAdmin = () => {
         {`
           @media print {
             @page {
-              margin: 1cm;
+              margin: 0;
               size: A4 portrait;
             }
             .no-print { display: none !important; }
@@ -174,8 +174,8 @@ const ReceiptAdmin = () => {
             body { background: white !important; }
             .receipt-paper {
               box-shadow: none !important;
-              border: 1px solid #eee !important;
-              padding: 2cm !important;
+              border: none !important;
+              padding: 1.5cm !important;
               width: 100% !important;
               max-width: none !important;
               margin: 0 !important;
