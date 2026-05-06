@@ -277,6 +277,23 @@ const ReceiptAdmin = () => {
                     className="bg-secondary/50" 
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label>Cidade</Label>
+                  <Input 
+                    placeholder="Ex: São Paulo" 
+                    value={currentReceipt.city} 
+                    onChange={e => setCurrentReceipt({...currentReceipt, city: e.target.value})} 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Estado (UF)</Label>
+                  <Input 
+                    placeholder="Ex: SP" 
+                    maxLength={2}
+                    value={currentReceipt.state} 
+                    onChange={e => setCurrentReceipt({...currentReceipt, state: e.target.value})} 
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">
