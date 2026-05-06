@@ -686,6 +686,25 @@ const ProposalAdmin = () => {
                       </Button>
                     </div>
                     
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="flex-1 gap-2 text-[10px] h-8 text-muted-foreground hover:text-primary" 
+                        onClick={() => navigate('/admin/recibos', { 
+                          state: { 
+                            fromProposal: { 
+                              client_name: p.client_name, 
+                              amount: p.setup_fee, 
+                              description: `Serviço de ${p.service_type} - Implantação` 
+                            } 
+                          } 
+                        })}
+                      >
+                        <FileCheck className="w-3.5 h-3.5" /> Gerar Recibo
+                      </Button>
+                    </div>
+                    
                     <div className="text-[10px] text-muted-foreground/60 flex justify-between pt-2 border-t border-border/30">
                       <span className={p.service_type === "Mídia Design" ? "text-primary font-bold" : ""}>{p.service_type}</span>
                       <span>{new Date(p.created_at).toLocaleDateString()}</span>
