@@ -202,6 +202,51 @@ export type Database = {
           },
         ]
       }
+      receipts: {
+        Row: {
+          amount: number
+          client_name: string
+          company_id: string
+          created_at: string
+          description: string
+          document: string | null
+          id: string
+          notes: string | null
+          payment_date: string
+          payment_method: string
+          receipt_number: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          client_name: string
+          company_id: string
+          created_at?: string
+          description: string
+          document?: string | null
+          id?: string
+          notes?: string | null
+          payment_date?: string
+          payment_method: string
+          receipt_number: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          client_name?: string
+          company_id?: string
+          created_at?: string
+          description?: string
+          document?: string | null
+          id?: string
+          notes?: string | null
+          payment_date?: string
+          payment_method?: string
+          receipt_number?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
