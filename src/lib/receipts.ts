@@ -11,6 +11,8 @@ export interface Receipt {
   payment_date: string;
   receipt_number: string;
   notes?: string;
+  city?: string;
+  state?: string;
   created_at: string;
 }
 

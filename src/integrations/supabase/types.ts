@@ -205,6 +205,7 @@ export type Database = {
       receipts: {
         Row: {
           amount: number
+          city: string | null
           client_name: string
           company_id: string
           created_at: string
@@ -215,10 +216,12 @@ export type Database = {
           payment_date: string
           payment_method: string
           receipt_number: string
+          state: string | null
           updated_at: string
         }
         Insert: {
           amount: number
+          city?: string | null
           client_name: string
           company_id: string
           created_at?: string
@@ -229,10 +232,12 @@ export type Database = {
           payment_date?: string
           payment_method: string
           receipt_number: string
+          state?: string | null
           updated_at?: string
         }
         Update: {
           amount?: number
+          city?: string | null
           client_name?: string
           company_id?: string
           created_at?: string
@@ -243,6 +248,7 @@ export type Database = {
           payment_date?: string
           payment_method?: string
           receipt_number?: string
+          state?: string | null
           updated_at?: string
         }
         Relationships: []

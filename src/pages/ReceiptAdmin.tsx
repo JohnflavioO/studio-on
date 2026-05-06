@@ -43,7 +43,9 @@ const ReceiptAdmin = () => {
     payment_method: "Pix",
     payment_date: new Date().toISOString().split('T')[0],
     receipt_number: "",
-    notes: ""
+    notes: "",
+    city: "",
+    state: ""
   });
 
   const logoUrl = "https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png";
@@ -94,7 +96,9 @@ const ReceiptAdmin = () => {
       payment_method: "Pix",
       payment_date: new Date().toISOString().split('T')[0],
       receipt_number: nextNumber,
-      notes: ""
+      notes: "",
+      city: "",
+      state: ""
     });
     setIsEditing(false);
   };
@@ -109,7 +113,9 @@ const ReceiptAdmin = () => {
       payment_method: "Pix",
       payment_date: new Date().toISOString().split('T')[0],
       receipt_number: nextNumber,
-      notes: ""
+      notes: "",
+      city: "",
+      state: ""
     });
     setIsEditing(true);
   };
@@ -160,7 +166,7 @@ const ReceiptAdmin = () => {
         {`
           @media print {
             @page {
-              margin: 1cm;
+              margin: 0;
               size: A4 portrait;
             }
             .no-print { display: none !important; }
@@ -168,8 +174,8 @@ const ReceiptAdmin = () => {
             body { background: white !important; }
             .receipt-paper {
               box-shadow: none !important;
-              border: 1px solid #eee !important;
-              padding: 2cm !important;
+              border: none !important;
+              padding: 1.5cm !important;
               width: 100% !important;
               max-width: none !important;
               margin: 0 !important;
@@ -271,6 +277,23 @@ const ReceiptAdmin = () => {
                     className="bg-secondary/50" 
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label>Cidade</Label>
+                  <Input 
+                    placeholder="Ex: São Paulo" 
+                    value={currentReceipt.city} 
+                    onChange={e => setCurrentReceipt({...currentReceipt, city: e.target.value})} 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Estado (UF)</Label>
+                  <Input 
+                    placeholder="Ex: SP" 
+                    maxLength={2}
+                    value={currentReceipt.state} 
+                    onChange={e => setCurrentReceipt({...currentReceipt, state: e.target.value})} 
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -307,30 +330,30 @@ const ReceiptAdmin = () => {
                 </Button>
               </div>
               
-              <div className="bg-white text-black p-8 rounded-xl shadow-2xl receipt-paper min-h-[600px] flex flex-col font-serif">
-                <div className="flex justify-between items-start mb-12">
-                  <img src={logoUrl} alt="Studio On" className="h-10 w-auto brightness-0" />
+              <div className="bg-white text-black p-8 rounded-xl shadow-2xl receipt-paper min-h-[500px] flex flex-col font-serif">
+                <div className="flex justify-between items-start mb-10">
+                  <img src={logoUrl} alt="Studio On" className="h-8 w-auto brightness-0" />
                   <div className="text-right">
-                    <h2 className="text-3xl font-bold tracking-tighter">RECIBO</h2>
-                    <p className="text-sm font-sans font-bold text-gray-400">Nº {currentReceipt.receipt_number}</p>
-                    <p className="text-xs font-sans text-gray-400">{new Date(currentReceipt.payment_date || '').toLocaleDateString('pt-BR')}</p>
+                    <h2 className="text-2xl font-bold tracking-tighter">RECIBO</h2>
+                    <p className="text-[10px] font-sans font-bold text-gray-400 uppercase tracking-widest">Nº {currentReceipt.receipt_number}</p>
+                    <p className="text-[10px] font-sans text-gray-400">{new Date(currentReceipt.payment_date || '').toLocaleDateString('pt-BR')}</p>
                   </div>
                 </div>
 
-                <div className="space-y-8 flex-1">
-                  <div className="grid grid-cols-2 gap-8 border-b pb-8">
+                <div className="space-y-6 flex-1">
+                  <div className="grid grid-cols-2 gap-8 border-b pb-6">
                     <div>
                       <label className="text-[10px] uppercase font-sans font-bold text-gray-400 block mb-1">Recebemos de</label>
-                      <p className="font-bold text-xl">{currentReceipt.client_name || "—"}</p>
-                      {currentReceipt.document && <p className="text-sm text-gray-500 font-sans">{currentReceipt.document}</p>}
+                      <p className="font-bold text-lg">{currentReceipt.client_name || "—"}</p>
+                      {currentReceipt.document && <p className="text-[10px] text-gray-500 font-sans">{currentReceipt.document}</p>}
                     </div>
                     <div className="text-right">
                       <label className="text-[10px] uppercase font-sans font-bold text-gray-400 block mb-1">Valor</label>
-                      <p className="text-4xl font-black font-sans">R$ {currentReceipt.amount?.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+                      <p className="text-3xl font-black font-sans">R$ {currentReceipt.amount?.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
                     </div>
                   </div>
 
-                  <div className="space-y-6">
+                  <div className="space-y-5">
                     <div>
                       <label className="text-[10px] uppercase font-sans font-bold text-gray-400 block mb-2">Referente a</label>
                       <p className="text-lg leading-relaxed">{currentReceipt.description || "—"}</p>
@@ -352,10 +375,15 @@ const ReceiptAdmin = () => {
                   </div>
                 </div>
 
-                <div className="mt-20 pt-12 border-t flex justify-between items-end">
+                <div className="mt-16 pt-8 border-t flex justify-between items-end">
                   <div className="space-y-1">
-                    <p className="font-bold">Studio On Design</p>
+                    <p className="font-bold text-sm">Studio On Design</p>
                     <p className="text-[10px] font-sans text-gray-400">contato@studioondesign.com.br</p>
+                    {currentReceipt.city && (
+                      <p className="text-[10px] font-sans text-gray-500">
+                        {currentReceipt.city}{currentReceipt.state ? `, ${currentReceipt.state}` : ''}
+                      </p>
+                    )}
                   </div>
                   <div className="w-48 border-t border-black pt-2 text-center">
                     <p className="text-[10px] font-sans uppercase font-bold">Assinatura</p>
