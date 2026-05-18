@@ -5,10 +5,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { saveProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
-import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2, FileCheck } from "lucide-react";
+import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2, FileCheck, Code } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import SiteSettings from "@/components/admin/SiteSettings";
 
 const ProposalAdmin = () => {
   const navigate = useNavigate();
@@ -19,6 +20,7 @@ const ProposalAdmin = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [pendingUsers, setPendingUsers] = useState<any[]>([]);
   const [showUserManagement, setShowUserManagement] = useState(false);
+  const [showSiteSettings, setShowSiteSettings] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientCompanyName, setClientCompanyName] = useState("");
@@ -397,14 +399,29 @@ const ProposalAdmin = () => {
                 <FileCheck className="w-4 h-4" /> Recibos
               </Button>
               {isAdmin && (
-                <Button 
-                  variant={showUserManagement ? "default" : "outline"} 
-                  onClick={() => setShowUserManagement(!showUserManagement)} 
-                  className="gap-2"
-                >
-                  <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
-                  {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
-                </Button>
+                <>
+                  <Button 
+                    variant={showSiteSettings ? "default" : "outline"} 
+                    onClick={() => {
+                      setShowSiteSettings(!showSiteSettings);
+                      setShowUserManagement(false);
+                    }} 
+                    className="gap-2"
+                  >
+                    <Code className="w-4 h-4" /> {showSiteSettings ? "Ver Propostas" : "Scripts"}
+                  </Button>
+                  <Button 
+                    variant={showUserManagement ? "default" : "outline"} 
+                    onClick={() => {
+                      setShowUserManagement(!showUserManagement);
+                      setShowSiteSettings(false);
+                    }} 
+                    className="gap-2"
+                  >
+                    <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
+                    {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
+                  </Button>
+                </>
               )}
             <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
               <LayoutDashboard className="w-4 h-4" /> Site
@@ -415,7 +432,9 @@ const ProposalAdmin = () => {
           </div>
         </header>
 
-        {showUserManagement && isAdmin ? (
+        {showSiteSettings && isAdmin ? (
+          <SiteSettings />
+        ) : showUserManagement && isAdmin ? (
           <div className="space-y-8 animate-fade-in">
             <h2 className="text-2xl font-bold">Usuários Aguardando Aprovação</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
