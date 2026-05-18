@@ -399,14 +399,29 @@ const ProposalAdmin = () => {
                 <FileCheck className="w-4 h-4" /> Recibos
               </Button>
               {isAdmin && (
-                <Button 
-                  variant={showUserManagement ? "default" : "outline"} 
-                  onClick={() => setShowUserManagement(!showUserManagement)} 
-                  className="gap-2"
-                >
-                  <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
-                  {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
-                </Button>
+                <>
+                  <Button 
+                    variant={showSiteSettings ? "default" : "outline"} 
+                    onClick={() => {
+                      setShowSiteSettings(!showSiteSettings);
+                      setShowUserManagement(false);
+                    }} 
+                    className="gap-2"
+                  >
+                    <Code className="w-4 h-4" /> {showSiteSettings ? "Ver Propostas" : "Scripts"}
+                  </Button>
+                  <Button 
+                    variant={showUserManagement ? "default" : "outline"} 
+                    onClick={() => {
+                      setShowUserManagement(!showUserManagement);
+                      setShowSiteSettings(false);
+                    }} 
+                    className="gap-2"
+                  >
+                    <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
+                    {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
+                  </Button>
+                </>
               )}
             <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
               <LayoutDashboard className="w-4 h-4" /> Site
