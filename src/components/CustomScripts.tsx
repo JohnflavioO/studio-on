@@ -9,6 +9,7 @@ const CustomScripts = () => {
     
     const injectScripts = async () => {
       try {
+        console.log("Fetching custom scripts...");
         const { data, error } = await supabase
           .from('site_settings')
           .select('header_scripts, footer_scripts')
@@ -16,17 +17,18 @@ const CustomScripts = () => {
 
         if (error) {
           console.error("Error fetching custom scripts:", error);
+          // If it fails, we'll try again once on next mount or keep it false
           return;
         }
 
         if (data) {
+          console.log("Injecting scripts into the site...");
           isLoaded.current = true;
 
           const injectInto = (html: string, target: HTMLElement) => {
             const container = document.createElement('div');
             container.innerHTML = html;
             
-            // Extract and run scripts sequentially to preserve dependencies if any
             const nodes = Array.from(container.childNodes);
             nodes.forEach(node => {
               if (node.nodeName === 'SCRIPT') {
@@ -46,11 +48,6 @@ const CustomScripts = () => {
                 target.appendChild(newScript);
               } else if (node.nodeType === 1) { // Element node
                 target.appendChild(node.cloneNode(true));
-              } else if (node.nodeType === 3) { // Text node
-                // Skip empty text nodes between elements
-                if (node.textContent?.trim()) {
-                  target.appendChild(node.cloneNode(true));
-                }
               }
             });
           };
@@ -63,12 +60,16 @@ const CustomScripts = () => {
       }
     };
 
-    // Use a delay to ensure it doesn't block critical rendering
-    // but works quickly for the user
+    // Running immediately to ensure visibility, but after current execution stack
+    const handleLoad = () => {
+      // Small timeout to ensure RLS/Network is ready and not blocking initial paint
+      setTimeout(injectScripts, 100);
+    };
+
     if (document.readyState === 'complete') {
-      injectScripts();
+      handleLoad();
     } else {
-      window.addEventListener('load', injectScripts, { once: true });
+      window.addEventListener('load', handleLoad, { once: true });
     }
   }, []);
 
