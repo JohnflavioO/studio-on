@@ -27,6 +27,9 @@ const AboutSection = () => {
                   src={PHOTO_URL}
                   alt="John — Fundador da Studio On Design"
                   className="w-full h-full object-cover object-top"
+                  loading="lazy"
+                  width="288"
+                  height="384"
                 />
               </div>
               {/* Floating badge */}
