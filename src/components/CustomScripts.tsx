@@ -22,23 +22,21 @@ const CustomScripts = () => {
         if (data) {
           isLoaded.current = true;
 
-          // Helper to inject scripts correctly
           const injectInto = (html: string, target: HTMLElement) => {
             const container = document.createElement('div');
             container.innerHTML = html;
             
+            // Extract and run scripts sequentially to preserve dependencies if any
             const nodes = Array.from(container.childNodes);
             nodes.forEach(node => {
               if (node.nodeName === 'SCRIPT') {
                 const oldScript = node as HTMLScriptElement;
                 const newScript = document.createElement('script');
                 
-                // Copy all attributes
                 Array.from(oldScript.attributes).forEach(attr => {
                   newScript.setAttribute(attr.name, attr.value);
                 });
                 
-                // Copy internal content
                 if (oldScript.innerHTML) {
                   newScript.innerHTML = oldScript.innerHTML;
                 } else if (oldScript.text) {
@@ -46,34 +44,32 @@ const CustomScripts = () => {
                 }
                 
                 target.appendChild(newScript);
-              } else {
-                // For styles, metas, etc.
+              } else if (node.nodeType === 1) { // Element node
                 target.appendChild(node.cloneNode(true));
+              } else if (node.nodeType === 3) { // Text node
+                // Skip empty text nodes between elements
+                if (node.textContent?.trim()) {
+                  target.appendChild(node.cloneNode(true));
+                }
               }
             });
           };
 
-          // Inject Header Scripts
-          if (data.header_scripts) {
-            injectInto(data.header_scripts, document.head);
-          }
-
-          // Inject Footer Scripts
-          if (data.footer_scripts) {
-            injectInto(data.footer_scripts, document.body);
-          }
+          if (data.header_scripts) injectInto(data.header_scripts, document.head);
+          if (data.footer_scripts) injectInto(data.footer_scripts, document.body);
         }
       } catch (err) {
         console.error("Failed to inject custom scripts:", err);
       }
     };
 
-    // Use a small delay to ensure it doesn't block initial LCP
-    const timer = setTimeout(() => {
+    // Use a delay to ensure it doesn't block critical rendering
+    // but works quickly for the user
+    if (document.readyState === 'complete') {
       injectScripts();
-    }, 1000);
-
-    return () => clearTimeout(timer);
+    } else {
+      window.addEventListener('load', injectScripts, { once: true });
+    }
   }, []);
 
   return null;
