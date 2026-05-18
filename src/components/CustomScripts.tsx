@@ -1,8 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 const CustomScripts = () => {
+  const isLoaded = useRef(false);
+
   useEffect(() => {
+    if (isLoaded.current) return;
+    
     const injectScripts = async () => {
       try {
         const { data, error } = await supabase
@@ -16,44 +20,56 @@ const CustomScripts = () => {
         }
 
         if (data) {
-          // Inject Header Scripts
-          if (data.header_scripts) {
-            const container = document.createElement('div');
-            container.innerHTML = data.header_scripts;
-            Array.from(container.querySelectorAll('script')).forEach(oldScript => {
-              const newScript = document.createElement('script');
-              Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-              newScript.text = oldScript.text;
-              document.head.appendChild(newScript);
-            });
-            // Also append non-script elements (like style or meta)
-            Array.from(container.childNodes).forEach(node => {
-              if (node.nodeName !== 'SCRIPT') document.head.appendChild(node.cloneNode(true));
-            });
-          }
+          isLoaded.current = true;
 
-          // Inject Footer Scripts
-          if (data.footer_scripts) {
+          const injectInto = (html: string, target: HTMLElement) => {
             const container = document.createElement('div');
-            container.innerHTML = data.footer_scripts;
-            Array.from(container.querySelectorAll('script')).forEach(oldScript => {
-              const newScript = document.createElement('script');
-              Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-              newScript.text = oldScript.text;
-              document.body.appendChild(newScript);
+            container.innerHTML = html;
+            
+            // Extract and run scripts sequentially to preserve dependencies if any
+            const nodes = Array.from(container.childNodes);
+            nodes.forEach(node => {
+              if (node.nodeName === 'SCRIPT') {
+                const oldScript = node as HTMLScriptElement;
+                const newScript = document.createElement('script');
+                
+                Array.from(oldScript.attributes).forEach(attr => {
+                  newScript.setAttribute(attr.name, attr.value);
+                });
+                
+                if (oldScript.innerHTML) {
+                  newScript.innerHTML = oldScript.innerHTML;
+                } else if (oldScript.text) {
+                  newScript.text = oldScript.text;
+                }
+                
+                target.appendChild(newScript);
+              } else if (node.nodeType === 1) { // Element node
+                target.appendChild(node.cloneNode(true));
+              } else if (node.nodeType === 3) { // Text node
+                // Skip empty text nodes between elements
+                if (node.textContent?.trim()) {
+                  target.appendChild(node.cloneNode(true));
+                }
+              }
             });
-            // Also append non-script elements
-            Array.from(container.childNodes).forEach(node => {
-              if (node.nodeName !== 'SCRIPT') document.body.appendChild(node.cloneNode(true));
-            });
-          }
+          };
+
+          if (data.header_scripts) injectInto(data.header_scripts, document.head);
+          if (data.footer_scripts) injectInto(data.footer_scripts, document.body);
         }
       } catch (err) {
         console.error("Failed to inject custom scripts:", err);
       }
     };
 
-    injectScripts();
+    // Use a delay to ensure it doesn't block critical rendering
+    // but works quickly for the user
+    if (document.readyState === 'complete') {
+      injectScripts();
+    } else {
+      window.addEventListener('load', injectScripts, { once: true });
+    }
   }, []);
 
   return null;
