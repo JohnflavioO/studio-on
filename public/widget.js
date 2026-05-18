@@ -105,36 +105,45 @@
   iframe.title = 'ServiceCloud Chat';
 
   iframeContainer.appendChild(iframe);
-  container.appendChild(iframeContainer);
-  container.appendChild(button);
-  document.body.appendChild(container);
-
-  // 4. Lógica de toggle
-  let isOpen = false;
-  button.onclick = function() {
-    isOpen = !isOpen;
-    if (isOpen) {
-      iframeContainer.style.display = 'block';
-      setTimeout(() => {
-        iframeContainer.classList.add('visible');
-      }, 10);
-      button.innerHTML = `
-        <svg viewBox="0 0 24 24">
-          <path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z" />
-        </svg>
-      `;
-    } else {
-      iframeContainer.classList.remove('visible');
-      button.innerHTML = `
-        <svg viewBox="0 0 24 24">
-          <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2M20 16H5.2L4 17.2V4H20V16Z" />
-        </svg>
-      `;
-      setTimeout(() => {
-        if (!isOpen) iframeContainer.style.display = 'none';
-      }, 300);
+  function injectWidget() {
+    if (!document.body) {
+      setTimeout(injectWidget, 50);
+      return;
     }
-  };
+    document.body.appendChild(container);
 
-  console.log("ServiceCloud Widget: Botão injetado com sucesso.");
+    // 4. Lógica de toggle
+    let isOpen = false;
+    button.onclick = function() {
+      isOpen = !isOpen;
+      if (isOpen) {
+        iframeContainer.style.display = 'block';
+        setTimeout(() => {
+          iframeContainer.classList.add('visible');
+        }, 10);
+        button.innerHTML = `
+          <svg viewBox="0 0 24 24">
+            <path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z" />
+          </svg>
+        `;
+      } else {
+        iframeContainer.classList.remove('visible');
+        button.innerHTML = `
+          <svg viewBox="0 0 24 24">
+            <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2M20 16H5.2L4 17.2V4H20V16Z" />
+          </svg>
+        `;
+        setTimeout(() => {
+          if (!isOpen) iframeContainer.style.display = 'none';
+        }, 300);
+      }
+    };
+    console.log("ServiceCloud Widget: Botão injetado com sucesso.");
+  }
+
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    injectWidget();
+  } else {
+    window.addEventListener('DOMContentLoaded', injectWidget);
+  }
 })();
