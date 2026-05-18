@@ -9,7 +9,7 @@ const CustomScripts = () => {
     
     const injectScripts = async () => {
       try {
-        console.log("Fetching custom scripts...");
+        console.log("Fetching custom scripts from database...");
         const { data, error } = await supabase
           .from('site_settings')
           .select('header_scripts, footer_scripts')
@@ -23,56 +23,69 @@ const CustomScripts = () => {
         }
 
         if (data) {
-          console.log("Injecting scripts into the site...");
+          console.log("Processing scripts for injection...");
           isLoaded.current = true;
 
           const executeScripts = (html: string, target: HTMLElement) => {
             if (!html) return;
             
-            const container = document.createElement('div');
-            container.innerHTML = html;
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = html;
             
-            // Handle all elements, not just scripts
-            const nodes = Array.from(container.childNodes);
+            const nodes = Array.from(tempDiv.childNodes);
             nodes.forEach(node => {
               if (node.nodeName === 'SCRIPT') {
                 const oldScript = node as HTMLScriptElement;
                 const newScript = document.createElement('script');
                 
-                // Copy all attributes
+                // Copy all attributes (src, async, defer, etc.)
                 Array.from(oldScript.attributes).forEach(attr => {
                   newScript.setAttribute(attr.name, attr.value);
                 });
                 
-                // Copy inline content
+                // Copy internal content for inline scripts
                 if (oldScript.innerHTML) {
                   newScript.innerHTML = oldScript.innerHTML;
                 } else if (oldScript.textContent) {
                   newScript.textContent = oldScript.textContent;
                 }
                 
-                console.log(`Injecting script: ${oldScript.src || 'inline script'}`);
+                // Important: for dynamic scripts, setting async=false ensures they execute in order if needed,
+                // but usually for widgets, we keep the original attributes.
+                console.log(`Injecting script element: ${oldScript.src || 'inline'}`);
                 target.appendChild(newScript);
-              } else {
-                // For other elements (like divs, styles, or text), just append a clone
+              } else if (node.nodeType === 1) { // Element node (div, link, etc)
                 target.appendChild(node.cloneNode(true));
+              } else if (node.nodeType === 3) { // Text node
+                target.appendChild(document.createTextNode(node.textContent || ''));
               }
             });
           };
 
-          if (data.header_scripts) executeScripts(data.header_scripts, document.head);
-          if (data.footer_scripts) executeScripts(data.footer_scripts, document.body);
+          if (data.header_scripts) {
+            console.log("Injecting header scripts...");
+            executeScripts(data.header_scripts, document.head);
+          }
+          if (data.footer_scripts) {
+            console.log("Injecting footer scripts...");
+            executeScripts(data.footer_scripts, document.body);
+          }
         }
       } catch (err) {
-        console.error("Failed to inject custom scripts:", err);
+        console.error("Critical error in CustomScripts:", err);
       }
     };
 
-    // Run as soon as possible, but ensure DOM is ready for head/body access
-    if (document.readyState === 'interactive' || document.readyState === 'complete') {
-      injectScripts();
+    // We use a small delay to ensure the DOM is fully stable
+    // and to avoid any race conditions with hydration
+    const handleInjection = () => {
+      setTimeout(injectScripts, 500);
+    };
+
+    if (document.readyState === 'complete') {
+      handleInjection();
     } else {
-      document.addEventListener('DOMContentLoaded', injectScripts, { once: true });
+      window.addEventListener('load', handleInjection, { once: true });
     }
   }, []);
 
