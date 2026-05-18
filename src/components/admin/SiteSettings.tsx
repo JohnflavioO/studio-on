@@ -21,11 +21,9 @@ const SiteSettings = () => {
       const { data, error } = await supabase
         .from('site_settings')
         .select('*')
-        .single();
+        .maybeSingle(); // Use maybeSingle to avoid PGRST116 error log
 
-      if (error && error.code !== 'PGRST116') {
-        throw error;
-      }
+      if (error) throw error;
 
       if (data) {
         setHeaderScripts(data.header_scripts || "");
