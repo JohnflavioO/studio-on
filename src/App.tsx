@@ -49,6 +49,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/proposta/:slug" element={<ProposalView />} />
+          <Route path="/chat-widget/:companyId" element={<ChatWidget />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route 
             path="/admin/propostas" 
