@@ -9,7 +9,7 @@ import ProposalView from "./pages/ProposalView.tsx";
 import ProposalAdmin from "./pages/ProposalAdmin.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
 import ReceiptAdmin from "./pages/ReceiptAdmin.tsx";
-// Widget removed to use index.html script tags as requested
+import CustomScripts from "./components/CustomScripts.tsx";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
