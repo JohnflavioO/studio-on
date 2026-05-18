@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,7 +9,8 @@ import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDas
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import SiteSettings from "@/components/admin/SiteSettings";
+
+const SiteSettings = lazy(() => import("@/components/admin/SiteSettings"));
 
 const ProposalAdmin = () => {
   const navigate = useNavigate();
@@ -425,7 +426,9 @@ const ProposalAdmin = () => {
         </header>
 
         {showSiteSettings && isAdmin ? (
-          <SiteSettings />
+          <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
+            <SiteSettings />
+          </Suspense>
         ) : showUserManagement && isAdmin ? (
           <div className="space-y-8 animate-fade-in">
             <h2 className="text-2xl font-bold">Usuários Aguardando Aprovação</h2>
