@@ -58,11 +58,14 @@ const ProposalAdmin = () => {
           return;
         }
 
-        let { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', user.id)
-          .maybeSingle();
+        // Parallelize profile and proposals fetching
+        const [profileResponse, proposalsResponse] = await Promise.all([
+          supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+          getProposals()
+        ]);
+
+        let profile = profileResponse.data;
+        const profileError = profileResponse.error;
 
         if (profileError) {
           console.error("Profile error:", profileError);
@@ -71,10 +74,10 @@ const ProposalAdmin = () => {
           return;
         }
 
-        // Se o perfil não existir, tentamos criar um (fallback caso o trigger falhe)
+        // Fallback for profile creation if it doesn't exist
         if (!profile) {
           console.log("Perfil não encontrado, tentando criar fallback...");
-          const { data: newCompany, error: companyError } = await supabase
+          const { data: newCompany } = await supabase
             .from('companies')
             .insert({ 
               name: user.user_metadata?.company_name || "Minha Empresa",
@@ -82,10 +85,6 @@ const ProposalAdmin = () => {
             })
             .select()
             .single();
-
-          if (companyError && companyError.code !== '23505') { // 23505 is unique violation
-            console.error("Error creating company fallback:", companyError);
-          }
 
           const { data: newProfile, error: createProfileError } = await supabase
             .from('profiles')
@@ -99,7 +98,7 @@ const ProposalAdmin = () => {
 
           if (createProfileError) {
             console.error("Error creating profile fallback:", createProfileError);
-            toast.error("Não foi possível criar seu perfil. Entre em contato com o suporte.");
+            toast.error("Não foi possível criar seu perfil.");
             setLoading(false);
             return;
           }
@@ -107,36 +106,29 @@ const ProposalAdmin = () => {
         }
 
         if (profile) {
-          // Definir isAdmin apenas se a coluna existir
           setIsAdmin('is_admin' in profile ? !!profile.is_admin : true);
 
-          // Carregar usuários pendentes apenas se for admin e a coluna existir
           if (('is_admin' in profile ? !!profile.is_admin : true)) {
-            try {
-              const { data: users } = await supabase
-                .from('profiles')
-                .select('*');
-              
-              // Filtrar manualmente se a coluna is_approved existir
-              const pending = users?.filter(u => 'is_approved' in u ? u.is_approved === false : false) || [];
-              setPendingUsers(pending);
-            } catch (e) {
-              console.error("Erro ao carregar usuários pendentes:", e);
-            }
+            // Load pending users separately to not block main UI
+            supabase
+              .from('profiles')
+              .select('*')
+              .then(({ data: users }) => {
+                const pending = users?.filter(u => 'is_approved' in u ? u.is_approved === false : false) || [];
+                setPendingUsers(pending);
+              });
           }
 
-          // Verificar aprovação apenas se a coluna existir
           if ('is_approved' in profile && profile.is_approved === false) {
             await supabase.auth.signOut();
-            toast.error("Sua conta ainda não foi aprovada pelo administrador.");
+            toast.error("Sua conta ainda não foi aprovada.");
             navigate("/admin/login");
             return;
           }
 
           if (profile.company_id) {
             setCompanyId(profile.company_id);
-            const data = await getProposals();
-            setProposals(data as unknown as Proposal[]);
+            setProposals(proposalsResponse as unknown as Proposal[]);
           } else {
             toast.error("Você não tem uma empresa vinculada!");
           }

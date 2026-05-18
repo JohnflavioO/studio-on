@@ -16,8 +16,9 @@ const CustomScripts = () => {
           .single();
 
         if (error) {
-          console.error("Error fetching custom scripts:", error);
-          // If it fails, we'll try again once on next mount or keep it false
+          if (error.code !== 'PGRST116') {
+            console.error("Error fetching custom scripts:", error);
+          }
           return;
         }
 
@@ -25,51 +26,53 @@ const CustomScripts = () => {
           console.log("Injecting scripts into the site...");
           isLoaded.current = true;
 
-          const injectInto = (html: string, target: HTMLElement) => {
+          const executeScripts = (html: string, target: HTMLElement) => {
+            if (!html) return;
+            
             const container = document.createElement('div');
             container.innerHTML = html;
             
+            // Handle all elements, not just scripts
             const nodes = Array.from(container.childNodes);
             nodes.forEach(node => {
               if (node.nodeName === 'SCRIPT') {
                 const oldScript = node as HTMLScriptElement;
                 const newScript = document.createElement('script');
                 
+                // Copy all attributes
                 Array.from(oldScript.attributes).forEach(attr => {
                   newScript.setAttribute(attr.name, attr.value);
                 });
                 
+                // Copy inline content
                 if (oldScript.innerHTML) {
                   newScript.innerHTML = oldScript.innerHTML;
-                } else if (oldScript.text) {
-                  newScript.text = oldScript.text;
+                } else if (oldScript.textContent) {
+                  newScript.textContent = oldScript.textContent;
                 }
                 
+                // For scripts with src, we want to ensure they load
                 target.appendChild(newScript);
-              } else if (node.nodeType === 1) { // Element node
+              } else {
+                // For other elements (like divs, styles, or text), just append a clone
                 target.appendChild(node.cloneNode(true));
               }
             });
           };
 
-          if (data.header_scripts) injectInto(data.header_scripts, document.head);
-          if (data.footer_scripts) injectInto(data.footer_scripts, document.body);
+          if (data.header_scripts) executeScripts(data.header_scripts, document.head);
+          if (data.footer_scripts) executeScripts(data.footer_scripts, document.body);
         }
       } catch (err) {
         console.error("Failed to inject custom scripts:", err);
       }
     };
 
-    // Running immediately to ensure visibility, but after current execution stack
-    const handleLoad = () => {
-      // Small timeout to ensure RLS/Network is ready and not blocking initial paint
-      setTimeout(injectScripts, 100);
-    };
-
-    if (document.readyState === 'complete') {
-      handleLoad();
+    // Run as soon as possible, but ensure DOM is ready for head/body access
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+      injectScripts();
     } else {
-      window.addEventListener('load', handleLoad, { once: true });
+      document.addEventListener('DOMContentLoaded', injectScripts, { once: true });
     }
   }, []);
 
