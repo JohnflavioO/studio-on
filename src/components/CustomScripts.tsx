@@ -1,8 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 const CustomScripts = () => {
+  const isLoaded = useRef(false);
+
   useEffect(() => {
+    if (isLoaded.current) return;
+    
     const injectScripts = async () => {
       try {
         const { data, error } = await supabase
@@ -16,36 +20,47 @@ const CustomScripts = () => {
         }
 
         if (data) {
+          isLoaded.current = true;
+
+          // Helper to inject scripts correctly
+          const injectInto = (html: string, target: HTMLElement) => {
+            const container = document.createElement('div');
+            container.innerHTML = html;
+            
+            const nodes = Array.from(container.childNodes);
+            nodes.forEach(node => {
+              if (node.nodeName === 'SCRIPT') {
+                const oldScript = node as HTMLScriptElement;
+                const newScript = document.createElement('script');
+                
+                // Copy all attributes
+                Array.from(oldScript.attributes).forEach(attr => {
+                  newScript.setAttribute(attr.name, attr.value);
+                });
+                
+                // Copy internal content
+                if (oldScript.innerHTML) {
+                  newScript.innerHTML = oldScript.innerHTML;
+                } else if (oldScript.text) {
+                  newScript.text = oldScript.text;
+                }
+                
+                target.appendChild(newScript);
+              } else {
+                // For styles, metas, etc.
+                target.appendChild(node.cloneNode(true));
+              }
+            });
+          };
+
           // Inject Header Scripts
           if (data.header_scripts) {
-            const container = document.createElement('div');
-            container.innerHTML = data.header_scripts;
-            Array.from(container.querySelectorAll('script')).forEach(oldScript => {
-              const newScript = document.createElement('script');
-              Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-              newScript.text = oldScript.text;
-              document.head.appendChild(newScript);
-            });
-            // Also append non-script elements (like style or meta)
-            Array.from(container.childNodes).forEach(node => {
-              if (node.nodeName !== 'SCRIPT') document.head.appendChild(node.cloneNode(true));
-            });
+            injectInto(data.header_scripts, document.head);
           }
 
           // Inject Footer Scripts
           if (data.footer_scripts) {
-            const container = document.createElement('div');
-            container.innerHTML = data.footer_scripts;
-            Array.from(container.querySelectorAll('script')).forEach(oldScript => {
-              const newScript = document.createElement('script');
-              Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-              newScript.text = oldScript.text;
-              document.body.appendChild(newScript);
-            });
-            // Also append non-script elements
-            Array.from(container.childNodes).forEach(node => {
-              if (node.nodeName !== 'SCRIPT') document.body.appendChild(node.cloneNode(true));
-            });
+            injectInto(data.footer_scripts, document.body);
           }
         }
       } catch (err) {
@@ -53,7 +68,12 @@ const CustomScripts = () => {
       }
     };
 
-    injectScripts();
+    // Use a small delay to ensure it doesn't block initial LCP
+    const timer = setTimeout(() => {
+      injectScripts();
+    }, 1000);
+
+    return () => clearTimeout(timer);
   }, []);
 
   return null;
