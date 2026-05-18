@@ -20,6 +20,7 @@ const ProposalAdmin = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [pendingUsers, setPendingUsers] = useState<any[]>([]);
   const [showUserManagement, setShowUserManagement] = useState(false);
+  const [showSiteSettings, setShowSiteSettings] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientCompanyName, setClientCompanyName] = useState("");
