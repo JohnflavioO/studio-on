@@ -253,6 +253,27 @@ export type Database = {
         }
         Relationships: []
       }
+      site_settings: {
+        Row: {
+          footer_scripts: string | null
+          header_scripts: string | null
+          id: string
+          updated_at: string | null
+        }
+        Insert: {
+          footer_scripts?: string | null
+          header_scripts?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Update: {
+          footer_scripts?: string | null
+          header_scripts?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
