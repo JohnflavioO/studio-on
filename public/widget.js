@@ -105,6 +105,9 @@
   iframe.title = 'ServiceCloud Chat';
 
   iframeContainer.appendChild(iframe);
+  container.appendChild(iframeContainer);
+  container.appendChild(button);
+
   function injectWidget() {
     if (!document.body) {
       setTimeout(injectWidget, 50);
