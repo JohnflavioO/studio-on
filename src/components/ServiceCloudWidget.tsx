@@ -25,18 +25,12 @@ export const ServiceCloudWidget = () => {
     script.async = true;
     script.id = "service-cloud-widget-script";
     
-    document.body.appendChild(script);
+    document.head.appendChild(script);
 
     return () => {
-      // Limpeza opcional se necessário ao desmontar
       const existingScript = document.getElementById("service-cloud-widget-script");
-      if (existingScript) {
-        document.body.removeChild(existingScript);
-      }
-      // Remove o widget injetado se ele criar elementos no DOM
-      const widgetContainer = document.querySelector('.service-cloud-widget-container');
-      if (widgetContainer) {
-        widgetContainer.remove();
+      if (existingScript && existingScript.parentNode) {
+        existingScript.parentNode.removeChild(existingScript);
       }
     };
   }, []);
