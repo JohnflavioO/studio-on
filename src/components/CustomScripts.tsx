@@ -3,9 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 
 const CustomScripts = () => {
   useEffect(() => {
-    let headerContainer: HTMLDivElement | null = null;
-    let footerContainer: HTMLDivElement | null = null;
-
     const injectScripts = async () => {
       try {
         const { data, error } = await supabase
@@ -19,30 +16,36 @@ const CustomScripts = () => {
         }
 
         if (data) {
-          // Cleanup existing containers if they exist
-          document.getElementById('custom-header-scripts')?.remove();
-          document.getElementById('custom-footer-scripts')?.remove();
-
+          // Inject Header Scripts
           if (data.header_scripts) {
-            headerContainer = document.createElement('div');
-            headerContainer.id = 'custom-header-scripts';
-            headerContainer.style.display = 'none';
-            document.head.appendChild(headerContainer);
-            
-            const range = document.createRange();
-            range.setStart(headerContainer, 0);
-            headerContainer.appendChild(range.createContextualFragment(data.header_scripts));
+            const container = document.createElement('div');
+            container.innerHTML = data.header_scripts;
+            Array.from(container.querySelectorAll('script')).forEach(oldScript => {
+              const newScript = document.createElement('script');
+              Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+              newScript.text = oldScript.text;
+              document.head.appendChild(newScript);
+            });
+            // Also append non-script elements (like style or meta)
+            Array.from(container.childNodes).forEach(node => {
+              if (node.nodeName !== 'SCRIPT') document.head.appendChild(node.cloneNode(true));
+            });
           }
 
+          // Inject Footer Scripts
           if (data.footer_scripts) {
-            footerContainer = document.createElement('div');
-            footerContainer.id = 'custom-footer-scripts';
-            footerContainer.style.display = 'none';
-            document.body.appendChild(footerContainer);
-            
-            const range = document.createRange();
-            range.setStart(footerContainer, 0);
-            footerContainer.appendChild(range.createContextualFragment(data.footer_scripts));
+            const container = document.createElement('div');
+            container.innerHTML = data.footer_scripts;
+            Array.from(container.querySelectorAll('script')).forEach(oldScript => {
+              const newScript = document.createElement('script');
+              Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+              newScript.text = oldScript.text;
+              document.body.appendChild(newScript);
+            });
+            // Also append non-script elements
+            Array.from(container.childNodes).forEach(node => {
+              if (node.nodeName !== 'SCRIPT') document.body.appendChild(node.cloneNode(true));
+            });
           }
         }
       } catch (err) {
@@ -51,11 +54,6 @@ const CustomScripts = () => {
     };
 
     injectScripts();
-
-    return () => {
-      document.getElementById('custom-header-scripts')?.remove();
-      document.getElementById('custom-footer-scripts')?.remove();
-    };
   }, []);
 
   return null;
