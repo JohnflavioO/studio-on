@@ -51,7 +51,7 @@ const CustomScripts = () => {
                   newScript.textContent = oldScript.textContent;
                 }
                 
-                // For scripts with src, we want to ensure they load
+                console.log(`Injecting script: ${oldScript.src || 'inline script'}`);
                 target.appendChild(newScript);
               } else {
                 // For other elements (like divs, styles, or text), just append a clone
