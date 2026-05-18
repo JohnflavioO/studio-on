@@ -10,6 +10,7 @@ import ProposalAdmin from "./pages/ProposalAdmin.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
 import ReceiptAdmin from "./pages/ReceiptAdmin.tsx";
 import CustomScripts from "./components/CustomScripts.tsx";
+import ChatWidget from "./pages/ChatWidget.tsx";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
