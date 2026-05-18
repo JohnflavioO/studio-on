@@ -43,7 +43,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      {/* ServiceCloudWidget removed from here */}
+      <CustomScripts />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
