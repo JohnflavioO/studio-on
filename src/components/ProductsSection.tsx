@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap, Wallet, PieChart } from "lucide-react";
+import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap, Wallet, PieChart, MessageSquare, Bot, Share2, ClipboardCheck } from "lucide-react";
 
 const products = [
   {
@@ -17,19 +17,19 @@ const products = [
     cta: "Conhecer PRO CRM",
   },
   {
-    name: "FidelizaPRO",
-    tagline: "Plataforma de fidelização de clientes",
-    isComingSoon: true,
-    desc: "Crie programas de pontos, clube de vantagens e campanhas de recompra para transformar clientes em fãs da sua marca.",
-    color: "from-violet-500 to-purple-400",
+    name: "FlowChat IA",
+    tagline: "Atendimento Inteligente para Empresas Modernas",
+    desc: "Sua empresa operando 24/7 com inteligência artificial de ponta. Automatize, qualifique e distribua leads sem perder o toque humano.",
+    color: "from-blue-500 to-cyan-400",
+    link: "https://flowchat-ia.lovable.app",
     benefits: [
-      { icon: Star, text: "Programa de pontos" },
-      { icon: Gift, text: "Clube de vantagens" },
-      { icon: Repeat, text: "Campanhas de recompra" },
-      { icon: Zap, text: "Automação de relacionamento" },
+      { icon: Bot, text: "IA atende instantaneamente 24h" },
+      { icon: ClipboardCheck, text: "Qualificação inteligente" },
+      { icon: Share2, text: "Distribuição para sua equipe" },
+      { icon: MessageSquare, text: "Toque humano preservado" },
     ],
-    audience: "Para empresas que querem aumentar retenção, recompra e fidelização de clientes.",
-    cta: "Em Breve",
+    audience: "Para empresas que buscam automatizar o atendimento e qualificar leads com IA.",
+    cta: "Conhecer FlowChat",
   },
   {
     name: "Kontas",
