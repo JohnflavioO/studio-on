@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { X, Gift, MessageCircle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 
 const STORAGE_KEY = "exit_popup_dismissed_date";
 
@@ -19,21 +18,6 @@ const markDismissedToday = () => {
 const ExitIntentPopup = () => {
   const [show, setShow] = useState(false);
   const [dismissed, setDismissed] = useState(() => wasDismissedToday());
-  const [settings, setSettings] = useState<any>(null);
-
-  useEffect(() => {
-    const fetchSettings = async () => {
-      const { data } = await supabase
-        .from('site_settings')
-        .select('*')
-        .maybeSingle();
-      
-      if (data) {
-        setSettings(data);
-      }
-    };
-    fetchSettings();
-  }, []);
 
   const handleMouseLeave = useCallback(
     (e: MouseEvent) => {
@@ -75,7 +59,7 @@ const ExitIntentPopup = () => {
     markDismissedToday();
   };
 
-  if (!show || !settings?.popup_active) return null;
+  if (!show) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onClick={close}>
@@ -107,28 +91,26 @@ const ExitIntentPopup = () => {
 
           {/* Discount badge */}
           <div className="inline-block mb-3">
-            <span className="font-display text-4xl sm:text-5xl font-bold text-gradient">
-              {settings?.popup_discount_text || "10% OFF"}
-            </span>
+            <span className="font-display text-4xl sm:text-5xl font-bold text-gradient">10% OFF</span>
           </div>
 
           <h3 className="font-display text-lg sm:text-xl font-bold mb-2">
-            {settings?.popup_title || "Espere! Tem desconto pra você 🎁"}
+            Espere! Tem desconto pra você 🎁
           </h3>
           <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-            {settings?.popup_description || "Ganhe 10% de desconto em qualquer serviço da Studio On Design. Aproveite agora!"}
+            Ganhe <strong className="text-foreground">10% de desconto</strong> em qualquer serviço da Studio On Design. Aproveite agora!
           </p>
 
           <div className="flex flex-col gap-3">
             <Button variant="hero" size="lg" className="w-full min-h-[48px]" asChild>
               <a
-                href={settings?.popup_whatsapp_link || "https://wa.me/5585999132494"}
+                href="https://wa.me/5585999132494?text=Olá! Vi a oferta de 10%25 de desconto no site e gostaria de aproveitar!"
                 target="_blank"
                 rel="noopener"
                 onClick={close}
               >
                 <MessageCircle className="w-4 h-4" />
-                {settings?.popup_button_text || "Quero meu desconto!"}
+                Quero meu desconto!
               </a>
             </Button>
             <button
