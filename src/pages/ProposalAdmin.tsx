@@ -4,13 +4,39 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { saveProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
-import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2, FileCheck, Code } from "lucide-react";
+import { 
+  Plus, 
+  Trash2, 
+  Send, 
+  ExternalLink, 
+  Copy, 
+  Check, 
+  Edit2, 
+  LogOut, 
+  LayoutDashboard, 
+  Search, 
+  Image as ImageIcon, 
+  X, 
+  Loader2, 
+  FileCheck, 
+  Code,
+  Users,
+  FileText,
+  CheckCircle,
+  TrendingUp,
+  Settings,
+  ShieldCheck,
+  Eye
+} from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
 const SiteSettings = lazy(() => import("@/components/admin/SiteSettings"));
+
 
 const ProposalAdmin = () => {
   const navigate = useNavigate();
@@ -364,12 +390,19 @@ const ProposalAdmin = () => {
       p.client_company_name?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+  const stats = {
+    total: proposals.length,
+    accepted: proposals.filter(p => p.status === 'accepted').length,
+    totalValue: proposals.reduce((acc, p) => acc + (parseFloat(p.setup_fee) || 0), 0),
+    sent: proposals.filter(p => p.status === 'sent').length
+  };
+
   if (loading) return <div className="min-h-screen flex items-center justify-center">Carregando...</div>;
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 md:p-12">
-      <div className="max-w-6xl mx-auto space-y-12">
-        <header className="flex flex-col md:flex-row justify-between items-center gap-6">
+    <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        <header className="flex flex-col md:flex-row justify-between items-center gap-6 bg-card/50 p-6 rounded-3xl border border-border/50 backdrop-blur-sm">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-primary/10 rounded-2xl">
               <img 
@@ -379,68 +412,174 @@ const ProposalAdmin = () => {
               />
             </div>
             <div>
-              <h1 className="text-3xl font-bold">Studio On Pro</h1>
-              <p className="text-muted-foreground">Gestão de Propostas Comerciais</p>
+              <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Studio On Pro</h1>
+              <p className="text-sm text-muted-foreground uppercase tracking-widest font-medium">Business Intelligence Dashboard</p>
             </div>
           </div>
-            <div className="flex gap-3">
-              <Button 
-                variant="outline" 
-                onClick={() => navigate('/admin/recibos')} 
-                className="gap-2 border-primary/20 text-primary hover:bg-primary/5"
-              >
-                <FileCheck className="w-4 h-4" /> Recibos
-              </Button>
-              {isAdmin && (
-                <>
-                  <Button 
-                    variant={showSiteSettings ? "default" : "outline"} 
-                    onClick={() => {
-                      setShowSiteSettings(!showSiteSettings);
-                      setShowUserManagement(false);
-                    }} 
-                    className="gap-2"
-                  >
-                    <Code className="w-4 h-4" /> {showSiteSettings ? "Ver Propostas" : "Scripts"}
-                  </Button>
-                  <Button 
-                    variant={showUserManagement ? "default" : "outline"} 
-                    onClick={() => {
-                      setShowUserManagement(!showUserManagement);
-                      setShowSiteSettings(false);
-                    }} 
-                    className="gap-2"
-                  >
-                    <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
-                    {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
-                  </Button>
-                </>
-              )}
-            <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
-              <LayoutDashboard className="w-4 h-4" /> Site
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button variant="outline" onClick={() => navigate('/')} className="gap-2 rounded-xl">
+              <ExternalLink className="w-4 h-4" /> Ver Site
             </Button>
-            <Button variant="destructive" onClick={handleLogout} className="gap-2">
+            <Button variant="destructive" onClick={handleLogout} className="gap-2 rounded-xl">
               <LogOut className="w-4 h-4" /> Sair
             </Button>
           </div>
         </header>
 
-        {showSiteSettings && isAdmin ? (
-          <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
-            <SiteSettings />
-          </Suspense>
-        ) : showUserManagement && isAdmin ? (
-          <div className="space-y-8 animate-fade-in">
-            <h2 className="text-2xl font-bold">Usuários Aguardando Aprovação</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {pendingUsers.length === 0 ? (
-                <div className="col-span-full py-12 glass rounded-2xl text-center">
-                  <p className="text-muted-foreground">Nenhum usuário pendente de aprovação.</p>
+        <Tabs defaultValue="dashboard" className="space-y-8">
+          <div className="flex justify-center md:justify-start overflow-x-auto pb-2">
+            <TabsList className="bg-card/50 border border-border/50 p-1 h-auto gap-1 rounded-2xl backdrop-blur-sm">
+              <TabsTrigger value="dashboard" className="gap-2 px-4 py-2.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <LayoutDashboard className="w-4 h-4" /> Dashboard
+              </TabsTrigger>
+              <TabsTrigger value="propostas" className="gap-2 px-4 py-2.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <FileText className="w-4 h-4" /> Propostas
+              </TabsTrigger>
+              <TabsTrigger value="recibos" onClick={() => navigate('/admin/recibos')} className="gap-2 px-4 py-2.5 rounded-xl">
+                <FileCheck className="w-4 h-4" /> Recibos
+              </TabsTrigger>
+              {isAdmin && (
+                <>
+                  <TabsTrigger value="settings" className="gap-2 px-4 py-2.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                    <Settings className="w-4 h-4" /> Configurações
+                  </TabsTrigger>
+                  <TabsTrigger value="users" className="gap-2 px-4 py-2.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                    <ShieldCheck className="w-4 h-4" /> Aprovações
+                    {pendingUsers.length > 0 && (
+                      <span className="ml-1 bg-destructive text-destructive-foreground rounded-full px-1.5 py-0.5 text-[10px]">
+                        {pendingUsers.length}
+                      </span>
+                    )}
+                  </TabsTrigger>
+                </>
+              )}
+            </TabsList>
+          </div>
+
+          <TabsContent value="dashboard" className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Stats Overview */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Card className="glass border-primary/20 bg-primary/5">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Total de Propostas</CardTitle>
+                  <FileText className="w-4 h-4 text-primary" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">{stats.total}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Acumuladas no sistema</p>
+                </CardContent>
+              </Card>
+              <Card className="glass border-green-500/20 bg-green-500/5">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Propostas Aprovadas</CardTitle>
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">{stats.accepted}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Conversão de {stats.total > 0 ? Math.round((stats.accepted / stats.total) * 100) : 0}%</p>
+                </CardContent>
+              </Card>
+              <Card className="glass border-blue-500/20 bg-blue-500/5">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Valor em Negociação</CardTitle>
+                  <TrendingUp className="w-4 h-4 text-blue-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">R$ {stats.totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Considerando taxas de implantação</p>
+                </CardContent>
+              </Card>
+              <Card className="glass border-amber-500/20 bg-amber-500/5">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Aguardando Retorno</CardTitle>
+                  <Eye className="w-4 h-4 text-amber-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">{stats.sent}</div>
+                  <p className="text-xs text-muted-foreground mt-1">Propostas enviadas recentemente</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-6">
+                <h3 className="text-xl font-bold flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  Atividade Recente
+                </h3>
+                <div className="glass rounded-3xl p-6 border border-border/50">
+                  <div className="space-y-4">
+                    {proposals.slice(0, 5).map(p => (
+                      <div key={p.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-primary/5 transition-colors border border-transparent hover:border-primary/20">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary">
+                            {p.client_name[0]}
+                          </div>
+                          <div>
+                            <p className="font-bold text-sm">{p.client_name}</p>
+                            <p className="text-[10px] text-muted-foreground">{p.service_type} • {new Date(p.created_at).toLocaleDateString()}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-sm">R$ {p.setup_fee}</p>
+                          <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${
+                            p.status === 'accepted' ? 'bg-green-500/20 text-green-500' : 'bg-amber-500/20 text-amber-500'
+                          }`}>
+                            {p.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                    {proposals.length === 0 && (
+                      <p className="text-center py-8 text-muted-foreground italic">Nenhuma atividade recente encontrada.</p>
+                    )}
+                  </div>
                 </div>
-              ) : (
-                pendingUsers.map(user => (
-                  <div key={user.id} className="glass p-6 rounded-2xl space-y-4">
-                    <div>
+              </div>
+
+              <div className="space-y-6">
+                <h3 className="text-xl font-bold flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-primary" />
+                  Atalhos Rápidos
+                </h3>
+                <div className="grid grid-cols-1 gap-4">
+                  <Button 
+                    className="h-20 text-lg font-bold rounded-2xl bg-gradient-primary glow-border"
+                    onClick={() => {
+                      const tabs = document.querySelector('[role="tablist"]');
+                      const proposalsTab = tabs?.querySelector('[value="propostas"]') as HTMLElement;
+                      proposalsTab?.click();
+                    }}
+                  >
+                    <Plus className="mr-2" /> Nova Proposta
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="h-16 text-md font-bold rounded-2xl border-primary/20"
+                    onClick={() => navigate('/admin/recibos')}
+                  >
+                    <FileCheck className="mr-2 text-primary" /> Gerenciar Recibos
+                  </Button>
+                  {isAdmin && (
+                    <Button 
+                      variant="outline" 
+                      className="h-16 text-md font-bold rounded-2xl border-primary/20"
+                      onClick={() => {
+                        const tabs = document.querySelector('[role="tablist"]');
+                        const settingsTab = tabs?.querySelector('[value="settings"]') as HTMLElement;
+                        settingsTab?.click();
+                      }}
+                    >
+                      <Settings className="mr-2 text-primary" /> Configurar Popup & Scripts
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="propostas" className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+
                       <h4 className="font-bold text-lg">{user.full_name || 'Usuário sem nome'}</h4>
                       <p className="text-sm text-muted-foreground">ID: {user.id.substring(0, 8)}...</p>
                     </div>
@@ -452,8 +591,9 @@ const ProposalAdmin = () => {
               )}
             </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        </TabsContent>
+      </Tabs>
+
 
           {/* Form Section */}
           <div className="lg:col-span-2 space-y-8">
@@ -729,9 +869,11 @@ const ProposalAdmin = () => {
             </div>
           </div>
         </div>
-      )}
-      </div>
-    </div>
+      </TabsContent>
+    </Tabs>
+  </div>
+</div>
+
   );
 };
 
