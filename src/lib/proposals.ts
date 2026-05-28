@@ -30,9 +30,26 @@ export interface Proposal {
 }
 
 export const saveProposal = async (proposal: Partial<Proposal>) => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Usuário não autenticado");
+
+  // Get current user's company_id
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('company_id')
+    .eq('id', user.id)
+    .single();
+
+  if (!profile?.company_id) throw new Error("Usuário não possui empresa vinculada");
+
+  const proposalData = {
+    ...proposal,
+    company_id: profile.company_id
+  };
+
   const { data, error } = await supabase
     .from('proposals')
-    .upsert(proposal as any)
+    .upsert(proposalData as any)
     .select()
     .single();
 
@@ -41,9 +58,22 @@ export const saveProposal = async (proposal: Partial<Proposal>) => {
 };
 
 export const getProposals = async () => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  // Get current user's company_id
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('company_id')
+    .eq('id', user.id)
+    .single();
+
+  if (!profile?.company_id) return [];
+
   const { data, error } = await supabase
     .from('proposals')
     .select('*')
+    .eq('company_id', profile.company_id)
     .order('created_at', { ascending: false });
 
   if (error) throw error;

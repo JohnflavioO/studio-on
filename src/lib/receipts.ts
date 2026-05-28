@@ -20,10 +20,19 @@ export const getReceipts = async () => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
 
+  // Get current user's company_id from profile
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('company_id')
+    .eq('id', user.id)
+    .single();
+
+  if (!profile?.company_id) return [];
+
   const { data, error } = await supabase
     .from('receipts')
     .select('*')
-    .eq('company_id', user.id)
+    .eq('company_id', profile.company_id)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -38,12 +47,21 @@ export const saveReceipt = async (receipt: Partial<Receipt>) => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Usuário não autenticado");
 
+  // Get current user's company_id from profile
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('company_id')
+    .eq('id', user.id)
+    .single();
+
+  if (!profile?.company_id) throw new Error("Usuário não possui empresa vinculada");
+
   // Remove campos que não devem ser enviados ou que são gerados pelo banco
   const { id, created_at, ...updateData } = receipt;
   
   const receiptData = {
     ...updateData,
-    company_id: user.id,
+    company_id: profile.company_id,
   } as any;
 
   if (id) {
@@ -72,10 +90,19 @@ export const getNextReceiptNumber = async () => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return "REC-0001";
 
+  // Get current user's company_id from profile
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('company_id')
+    .eq('id', user.id)
+    .single();
+
+  if (!profile?.company_id) return "REC-0001";
+
   const { data, error } = await supabase
     .from('receipts')
     .select('receipt_number')
-    .eq('company_id', user.id)
+    .eq('company_id', profile.company_id)
     .order('receipt_number', { ascending: false })
     .limit(1);
 
