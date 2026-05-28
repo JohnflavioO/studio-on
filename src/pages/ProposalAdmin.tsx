@@ -731,7 +731,7 @@ const ProposalAdmin = () => {
         </div>
       )}
       </div>
-    </div>
+    </AdminLayout>
   );
 };
 
