@@ -60,7 +60,7 @@ const ProposalAdmin = () => {
         }
 
         // Parallelize profile and proposals fetching
-        const { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+        let { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
         
         if (profileError) throw profileError;
         
