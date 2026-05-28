@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap, Wallet, PieChart } from "lucide-react";
+import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap, Wallet, PieChart, MessageSquare, Share2, LayoutDashboard, Bot } from "lucide-react";
 
 const products = [
   {
@@ -17,19 +17,19 @@ const products = [
     cta: "Conhecer PRO CRM",
   },
   {
-    name: "FidelizaPRO",
-    tagline: "Plataforma de fidelização de clientes",
-    isComingSoon: true,
-    desc: "Crie programas de pontos, clube de vantagens e campanhas de recompra para transformar clientes em fãs da sua marca.",
-    color: "from-violet-500 to-purple-400",
+    name: "FlowChat",
+    tagline: "Atendimento inteligente 24/7",
+    desc: "Transforme o WhatsApp em uma máquina de vendas com IA que atende, qualifica e distribui leads automaticamente.",
+    color: "from-cyan-500 to-blue-400",
+    link: "https://flowchat-ia.lovable.app/",
     benefits: [
-      { icon: Star, text: "Programa de pontos" },
-      { icon: Gift, text: "Clube de vantagens" },
-      { icon: Repeat, text: "Campanhas de recompra" },
-      { icon: Zap, text: "Automação de relacionamento" },
+      { icon: Bot, text: "IA (OpenAI) 24/7" },
+      { icon: Share2, text: "Distribuição de leads" },
+      { icon: LayoutDashboard, text: "Métricas em tempo real" },
+      { icon: Zap, text: "Respostas instantâneas" },
     ],
-    audience: "Para empresas que querem aumentar retenção, recompra e fidelização de clientes.",
-    cta: "Em Breve",
+    audience: "Para empresas que querem automatizar o WhatsApp e escalar o atendimento.",
+    cta: "Conhecer FlowChat",
   },
   {
     name: "Kontas",
