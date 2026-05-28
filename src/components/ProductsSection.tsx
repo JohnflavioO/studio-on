@@ -75,7 +75,7 @@ const ProductsSection = () => {
                 <div className="mb-4 sm:mb-6">
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <h3 className="font-display text-xl sm:text-2xl font-bold">{p.name}</h3>
-                    {p.isComingSoon && (
+                    {p.name === "Em Breve" && (
                       <span className="text-[10px] uppercase tracking-wider bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold shrink-0">
                         Em Breve
                       </span>
@@ -110,7 +110,7 @@ const ProductsSection = () => {
                       <ArrowRight className="w-4 h-4" />
                     </a>
                   </Button>
-                  {!p.isComingSoon && (
+                  {p.cta !== "Em Breve" && (
                     <Button variant="hero-outline" size="lg" className="w-full min-h-[48px]" asChild>
                       <a href={p.link || `https://wa.me/5585999132494?text=Olá, gostaria de uma demonstração do ${p.name}`} target="_blank" rel="noopener">
                         Demonstração
