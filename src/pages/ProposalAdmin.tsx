@@ -579,24 +579,8 @@ const ProposalAdmin = () => {
           </TabsContent>
 
           <TabsContent value="propostas" className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-                      <h4 className="font-bold text-lg">{user.full_name || 'Usuário sem nome'}</h4>
-                      <p className="text-sm text-muted-foreground">ID: {user.id.substring(0, 8)}...</p>
-                    </div>
-                    <Button className="w-full gap-2" onClick={() => handleApproveUser(user.id)}>
-                      <Check className="w-4 h-4" /> Aprovar Cadastro
-                    </Button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </TabsContent>
-      </Tabs>
-
-
-          {/* Form Section */}
-          <div className="lg:col-span-2 space-y-8">
             <div className="glass p-8 rounded-3xl glow-border space-y-8">
               <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold flex items-center gap-2">
@@ -868,13 +852,48 @@ const ProposalAdmin = () => {
               )}
             </div>
           </div>
-        </div>
-      </TabsContent>
-    </Tabs>
-  </div>
-</div>
+            </div>
+          </TabsContent>
 
+          <TabsContent value="settings" className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
+              <SiteSettings />
+            </Suspense>
+          </TabsContent>
+
+          <TabsContent value="users" className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="space-y-8">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <Users className="w-6 h-6 text-primary" />
+                Usuários Aguardando Aprovação
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {pendingUsers.length === 0 ? (
+                  <div className="col-span-full py-20 glass rounded-3xl text-center border-dashed border-2">
+                    <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+                    <p className="text-muted-foreground">Nenhum usuário pendente de aprovação no momento.</p>
+                  </div>
+                ) : (
+                  pendingUsers.map(user => (
+                    <div key={user.id} className="glass p-6 rounded-2xl space-y-4 border border-border/50">
+                      <div>
+                        <h4 className="font-bold text-lg">{user.full_name || 'Usuário sem nome'}</h4>
+                        <p className="text-sm text-muted-foreground">ID: {user.id.substring(0, 8)}...</p>
+                      </div>
+                      <Button className="w-full gap-2" onClick={() => handleApproveUser(user.id)}>
+                        <Check className="w-4 h-4" /> Aprovar Cadastro
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
   );
 };
 
 export default ProposalAdmin;
+
