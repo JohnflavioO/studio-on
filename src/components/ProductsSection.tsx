@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap, Wallet, PieChart, MessageSquare, Bot, Share2, ClipboardCheck } from "lucide-react";
+import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap, Wallet, PieChart } from "lucide-react";
 
 const products = [
   {
@@ -17,19 +17,19 @@ const products = [
     cta: "Conhecer PRO CRM",
   },
   {
-    name: "FlowChat IA",
-    tagline: "Atendimento Inteligente para Empresas Modernas",
-    desc: "Sua empresa operando 24/7 com inteligência artificial de ponta. Automatize, qualifique e distribua leads sem perder o toque humano.",
-    color: "from-blue-500 to-cyan-400",
-    link: "https://flowchat-ia.lovable.app",
+    name: "FidelizaPRO",
+    tagline: "Plataforma de fidelização de clientes",
+    isComingSoon: true,
+    desc: "Crie programas de pontos, clube de vantagens e campanhas de recompra para transformar clientes em fãs da sua marca.",
+    color: "from-violet-500 to-purple-400",
     benefits: [
-      { icon: Bot, text: "IA atende instantaneamente 24h" },
-      { icon: ClipboardCheck, text: "Qualificação inteligente" },
-      { icon: Share2, text: "Distribuição para sua equipe" },
-      { icon: MessageSquare, text: "Toque humano preservado" },
+      { icon: Star, text: "Programa de pontos" },
+      { icon: Gift, text: "Clube de vantagens" },
+      { icon: Repeat, text: "Campanhas de recompra" },
+      { icon: Zap, text: "Automação de relacionamento" },
     ],
-    audience: "Para empresas que buscam automatizar o atendimento e qualificar leads com IA.",
-    cta: "Conhecer FlowChat",
+    audience: "Para empresas que querem aumentar retenção, recompra e fidelização de clientes.",
+    cta: "Em Breve",
   },
   {
     name: "Kontas",
@@ -75,7 +75,7 @@ const ProductsSection = () => {
                 <div className="mb-4 sm:mb-6">
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <h3 className="font-display text-xl sm:text-2xl font-bold">{p.name}</h3>
-                    {p.name === "Em Breve" && (
+                    {p.isComingSoon && (
                       <span className="text-[10px] uppercase tracking-wider bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold shrink-0">
                         Em Breve
                       </span>
@@ -110,7 +110,7 @@ const ProductsSection = () => {
                       <ArrowRight className="w-4 h-4" />
                     </a>
                   </Button>
-                  {p.cta !== "Em Breve" && (
+                  {!p.isComingSoon && (
                     <Button variant="hero-outline" size="lg" className="w-full min-h-[48px]" asChild>
                       <a href={p.link || `https://wa.me/5585999132494?text=Olá, gostaria de uma demonstração do ${p.name}`} target="_blank" rel="noopener">
                         Demonstração
