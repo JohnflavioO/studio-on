@@ -852,8 +852,8 @@ const ProposalAdmin = () => {
               )}
             </div>
           </div>
-            </div>
-          </TabsContent>
+        </TabsContent>
+
 
           <TabsContent value="settings" className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
