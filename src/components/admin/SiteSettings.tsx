@@ -1,16 +1,24 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Save, Code } from "lucide-react";
+import { Loader2, Save, Code, Megaphone } from "lucide-react";
 
 const SiteSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [headerScripts, setHeaderScripts] = useState("");
   const [footerScripts, setFooterScripts] = useState("");
+  const [popupActive, setPopupActive] = useState(true);
+  const [popupTitle, setPopupTitle] = useState("");
+  const [popupDescription, setPopupDescription] = useState("");
+  const [popupDiscountText, setPopupDiscountText] = useState("");
+  const [popupButtonText, setPopupButtonText] = useState("");
+  const [popupWhatsappLink, setPopupWhatsappLink] = useState("");
 
   useEffect(() => {
     fetchSettings();
@@ -28,6 +36,12 @@ const SiteSettings = () => {
       if (data) {
         setHeaderScripts(data.header_scripts || "");
         setFooterScripts(data.footer_scripts || "");
+        setPopupActive(data.popup_active ?? true);
+        setPopupTitle(data.popup_title || "");
+        setPopupDescription(data.popup_description || "");
+        setPopupDiscountText(data.popup_discount_text || "");
+        setPopupButtonText(data.popup_button_text || "");
+        setPopupWhatsappLink(data.popup_whatsapp_link || "");
       }
     } catch (error: any) {
       console.error("Error fetching settings:", error);
@@ -46,6 +60,12 @@ const SiteSettings = () => {
           id: '00000000-0000-0000-0000-000000000001',
           header_scripts: headerScripts,
           footer_scripts: footerScripts,
+          popup_active: popupActive,
+          popup_title: popupTitle,
+          popup_description: popupDescription,
+          popup_discount_text: popupDiscountText,
+          popup_button_text: popupButtonText,
+          popup_whatsapp_link: popupWhatsappLink,
           updated_at: new Date().toISOString()
         });
 
@@ -108,6 +128,72 @@ const SiteSettings = () => {
               className="min-h-[200px] font-mono text-xs"
               value={footerScripts}
               onChange={(e) => setFooterScripts(e.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="glass p-6 rounded-2xl space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Megaphone className="w-6 h-6 text-primary" />
+            <h2 className="text-xl font-bold">Gerenciamento de Popup</h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="popup_active" className="font-semibold">Ativar Popup</Label>
+            <Switch
+              id="popup_active"
+              checked={popupActive}
+              onCheckedChange={setPopupActive}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <Label htmlFor="popup_title">Título do Popup</Label>
+            <Input
+              id="popup_title"
+              value={popupTitle}
+              onChange={(e) => setPopupTitle(e.target.value)}
+              placeholder="Ex: Espere! Tem desconto pra você 🎁"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="popup_discount_text">Texto de Destaque (Badge)</Label>
+            <Input
+              id="popup_discount_text"
+              value={popupDiscountText}
+              onChange={(e) => setPopupDiscountText(e.target.value)}
+              placeholder="Ex: 10% OFF"
+            />
+          </div>
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor="popup_description">Descrição do Popup</Label>
+            <Textarea
+              id="popup_description"
+              value={popupDescription}
+              onChange={(e) => setPopupDescription(e.target.value)}
+              placeholder="Ex: Ganhe 10% de desconto em qualquer serviço..."
+              className="min-h-[100px]"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="popup_button_text">Texto do Botão</Label>
+            <Input
+              id="popup_button_text"
+              value={popupButtonText}
+              onChange={(e) => setPopupButtonText(e.target.value)}
+              placeholder="Ex: Quero meu desconto!"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="popup_whatsapp_link">Link do WhatsApp</Label>
+            <Input
+              id="popup_whatsapp_link"
+              value={popupWhatsappLink}
+              onChange={(e) => setPopupWhatsappLink(e.target.value)}
+              placeholder="Ex: https://wa.me/55..."
             />
           </div>
         </div>
