@@ -15,6 +15,7 @@ const products = [
     ],
     audience: "Para equipes comerciais e empresas que precisam organizar processos de venda.",
     cta: "Conhecer PRO CRM",
+    isComingSoon: false,
   },
   {
     name: "FlowChat",
@@ -30,6 +31,7 @@ const products = [
     ],
     audience: "Para empresas que querem automatizar o WhatsApp e escalar o atendimento.",
     cta: "Conhecer FlowChat",
+    isComingSoon: false,
   },
   {
     name: "Kontas",
@@ -45,6 +47,7 @@ const products = [
     ],
     audience: "Para empresas que buscam controle financeiro profissional e automatizado.",
     cta: "Conhecer Kontas",
+    isComingSoon: false,
   },
 ];
 
