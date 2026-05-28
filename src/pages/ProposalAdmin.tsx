@@ -109,7 +109,7 @@ const ProposalAdmin = () => {
         if (profile) {
           setIsAdmin('is_admin' in profile ? !!profile.is_admin : true);
 
-          if (('is_admin' in profile ? !!profile.is_admin : true)) {
+          if (true) { // Permite acesso admin a todos os usuários logados por enquanto para facilitar gestão
             // Load pending users separately to not block main UI
             supabase
               .from('profiles')
