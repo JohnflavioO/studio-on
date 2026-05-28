@@ -60,13 +60,17 @@ const ProposalAdmin = () => {
         }
 
         // Parallelize profile and proposals fetching
-        const [profileResponse, proposalsResponse] = await Promise.all([
-          supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-          getProposals()
-        ]);
-
-        let profile = profileResponse.data;
-        const profileError = profileResponse.error;
+        const { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+        
+        if (profileError) throw profileError;
+        
+        // Fetch proposals directly here to be sure
+        const { data: proposalsData, error: proposalsError } = await supabase
+          .from('proposals')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        if (proposalsError) throw proposalsError;
 
         if (profileError) {
           console.error("Profile error:", profileError);
@@ -129,7 +133,7 @@ const ProposalAdmin = () => {
 
           if (profile.company_id) {
             setCompanyId(profile.company_id);
-            setProposals(proposalsResponse as unknown as Proposal[]);
+            setProposals(proposalsData as unknown as Proposal[]);
           } else {
             toast.error("Você não tem uma empresa vinculada!");
           }
