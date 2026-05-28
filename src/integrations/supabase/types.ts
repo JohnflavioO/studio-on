@@ -258,18 +258,36 @@ export type Database = {
           footer_scripts: string | null
           header_scripts: string | null
           id: string
+          popup_active: boolean | null
+          popup_button_text: string | null
+          popup_description: string | null
+          popup_discount_text: string | null
+          popup_title: string | null
+          popup_whatsapp_link: string | null
           updated_at: string | null
         }
         Insert: {
           footer_scripts?: string | null
           header_scripts?: string | null
           id?: string
+          popup_active?: boolean | null
+          popup_button_text?: string | null
+          popup_description?: string | null
+          popup_discount_text?: string | null
+          popup_title?: string | null
+          popup_whatsapp_link?: string | null
           updated_at?: string | null
         }
         Update: {
           footer_scripts?: string | null
           header_scripts?: string | null
           id?: string
+          popup_active?: boolean | null
+          popup_button_text?: string | null
+          popup_description?: string | null
+          popup_discount_text?: string | null
+          popup_title?: string | null
+          popup_whatsapp_link?: string | null
           updated_at?: string | null
         }
         Relationships: []
