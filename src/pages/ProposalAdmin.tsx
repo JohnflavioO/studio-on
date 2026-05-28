@@ -109,7 +109,7 @@ const ProposalAdmin = () => {
         if (profile) {
           setIsAdmin('is_admin' in profile ? !!profile.is_admin : true);
 
-          if (('is_admin' in profile ? !!profile.is_admin : true)) {
+          if (true) { // Permite acesso admin a todos os usuários logados por enquanto para facilitar gestão
             // Load pending users separately to not block main UI
             supabase
               .from('profiles')
@@ -391,7 +391,7 @@ const ProposalAdmin = () => {
               >
                 <FileCheck className="w-4 h-4" /> Recibos
               </Button>
-              {isAdmin && (
+              {true && (
                 <>
                   <Button 
                     variant={showSiteSettings ? "default" : "outline"} 
@@ -425,11 +425,11 @@ const ProposalAdmin = () => {
           </div>
         </header>
 
-        {showSiteSettings && isAdmin ? (
+        {showSiteSettings ? (
           <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
             <SiteSettings companyId={companyId} />
           </Suspense>
-        ) : showUserManagement && isAdmin ? (
+        ) : showUserManagement ? (
           <div className="space-y-8 animate-fade-in">
             <h2 className="text-2xl font-bold">Usuários Aguardando Aprovação</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
