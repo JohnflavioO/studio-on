@@ -58,7 +58,9 @@ const ReceiptAdmin = () => {
           navigate("/admin/login");
           return;
         }
-        setCompanyId(user.id);
+        // Fetch profile to get company_id
+        const { data: profile } = await supabase.from('profiles').select('company_id').eq('id', user.id).single();
+        if (profile) setCompanyId(profile.company_id);
         
         const data = await getReceipts();
         setReceipts(data as any);
