@@ -4,13 +4,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Save, Code } from "lucide-react";
+import { Loader2, Save, Code, Copy, Check, MessageSquare } from "lucide-react";
 
-const SiteSettings = () => {
+interface SiteSettingsProps {
+  companyId?: string | null;
+}
+
+const SiteSettings = ({ companyId }: SiteSettingsProps) => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [headerScripts, setHeaderScripts] = useState("");
   const [footerScripts, setFooterScripts] = useState("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     fetchSettings();
@@ -21,7 +26,7 @@ const SiteSettings = () => {
       const { data, error } = await supabase
         .from('site_settings')
         .select('*')
-        .maybeSingle(); // Use maybeSingle to avoid PGRST116 error log
+        .maybeSingle();
 
       if (error) throw error;
 
@@ -59,6 +64,20 @@ const SiteSettings = () => {
     }
   };
 
+  const baseUrl = window.location.origin;
+  const widgetScript = `<script 
+  src="${baseUrl}/widget.js" 
+  data-company-id="${companyId || '7881f9ac-909c-4ce3-bfb8-464376da7d17'}" 
+  async
+></script>`;
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(widgetScript);
+    setCopied(true);
+    toast.success("Código copiado para a área de transferência!");
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -80,6 +99,32 @@ const SiteSettings = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-8">
+        <div className="glass p-6 rounded-2xl border-2 border-primary/20 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-primary" />
+              <Label className="text-lg font-semibold">Instalação do Widget de Chat</Label>
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={copyToClipboard}
+              className="gap-2"
+            >
+              {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+              {copied ? "Copiado!" : "Copiar Código"}
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Copie e cole este código antes do fechamento da tag <code className="bg-muted px-1 rounded">&lt;/body&gt;</code> do seu site externo para ativar o chat.
+          </p>
+          <div className="bg-black/50 p-4 rounded-xl overflow-x-auto">
+            <pre className="text-xs font-mono text-primary-foreground whitespace-pre-wrap">
+              {widgetScript}
+            </pre>
+          </div>
+        </div>
+
         <div className="glass p-6 rounded-2xl space-y-4">
           <div className="space-y-2">
             <Label htmlFor="header_scripts" className="text-lg font-semibold">Scripts do Cabeçalho (Head)</Label>
