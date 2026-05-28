@@ -18,7 +18,7 @@ const services = [
     icon: Cpu,
     title: "Soluções Digitais & SaaS",
     desc: "Sistemas comerciais, CRM, fidelização e ferramentas digitais prontas para escalar seus resultados.",
-    features: ["PRO CRM", "FidelizaPRO", "Automação", "Plataformas escaláveis"],
+    features: ["PRO CRM", "FlowChat", "Automação", "Plataformas escaláveis"],
   },
 ];
 
