@@ -1,6 +1,7 @@
 import { Target, Lightbulb, Rocket, Shield } from "lucide-react";
+import johnPhoto from "@/assets/john-founder.png";
 
-const PHOTO_URL = "https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024005162_mjsbgt_John_site.png";
+const PHOTO_URL = johnPhoto;
 
 const pillars = [
   { icon: Target, title: "Estratégia", desc: "Cada projeto começa com diagnóstico e planejamento focado nos objetivos do seu negócio." },
