@@ -334,7 +334,7 @@ const ReceiptAdmin = () => {
               
               <div className="bg-white text-black p-8 rounded-xl shadow-2xl receipt-paper min-h-[500px] flex flex-col font-serif">
                 <div className="flex justify-between items-start mb-10">
-                  <img src={logoUrl} alt="Studio On" className="h-8 w-auto brightness-0" />
+                  <img src={logoUrl} alt="Studio On" className="h-14 w-auto" />
                   <div className="text-right">
                     <h2 className="text-2xl font-bold tracking-tighter">RECIBO</h2>
                     <p className="text-[10px] font-sans font-bold text-gray-400 uppercase tracking-widest">Nº {currentReceipt.receipt_number}</p>
@@ -467,7 +467,7 @@ const ReceiptAdmin = () => {
       <div className="print-only bg-white text-black p-0 min-h-screen">
         <div className="max-w-[21cm] mx-auto p-12 bg-white flex flex-col min-h-screen font-serif">
           <div className="flex justify-between items-start mb-16">
-            <img src={logoUrl} alt="Studio On" className="h-12 w-auto brightness-0" />
+            <img src={logoUrl} alt="Studio On" className="h-20 w-auto" />
             <div className="text-right">
               <h2 className="text-4xl font-bold tracking-tighter">RECIBO</h2>
               <p className="text-base font-sans font-bold text-gray-400">Nº {currentReceipt.receipt_number}</p>
