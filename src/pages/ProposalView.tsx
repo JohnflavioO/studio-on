@@ -74,7 +74,7 @@ const ProposalView = () => {
     window.open(url, '_blank');
   };
 
-  const logoUrl = "https://rmetppilvfrxosvxzhgj.supabase.co/storage/v1/object/public/message-attachments/3e1d0f68-ae64-48e7-9c04-34eb6dc6a30d/1776024336566_zeobqk_Logomarca_Studio_On_site.png";
+  const logoUrl = "/logo-studio-on.png";
 
   return (
     <div className={`min-h-screen bg-background text-foreground transition-opacity duration-1000 ${isLoaded ? 'opacity-100' : 'opacity-0'} print:bg-white print:text-black`}>
