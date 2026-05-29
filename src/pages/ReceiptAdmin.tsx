@@ -190,8 +190,8 @@ const ReceiptAdmin = () => {
       <div className="max-w-6xl mx-auto space-y-8 no-print">
         <header className="flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-primary/10 rounded-2xl">
-              <img src={logoUrl} alt="Studio On" className="h-8 w-auto" />
+            <div className="px-4 py-2 bg-white rounded-2xl">
+              <img src={logoUrl} alt="Studio On" className="h-12 w-auto" />
             </div>
             <div>
               <h1 className="text-3xl font-bold">Recibos</h1>

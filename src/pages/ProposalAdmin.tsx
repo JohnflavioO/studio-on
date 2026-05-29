@@ -375,11 +375,11 @@ const ProposalAdmin = () => {
       <div className="max-w-6xl mx-auto space-y-12">
         <header className="flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-primary/10 rounded-2xl">
+            <div className="px-4 py-2 bg-white rounded-2xl">
               <img 
                 src="/logo-studio-on.png" 
                 alt="Studio On"
-                className="h-8 w-auto"
+                className="h-12 w-auto"
               />
             </div>
             <div>
