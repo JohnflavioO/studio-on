@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Receipt, getReceipts, saveReceipt, getNextReceiptNumber } from "@/lib/receipts";
+import AdminNav from "@/components/admin/AdminNav";
 
 const ReceiptAdmin = () => {
   const navigate = useNavigate();
@@ -188,23 +189,7 @@ const ReceiptAdmin = () => {
       </style>
 
       <div className="max-w-6xl mx-auto space-y-8 no-print">
-        <header className="flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-4">
-            <img src={logoUrl} alt="Studio On" className="h-12 w-auto" />
-            <div>
-              <h1 className="text-3xl font-bold">Recibos</h1>
-              <p className="text-muted-foreground">Gestão de Comprovantes Studio On</p>
-            </div>
-          </div>
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => navigate('/admin/propostas')} className="gap-2">
-              <FileText className="w-4 h-4" /> Propostas
-            </Button>
-            <Button variant="destructive" onClick={handleLogout} className="gap-2">
-              <LogOut className="w-4 h-4" /> Sair
-            </Button>
-          </div>
-        </header>
+        <AdminNav subtitle="Gestão de Comprovantes" />
 
         {isEditing ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-fade-in">
