@@ -48,7 +48,7 @@ const ReceiptAdmin = () => {
     state: ""
   });
 
-  const logoUrl = "/logo-studio-on.png";
+  const logoUrl = "/assets/logo-studio-on-receipt.png";
 
   useEffect(() => {
     const init = async () => {
