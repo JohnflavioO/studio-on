@@ -27,13 +27,8 @@ const AdminNav = ({ subtitle, extraActions }: AdminNavProps) => {
     <header className="flex flex-col gap-6 mb-8">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="px-3 py-2 bg-white rounded-2xl shadow-sm">
-            <img src="/logo-studio-on.png" alt="Studio On" className="h-10 w-auto" />
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold">Studio On Pro</h1>
-            {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
-          </div>
+          <img src="/logo-studio-on.png" alt="Studio On" className="h-10 w-auto" />
+          {subtitle && <p className="text-sm text-muted-foreground hidden md:block">{subtitle}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => navigate("/")} className="gap-2">
