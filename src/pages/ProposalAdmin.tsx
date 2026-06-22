@@ -373,61 +373,36 @@ const ProposalAdmin = () => {
   return (
     <div className="min-h-screen bg-background text-foreground p-6 md:p-12">
       <div className="max-w-6xl mx-auto space-y-12">
-        <header className="flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-4">
-            <div className="px-4 py-2 bg-white rounded-2xl">
-              <img 
-                src="/logo-studio-on.png" 
-                alt="Studio On"
-                className="h-12 w-auto"
-              />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold">Studio On Pro</h1>
-              <p className="text-muted-foreground">Gestão de Propostas Comerciais</p>
-            </div>
-          </div>
-            <div className="flex gap-3">
-              <Button 
-                variant="outline" 
-                onClick={() => navigate('/admin/recibos')} 
-                className="gap-2 border-primary/20 text-primary hover:bg-primary/5"
+        <AdminNav
+          subtitle="Gestão de Propostas Comerciais"
+          extraActions={
+            <>
+              <Button
+                variant={showSiteSettings ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setShowSiteSettings(!showSiteSettings);
+                  setShowUserManagement(false);
+                }}
+                className="gap-2"
               >
-                <FileCheck className="w-4 h-4" /> Recibos
+                <Code className="w-4 h-4" /> {showSiteSettings ? "Ver Propostas" : "Scripts"}
               </Button>
-              {true && (
-                <>
-                  <Button 
-                    variant={showSiteSettings ? "default" : "outline"} 
-                    onClick={() => {
-                      setShowSiteSettings(!showSiteSettings);
-                      setShowUserManagement(false);
-                    }} 
-                    className="gap-2"
-                  >
-                    <Code className="w-4 h-4" /> {showSiteSettings ? "Ver Propostas" : "Scripts"}
-                  </Button>
-                  <Button 
-                    variant={showUserManagement ? "default" : "outline"} 
-                    onClick={() => {
-                      setShowUserManagement(!showUserManagement);
-                      setShowSiteSettings(false);
-                    }} 
-                    className="gap-2"
-                  >
-                    <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
-                    {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
-                  </Button>
-                </>
-              )}
-            <Button variant="outline" onClick={() => navigate('/')} className="gap-2">
-              <LayoutDashboard className="w-4 h-4" /> Site
-            </Button>
-            <Button variant="destructive" onClick={handleLogout} className="gap-2">
-              <LogOut className="w-4 h-4" /> Sair
-            </Button>
-          </div>
-        </header>
+              <Button
+                variant={showUserManagement ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setShowUserManagement(!showUserManagement);
+                  setShowSiteSettings(false);
+                }}
+                className="gap-2"
+              >
+                <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
+                {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
+              </Button>
+            </>
+          }
+        />
 
         {showSiteSettings ? (
           <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
