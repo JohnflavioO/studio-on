@@ -10,7 +10,7 @@ const Footer = () => {
           <div className="sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2 mb-4">
               <img
-                src="/logo-studio-on.png"
+                src="/logo-studio-on-menu.png"
                 alt="Studio On Design"
                 className="h-6 w-auto"
                 loading="lazy"
