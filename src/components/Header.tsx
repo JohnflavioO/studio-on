@@ -42,7 +42,7 @@ const Header = () => {
       <div className="container mx-auto flex items-center justify-between h-14 sm:h-16 md:h-20 px-4 sm:px-6 lg:px-8">
         <a href="#inicio" className="flex items-center">
           <img
-            src="/logo-studio-on.png"
+            src="/logo-studio-on-menu.png"
             alt="Studio On Design"
             className="h-6 sm:h-7 md:h-9 w-auto"
             width="150"
