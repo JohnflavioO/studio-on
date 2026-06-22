@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
 const SiteSettings = lazy(() => import("@/components/admin/SiteSettings"));
+import AdminNav from "@/components/admin/AdminNav";
 
 const ProposalAdmin = () => {
   const navigate = useNavigate();
