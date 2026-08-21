@@ -321,7 +321,7 @@ const ReceiptAdmin = () => {
                   <div className="text-right">
                     <h2 className="text-2xl font-bold tracking-tighter">RECIBO</h2>
                     <p className="text-[10px] font-sans font-bold text-gray-400 uppercase tracking-widest">Nº {currentReceipt.receipt_number}</p>
-                    <p className="text-[10px] font-sans text-gray-400">{new Date(currentReceipt.payment_date || '').toLocaleDateString('pt-BR')}</p>
+                    <p className="text-[10px] font-sans text-gray-400">{currentReceipt.payment_date ? new Date(currentReceipt.payment_date + 'T12:00:00').toLocaleDateString('pt-BR') : ''}</p>
                   </div>
                 </div>
 
@@ -455,7 +455,7 @@ const ReceiptAdmin = () => {
             <div className="text-right">
               <h2 className="text-4xl font-bold tracking-tighter">RECIBO</h2>
               <p className="text-base font-sans font-bold text-gray-400">Nº {currentReceipt.receipt_number}</p>
-              <p className="text-sm font-sans text-gray-400">{new Date(currentReceipt.payment_date || '').toLocaleDateString('pt-BR')}</p>
+              <p className="text-sm font-sans text-gray-400">{currentReceipt.payment_date ? new Date(currentReceipt.payment_date + 'T12:00:00').toLocaleDateString('pt-BR') : ''}</p>
             </div>
           </div>
 
@@ -485,7 +485,7 @@ const ReceiptAdmin = () => {
                 </div>
                 <div>
                   <label className="text-[11px] uppercase font-sans font-bold text-gray-400 block mb-2 tracking-widest">Data</label>
-                  <p className="text-lg font-bold">{new Date(currentReceipt.payment_date || '').toLocaleDateString('pt-BR')}</p>
+                  <p className="text-lg font-bold">{currentReceipt.payment_date ? new Date(currentReceipt.payment_date + 'T12:00:00').toLocaleDateString('pt-BR') : ''}</p>
                 </div>
               </div>
 
