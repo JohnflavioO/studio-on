@@ -363,6 +363,7 @@ const ReceiptAdmin = () => {
                 <div className="mt-16 pt-8 border-t flex justify-between items-end">
                   <div className="space-y-1">
                     <p className="font-bold text-sm">Studio On Design</p>
+                    <p className="text-[10px] font-sans text-gray-500">CNPJ: 59.251.387/0001-00</p>
                     <p className="text-[10px] font-sans text-gray-400">contato@studioondesign.com.br</p>
                     {currentReceipt.city && (
                       <p className="text-[10px] font-sans text-gray-500">
