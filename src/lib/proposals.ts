@@ -117,15 +117,29 @@ export const getProposals = async (companyId: string): Promise<ProposalsResult> 
   }
 };
 
-export const getProposalBySlug = async (slug: string) => {
-  const { data, error } = await supabase
-    .from('proposals')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+const sameSlug = (a: unknown, b: string) =>
+  typeof a === 'string' && a.normalize('NFC') === b.normalize('NFC');
 
-  if (error) throw error;
-  return data;
+// Página pública: lê da API AWS. A API não busca por slug, então a lista é lida
+// e a proposta é achada pelo slug. Devolve null se não existir.
+// Se a API falhar, lê do Supabase (só serve para propostas antigas).
+export const getProposalBySlug = async (slug: string): Promise<Proposal | null> => {
+  try {
+    const rows = await fetchStudioOnApi<ApiRow[]>('/proposals');
+    if (!Array.isArray(rows)) throw new Error('Resposta inválida da API AWS');
+    const row = rows.find(r => sameSlug(r.slug, slug));
+    return row ? normalizeApiProposal(row) : null;
+  } catch (err) {
+    console.error('Erro ao ler proposta da API AWS, usando Supabase:', err);
+    const { data, error } = await supabase
+      .from('proposals')
+      .select('*')
+      .eq('slug', slug)
+      .single();
+
+    if (error) throw error;
+    return data as unknown as Proposal;
+  }
 };
 
 export const trackProposalView = async (proposalId: string) => {
