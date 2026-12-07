@@ -1,7 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
 import {
   ApiRow,
+  createReceipt,
+  deleteReceipt,
   fetchStudioOnApi,
+  updateReceipt,
   normalizeTimestamp,
   sortByCreatedAtDesc,
   STUDIO_ON_API_FALLBACK_MESSAGE,
@@ -93,71 +96,40 @@ export const saveReceipt = async (receipt: Partial<Receipt>) => {
 
   if (!profile?.company_id) throw new Error("Usuário não possui empresa vinculada");
 
-  // Remove campos que não devem ser enviados ou que são gerados pelo banco
-  const { id, created_at, ...updateData } = receipt;
-  
-  const receiptData = {
-    ...updateData,
+  // Grava só na API AWS. Se ela falhar, o erro sobe e nada é salvo.
+  // id, created_at e updated_at são gerados pela API.
+  const { id, created_at: _createdAt, updated_at: _updatedAt, receipt_number, ...fields } = receipt;
+
+  const receiptData: ApiRow = {
+    ...fields,
     company_id: profile.company_id,
-  } as any;
+    // Sem número, a API gera o próximo da sequência (REC-0006, REC-0007...).
+    ...(receipt_number ? { receipt_number } : {}),
+  };
 
-  if (id) {
-    const { data, error } = await supabase
-      .from('receipts')
-      .update(receiptData)
-      .eq('id', id)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data;
-  } else {
-    const { data, error } = await supabase
-      .from('receipts')
-      .insert([receiptData])
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data;
-  }
+  const saved = id ? await updateReceipt(id, receiptData) : await createReceipt(receiptData);
+  return normalizeApiReceipt(saved ?? {});
 };
 
+export const removeReceipt = async (id: string) => {
+  await deleteReceipt(id);
+};
+
+// Próximo número com base nos recibos da API AWS. Se a API falhar, devolve ""
+// e a própria API gera o número ao criar o recibo.
 export const getNextReceiptNumber = async () => {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return "REC-0001";
+  try {
+    const rows = await fetchStudioOnApi<ApiRow[]>('/receipts');
+    if (!Array.isArray(rows)) throw new Error('Resposta inválida da API AWS');
 
-  // Get current user's company_id from profile
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('company_id')
-    .eq('id', user.id)
-    .single();
+    const highest = rows.reduce((max, row) => {
+      const match = String(row.receipt_number ?? '').match(/^REC-(\d+)$/);
+      return match ? Math.max(max, parseInt(match[1], 10)) : max;
+    }, 0);
 
-  if (!profile?.company_id) return "REC-0001";
-
-  const { data, error } = await supabase
-    .from('receipts')
-    .select('receipt_number')
-    .eq('company_id', profile.company_id)
-    .order('receipt_number', { ascending: false })
-    .limit(1);
-
-  if (error) {
-    console.error("Error fetching last receipt number:", error);
-    return "REC-0001";
+    return `REC-${(highest + 1).toString().padStart(4, '0')}`;
+  } catch (err) {
+    console.error("Erro ao calcular o próximo número de recibo:", err);
+    return "";
   }
-
-  if (!data || data.length === 0) {
-    return "REC-0001";
-  }
-
-  const lastNumber = data[0].receipt_number;
-  const match = lastNumber.match(/REC-(\d+)/);
-  if (match) {
-    const nextNum = parseInt(match[1]) + 1;
-    return `REC-${nextNum.toString().padStart(4, '0')}`;
-  }
-
-  return "REC-0001";
 };

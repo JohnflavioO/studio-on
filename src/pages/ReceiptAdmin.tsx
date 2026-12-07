@@ -27,6 +27,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Receipt, getReceipts, saveReceipt, getNextReceiptNumber } from "@/lib/receipts";
 import AdminNav from "@/components/admin/AdminNav";
+import { parseMoneyText } from "@/lib/studioOnApi";
 
 const ReceiptAdmin = () => {
   const navigate = useNavigate();
@@ -76,7 +77,8 @@ const ReceiptAdmin = () => {
           setCurrentReceipt(prev => ({
             ...prev,
             client_name,
-            amount: parseFloat(amount) || 0,
+            // setup_fee vem como texto "197,90"; parseFloat cortaria os centavos
+            amount: (() => { try { return parseMoneyText(amount) ?? 0; } catch { return 0; } })(),
             description,
             receipt_number: nextNumber
           }));

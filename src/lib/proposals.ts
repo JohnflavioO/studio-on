@@ -1,8 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 import {
   ApiRow,
+  createProposal,
+  deleteProposal,
   fetchStudioOnApi,
   formatMoneyText,
+  parseMoneyText,
+  updateProposal,
   normalizeTimestamp,
   sortByCreatedAtDesc,
   STUDIO_ON_API_FALLBACK_MESSAGE,
@@ -50,19 +54,22 @@ export const saveProposal = async (proposal: Partial<Proposal>) => {
 
   if (!profile?.company_id) throw new Error("Usuário não possui empresa vinculada");
 
-  const proposalData = {
-    ...proposal,
-    company_id: profile.company_id
+  // Grava só na API AWS. Se ela falhar, o erro sobe e nada é salvo.
+  // id e created_at são da API; valores vão como número, como a API guarda.
+  const { id, created_at: _createdAt, ...fields } = proposal;
+  const proposalData: ApiRow = {
+    ...fields,
+    company_id: profile.company_id,
+    ...('setup_fee' in fields ? { setup_fee: parseMoneyText(fields.setup_fee) } : {}),
+    ...('monthly_fee' in fields ? { monthly_fee: parseMoneyText(fields.monthly_fee) } : {}),
   };
 
-  const { data, error } = await supabase
-    .from('proposals')
-    .upsert(proposalData as any)
-    .select()
-    .single();
+  const saved = id ? await updateProposal(id, proposalData) : await createProposal(proposalData);
+  return normalizeApiProposal(saved ?? {});
+};
 
-  if (error) throw error;
-  return data;
+export const removeProposal = async (id: string) => {
+  await deleteProposal(id);
 };
 
 export interface ProposalsResult {

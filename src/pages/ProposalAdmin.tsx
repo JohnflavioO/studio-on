@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { saveProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
+import { saveProposal, removeProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
 import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2, FileCheck, Code } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -325,17 +325,31 @@ const ProposalAdmin = () => {
       setProposals(data);
       setProposalsApiError(apiError);
       toast.success(editingId ? "Proposta atualizada com sucesso!" : "Proposta gerada com sucesso!");
-      if (!editingId) {
-        navigate(`/proposta/${slug}`);
-      } else {
-        handleReset();
-      }
+      // A página pública da proposta ainda lê do Supabase, onde a proposta nova
+      // não existe mais; por isso o painel fica aberto, com a proposta já na lista.
+      handleReset();
     } catch (error: any) {
       if (error.message === 'Failed to fetch') {
-        toast.error("Erro de conexão: Verifique se o Supabase está conectado corretamente.");
+        toast.error("Erro de conexão: não foi possível falar com a API AWS. A proposta não foi salva.");
       } else {
         toast.error("Erro ao salvar proposta: " + error.message);
       }
+    }
+  };
+
+  const handleDelete = async (proposal: Proposal) => {
+    if (!companyId) return;
+    if (!window.confirm(`Excluir a proposta de ${proposal.client_name}? Essa ação não pode ser desfeita.`)) return;
+
+    try {
+      await removeProposal(proposal.id);
+      if (editingId === proposal.id) handleReset();
+      const { data, apiError } = await getProposals(companyId);
+      setProposals(data);
+      setProposalsApiError(apiError);
+      toast.success("Proposta excluída.");
+    } catch (error) {
+      toast.error("Erro ao excluir proposta: " + (error instanceof Error ? error.message : String(error)));
     }
   };
 
@@ -699,6 +713,14 @@ const ProposalAdmin = () => {
                         })}
                       >
                         <FileCheck className="w-3.5 h-3.5" /> Gerar Recibo
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="flex-1 gap-2 text-[10px] h-8 text-muted-foreground hover:text-destructive"
+                        onClick={() => handleDelete(p)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Excluir
                       </Button>
                     </div>
                     

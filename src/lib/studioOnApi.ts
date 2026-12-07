@@ -1,5 +1,5 @@
-// Leitura de propostas e recibos pela API AWS (Lambda studio-on-api).
-// A escrita continua no Supabase nesta etapa.
+// Acesso à API AWS (Lambda studio-on-api) para propostas e recibos.
+// Leitura e escrita passam por aqui; propostas e recibos não são mais gravados no Supabase.
 
 const API_URL = (import.meta.env.VITE_STUDIO_ON_API_URL as string | undefined)?.replace(/\/+$/, "");
 
@@ -14,7 +14,9 @@ export type ApiRow = Record<string, unknown>;
 export const STUDIO_ON_API_FALLBACK_MESSAGE =
   "Não foi possível carregar os dados da API AWS. Exibindo dados do Supabase.";
 
-export const fetchStudioOnApi = async <T>(path: string): Promise<T> => {
+type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
+
+const requestStudioOnApi = async <T>(method: HttpMethod, path: string, body?: unknown): Promise<T> => {
   if (!API_URL) throw new Error("VITE_STUDIO_ON_API_URL não configurada");
 
   const controller = new AbortController();
@@ -22,19 +24,73 @@ export const fetchStudioOnApi = async <T>(path: string): Promise<T> => {
   try {
     const headers: Record<string, string> = {};
     if (API_KEY) headers["x-api-key"] = API_KEY;
-    const response = await fetch(`${API_URL}${path}`, { headers, signal: controller.signal });
-    if (!response.ok) throw new Error(`API AWS respondeu ${response.status}`);
-    return (await response.json()) as T;
+    if (body !== undefined) headers["content-type"] = "application/json";
+
+    const response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
+    });
+
+    const text = await response.text();
+    let payload: unknown = null;
+    try {
+      payload = text ? JSON.parse(text) : null;
+    } catch {
+      payload = null;
+    }
+
+    if (!response.ok) {
+      const apiMessage =
+        payload && typeof payload === "object" && "error" in payload
+          ? String((payload as { error: unknown }).error)
+          : null;
+      throw new Error(apiMessage ? `API AWS: ${apiMessage}` : `API AWS respondeu ${response.status}`);
+    }
+    return payload as T;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new Error("API AWS não respondeu a tempo");
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }
 };
 
+export const fetchStudioOnApi = <T>(path: string): Promise<T> => requestStudioOnApi<T>("GET", path);
+
+const itemPath = (collection: "proposals" | "receipts", id: string) =>
+  `/${collection}/${encodeURIComponent(id)}`;
+
+// --- Propostas ---------------------------------------------------------------
+
+export const createProposal = (data: ApiRow) => requestStudioOnApi<ApiRow>("POST", "/proposals", data);
+
+export const updateProposal = (id: string, data: ApiRow) =>
+  requestStudioOnApi<ApiRow>("PUT", itemPath("proposals", id), data);
+
+export const deleteProposal = (id: string) => requestStudioOnApi<ApiRow>("DELETE", itemPath("proposals", id));
+
+// --- Recibos -----------------------------------------------------------------
+
+export const createReceipt = (data: ApiRow) => requestStudioOnApi<ApiRow>("POST", "/receipts", data);
+
+export const updateReceipt = (id: string, data: ApiRow) =>
+  requestStudioOnApi<ApiRow>("PUT", itemPath("receipts", id), data);
+
+export const deleteReceipt = (id: string) => requestStudioOnApi<ApiRow>("DELETE", itemPath("receipts", id));
+
+// --- Conversões --------------------------------------------------------------
+
 // A API devolve "2026-05-04 13:43:37.560259+00"; o Supabase devolvia
 // "2026-05-04T13:43:37.560259+00:00". Normaliza para ISO, que todo navegador entende.
 export const normalizeTimestamp = (value: unknown): string => {
   if (typeof value !== "string") return "";
-  return value.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
+  return value
+    .replace(/^(\d{4}-\d{2}-\d{2}) (\d)/, "$1T$2")
+    .replace(/(T\d{2}:\d{2}:\d{2}(?:\.\d+)?)([+-]\d{2})$/, "$1$2:00");
 };
 
 // Ordena por created_at, mais recente primeiro (mesma ordem do Supabase).
@@ -47,4 +103,24 @@ export const formatMoneyText = (value: unknown): string => {
     return value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   return value == null ? "" : String(value);
+};
+
+// Texto digitado no formulário ("5.000,00", "497,00", "997", "97.9") para número, como a API guarda.
+// Vazio vira null; texto que não é número gera erro, para não salvar valor errado.
+export const parseMoneyText = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (value == null) return null;
+
+  let text = String(value).trim().replace(/^R\$\s*/i, "").replace(/\s/g, "");
+  if (text === "") return null;
+
+  if (text.includes(",")) {
+    text = text.replace(/\./g, "").replace(",", ".");
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(text)) {
+    text = text.replace(/\./g, "");
+  }
+
+  const parsed = Number(text);
+  if (!Number.isFinite(parsed)) throw new Error(`Valor inválido: "${value}"`);
+  return parsed;
 };
