@@ -3,6 +3,9 @@
 
 const API_URL = (import.meta.env.VITE_STUDIO_ON_API_URL as string | undefined)?.replace(/\/+$/, "");
 
+// Chave da API: só pela variável de ambiente, nunca no código.
+const API_KEY = import.meta.env.VITE_STUDIO_ON_API_KEY as string | undefined;
+
 const REQUEST_TIMEOUT_MS = 10_000;
 
 // Linha crua como a API devolve; cada módulo converte para o seu tipo.
@@ -17,7 +20,9 @@ export const fetchStudioOnApi = async <T>(path: string): Promise<T> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(`${API_URL}${path}`, { signal: controller.signal });
+    const headers: Record<string, string> = {};
+    if (API_KEY) headers["x-api-key"] = API_KEY;
+    const response = await fetch(`${API_URL}${path}`, { headers, signal: controller.signal });
     if (!response.ok) throw new Error(`API AWS respondeu ${response.status}`);
     return (await response.json()) as T;
   } finally {
