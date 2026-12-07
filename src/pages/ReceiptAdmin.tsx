@@ -34,6 +34,7 @@ const ReceiptAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
+  const [receiptsApiError, setReceiptsApiError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [currentReceipt, setCurrentReceipt] = useState<Partial<Receipt>>({
@@ -63,8 +64,10 @@ const ReceiptAdmin = () => {
         const { data: profile } = await supabase.from('profiles').select('company_id').eq('id', user.id).single();
         if (profile) setCompanyId(profile.company_id);
         
-        const data = await getReceipts();
-        setReceipts(data as any);
+        // Leitura pela API AWS, com fallback para o Supabase
+        const { data, apiError } = await getReceipts();
+        setReceipts(data);
+        setReceiptsApiError(apiError);
 
         // Check for passed state from proposal
         if (location.state?.fromProposal) {
@@ -137,8 +140,9 @@ const ReceiptAdmin = () => {
 
     try {
       await saveReceipt(currentReceipt);
-      const data = await getReceipts();
-      setReceipts(data as any);
+      const { data, apiError } = await getReceipts();
+      setReceipts(data);
+      setReceiptsApiError(apiError);
       toast.success(currentReceipt.id ? "Recibo atualizado!" : "Recibo gerado!");
       setIsEditing(false);
       handleReset();
@@ -190,6 +194,12 @@ const ReceiptAdmin = () => {
 
       <div className="max-w-6xl mx-auto space-y-8 no-print">
         <AdminNav subtitle="Gestão de Comprovantes" />
+
+        {receiptsApiError && (
+          <div role="alert" className="rounded-xl border border-destructive/50 bg-destructive/10 text-destructive p-4 text-sm">
+            {receiptsApiError}
+          </div>
+        )}
 
         {isEditing ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-fade-in">

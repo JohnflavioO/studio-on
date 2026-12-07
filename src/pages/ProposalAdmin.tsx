@@ -48,6 +48,7 @@ const ProposalAdmin = () => {
   ]);
 
   const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [proposalsApiError, setProposalsApiError] = useState<string | null>(null);
 
   useEffect(() => {
     const init = async () => {
@@ -64,14 +65,6 @@ const ProposalAdmin = () => {
         let { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
         
         if (profileError) throw profileError;
-        
-        // Fetch proposals directly here to be sure
-        const { data: proposalsData, error: proposalsError } = await supabase
-          .from('proposals')
-          .select('*')
-          .order('created_at', { ascending: false });
-        
-        if (proposalsError) throw proposalsError;
 
         if (profileError) {
           console.error("Profile error:", profileError);
@@ -134,7 +127,10 @@ const ProposalAdmin = () => {
 
           if (profile.company_id) {
             setCompanyId(profile.company_id);
-            setProposals(proposalsData as unknown as Proposal[]);
+            // Leitura pela API AWS, com fallback para o Supabase
+            const { data: proposalsData, apiError } = await getProposals(profile.company_id);
+            setProposals(proposalsData);
+            setProposalsApiError(apiError);
           } else {
             toast.error("Você não tem uma empresa vinculada!");
           }
@@ -325,8 +321,9 @@ const ProposalAdmin = () => {
 
     try {
       await saveProposal(newProposal);
-      const data = await getProposals();
-      setProposals(data as unknown as Proposal[]);
+      const { data, apiError } = await getProposals(companyId);
+      setProposals(data);
+      setProposalsApiError(apiError);
       toast.success(editingId ? "Proposta atualizada com sucesso!" : "Proposta gerada com sucesso!");
       if (!editingId) {
         navigate(`/proposta/${slug}`);
@@ -404,6 +401,12 @@ const ProposalAdmin = () => {
             </>
           }
         />
+
+        {proposalsApiError && (
+          <div role="alert" className="rounded-xl border border-destructive/50 bg-destructive/10 text-destructive p-4 text-sm">
+            {proposalsApiError}
+          </div>
+        )}
 
         {showSiteSettings ? (
           <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>

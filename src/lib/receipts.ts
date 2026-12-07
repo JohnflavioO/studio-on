@@ -1,4 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
+import {
+  ApiRow,
+  fetchStudioOnApi,
+  normalizeTimestamp,
+  sortByCreatedAtDesc,
+  STUDIO_ON_API_FALLBACK_MESSAGE,
+} from "@/lib/studioOnApi";
 
 export interface Receipt {
   id: string;
@@ -14,11 +21,19 @@ export interface Receipt {
   city?: string;
   state?: string;
   created_at: string;
+  updated_at?: string;
 }
 
-export const getReceipts = async () => {
+export interface ReceiptsResult {
+  data: Receipt[];
+  // Preenchido quando a API AWS falhou e os dados vieram do Supabase.
+  apiError: string | null;
+}
+
+// Lê da API AWS; se ela falhar, lê do Supabase e devolve a mensagem de erro.
+export const getReceipts = async (): Promise<ReceiptsResult> => {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return [];
+  if (!user) return { data: [], apiError: null };
 
   // Get current user's company_id from profile
   const { data: profile } = await supabase
@@ -27,12 +42,27 @@ export const getReceipts = async () => {
     .eq('id', user.id)
     .single();
 
-  if (!profile?.company_id) return [];
+  if (!profile?.company_id) return { data: [], apiError: null };
 
+  try {
+    const rows = await fetchStudioOnApi<ApiRow[]>('/receipts');
+    if (!Array.isArray(rows)) throw new Error('Resposta inválida da API AWS');
+    const data = sortByCreatedAtDesc(
+      rows.filter(row => row.company_id === profile.company_id).map(normalizeApiReceipt)
+    );
+    return { data, apiError: null };
+  } catch (err) {
+    console.error('Erro ao ler recibos da API AWS, usando Supabase:', err);
+    const data = await getReceiptsFromSupabase(profile.company_id);
+    return { data, apiError: STUDIO_ON_API_FALLBACK_MESSAGE };
+  }
+};
+
+const getReceiptsFromSupabase = async (companyId: string) => {
   const { data, error } = await supabase
     .from('receipts')
     .select('*')
-    .eq('company_id', profile.company_id)
+    .eq('company_id', companyId)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -40,8 +70,15 @@ export const getReceipts = async () => {
     throw error;
   }
 
-  return data;
+  return data as unknown as Receipt[];
 };
+
+const normalizeApiReceipt = (row: ApiRow): Receipt => ({
+  ...row,
+  amount: typeof row.amount === 'number' ? row.amount : Number(row.amount) || 0,
+  created_at: normalizeTimestamp(row.created_at),
+  ...(row.updated_at ? { updated_at: normalizeTimestamp(row.updated_at) } : {}),
+}) as unknown as Receipt;
 
 export const saveReceipt = async (receipt: Partial<Receipt>) => {
   const { data: { user } } = await supabase.auth.getUser();

@@ -1,4 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
+import {
+  ApiRow,
+  fetchStudioOnApi,
+  formatMoneyText,
+  normalizeTimestamp,
+  sortByCreatedAtDesc,
+  STUDIO_ON_API_FALLBACK_MESSAGE,
+} from "@/lib/studioOnApi";
 
 export interface ProposalItem {
   id: string;
@@ -57,27 +65,49 @@ export const saveProposal = async (proposal: Partial<Proposal>) => {
   return data;
 };
 
-export const getProposals = async () => {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return [];
+export interface ProposalsResult {
+  data: Proposal[];
+  // Preenchido quando a API AWS falhou e os dados vieram do Supabase.
+  apiError: string | null;
+}
 
-  // Get current user's company_id
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('company_id')
-    .eq('id', user.id)
-    .single();
+// A API devolve setup_fee/monthly_fee como número; o painel e o formulário
+// trabalham com o texto que o Supabase guardava ("199,00").
+const normalizeApiProposal = (row: ApiRow): Proposal => ({
+  ...row,
+  items: Array.isArray(row.items) ? row.items : [],
+  project_images: Array.isArray(row.project_images) ? row.project_images : [],
+  setup_fee: formatMoneyText(row.setup_fee),
+  monthly_fee: formatMoneyText(row.monthly_fee),
+  created_at: normalizeTimestamp(row.created_at),
+}) as unknown as Proposal;
 
-  if (!profile?.company_id) return [];
-
+const getProposalsFromSupabase = async (companyId: string) => {
   const { data, error } = await supabase
     .from('proposals')
     .select('*')
-    .eq('company_id', profile.company_id)
+    .eq('company_id', companyId)
     .order('created_at', { ascending: false });
 
   if (error) throw error;
-  return data;
+  return data as unknown as Proposal[];
+};
+
+// Lê da API AWS; se ela falhar, lê do Supabase e devolve a mensagem de erro.
+// companyId limita a lista à empresa do usuário, como o Supabase fazia.
+export const getProposals = async (companyId: string): Promise<ProposalsResult> => {
+  try {
+    const rows = await fetchStudioOnApi<ApiRow[]>('/proposals');
+    if (!Array.isArray(rows)) throw new Error('Resposta inválida da API AWS');
+    const data = sortByCreatedAtDesc(
+      rows.filter(row => row.company_id === companyId).map(normalizeApiProposal)
+    );
+    return { data, apiError: null };
+  } catch (err) {
+    console.error('Erro ao ler propostas da API AWS, usando Supabase:', err);
+    const data = await getProposalsFromSupabase(companyId);
+    return { data, apiError: STUDIO_ON_API_FALLBACK_MESSAGE };
+  }
 };
 
 export const getProposalBySlug = async (slug: string) => {
