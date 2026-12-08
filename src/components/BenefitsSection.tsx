@@ -11,30 +11,27 @@ const benefits = [
 
 const BenefitsSection = () => {
   return (
-    <section className="py-16 sm:py-24 lg:py-32 relative">
-      <div className="container mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
-          <span className="text-primary text-xs sm:text-sm font-semibold uppercase tracking-widest">Diferenciais</span>
-          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 sm:mt-4 mb-4 sm:mb-6">
-            Por que escolher a{" "}
-            <span className="text-gradient">Studio On?</span>
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {benefits.map((b) => (
-            <div
+    <section aria-labelledby="por-que" className="pb-20 sm:pb-28 lg:pb-36">
+      <div className="site-container">
+        <h2 id="por-que" className="site-eyebrow" data-reveal>
+          Por que escolher a Studio On
+        </h2>
+        <ul className="mt-8 grid border-t border-foreground/15 sm:grid-cols-2 lg:grid-cols-3">
+          {benefits.map((b, i) => (
+            <li
               key={b.title}
-              className="group text-center glass rounded-2xl p-6 sm:p-8 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
+              className="flex gap-4 border-b border-foreground/15 py-7 sm:pr-8"
+              data-reveal
+              style={{ ["--reveal-delay" as string]: `${(i % 3) * 70}ms` }}
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 sm:mb-5 group-hover:bg-primary/20 transition-colors">
-                <b.icon className="w-7 h-7 sm:w-8 sm:h-8 text-primary" />
+              <b.icon className="mt-1 h-5 w-5 shrink-0 text-primary" />
+              <div>
+                <h3 className="font-heading text-lg font-bold tracking-tight">{b.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{b.desc}</p>
               </div>
-              <h3 className="font-display font-bold text-base sm:text-lg mb-2 sm:mb-3">{b.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{b.desc}</p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

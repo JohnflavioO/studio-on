@@ -1,44 +1,61 @@
-import { Button } from "@/components/ui/button";
-import { MessageCircle, ArrowRight } from "lucide-react";
+import { ArrowUpRight, Mail, Phone } from "lucide-react";
+import { EMAIL, PHONE_DISPLAY, WHATSAPP_NUMBER, whatsappLink } from "@/lib/site";
 
 const CTASection = () => {
   return (
-    <section id="contato" className="py-16 sm:py-24 lg:py-32 relative">
-      <div className="absolute inset-0">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] sm:w-[800px] h-[300px] sm:h-[400px] rounded-full bg-primary/5 blur-[150px]" />
-      </div>
-      <div className="container mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
-        <div className="max-w-3xl mx-auto text-center glass rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-16 border-primary/10">
-          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 leading-tight">
-            Pronto para levar seu negócio ao{" "}
-            <span className="text-gradient">próximo nível?</span>
-          </h2>
-          <p className="text-muted-foreground text-base sm:text-lg mb-8 sm:mb-10 max-w-xl mx-auto leading-relaxed">
-            Vamos conversar sobre o seu projeto. Solicite um orçamento ou conheça nossas soluções digitais que já estão transformando negócios.
-          </p>
+    <section id="contato" className="pb-6 sm:pb-8">
+      <div className="site-container">
+        <div
+          className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-primary px-6 py-16 text-white sm:px-14 sm:py-24"
+          data-reveal
+        >
+          <span
+            className="pointer-events-none absolute -bottom-16 -right-6 select-none font-heading text-[16rem] sm:text-[24rem] font-extrabold leading-none tracking-[-0.06em] text-white/10"
+            aria-hidden
+          >
+            on
+          </span>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
-            <Button variant="hero" size="xl" className="w-full sm:w-auto min-h-[52px] text-base" asChild>
+          <div className="relative max-w-3xl">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" /> Contato
+            </p>
+            <h2 className="mt-6 font-heading text-[2.4rem] leading-[1] sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.045em]">
+              Vamos tirar seu próximo projeto <span className="font-serif-accent italic font-normal tracking-normal">do papel?</span>
+            </h2>
+            <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-white/80">
+              Conte o que você precisa: site, sistema, produto ou hospedagem na AWS. A gente responde rápido, com uma
+              proposta clara.
+            </p>
+
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <a
-                href="https://wa.me/5585999132494?text=Olá, vim do site e gostaria de um orçamento"
+                href={whatsappLink()}
                 target="_blank"
                 rel="noopener"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-[hsl(240_10%_8%)] transition-transform duration-300 hover:-translate-y-0.5"
               >
-                <MessageCircle className="w-5 h-5" />
                 Falar no WhatsApp
+                <ArrowUpRight className="h-4 w-4" />
               </a>
-            </Button>
-            <Button variant="hero-outline" size="xl" className="w-full sm:w-auto min-h-[52px] text-base" asChild>
-              <a href="#produtos">
-                Ver Solução Digital
-                <ArrowRight className="w-5 h-5" />
+              <a
+                href={`mailto:${EMAIL}`}
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/35 px-7 text-sm font-semibold text-white transition-colors hover:border-white"
+              >
+                <Mail className="h-4 w-4" />
+                Enviar e-mail
               </a>
-            </Button>
-          </div>
+            </div>
 
-          <p className="text-xs sm:text-sm text-muted-foreground mt-6 sm:mt-8">
-            📞 (85) 99913-2494 &nbsp;•&nbsp; ✉️ contato@studioondesign.com.br
-          </p>
+            <div className="mt-10 flex flex-col gap-2 text-sm text-white/75 sm:flex-row sm:gap-8">
+              <a href={`tel:+${WHATSAPP_NUMBER}`} className="inline-flex items-center gap-2 hover:text-white">
+                <Phone className="h-4 w-4" /> {PHONE_DISPLAY}
+              </a>
+              <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 break-all hover:text-white">
+                <Mail className="h-4 w-4" /> {EMAIL}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>

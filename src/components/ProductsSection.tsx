@@ -1,12 +1,12 @@
-import { Button } from "@/components/ui/button";
-import { ArrowRight, BarChart3, Users, TrendingUp, Target, Zap, MessageSquare, Share2, Bot, CalendarCheck, Plug, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BarChart3, Users, Target, TrendingUp, Zap, MessageSquare, Share2, Bot, CalendarCheck, Plug, ShieldCheck } from "lucide-react";
+import { whatsappLink } from "@/lib/site";
 
 const products = [
   {
     name: "TendiDesk",
     tagline: "Atendimento e agendamento com IA",
     desc: "WhatsApp, Instagram e chat em uma única caixa de entrada. A IA responde às dúvidas dos clientes e sua equipe marca horários sem sair da conversa.",
-    color: "from-cyan-500 to-blue-400",
+    accent: "#38BDF8",
     link: "https://tendidesk.com.br",
     benefits: [
       { icon: MessageSquare, text: "Caixa de entrada omnichannel" },
@@ -15,14 +15,13 @@ const products = [
       { icon: Users, text: "CRM de clientes" },
     ],
     audience: "Barbearias, clínicas, salões e outros negócios de serviços.",
-    cta: "Conhecer TendiDesk",
-    isComingSoon: false,
+    cta: "Conhecer a TendiDesk",
   },
   {
     name: "On Connect",
     tagline: "Conexão WhatsApp por API",
     desc: "Integre o WhatsApp ao seu sistema, CRM ou plataforma de atendimento por API, com vários números por empresa e eventos em tempo real.",
-    color: "from-emerald-500 to-teal-400",
+    accent: "#34D399",
     benefits: [
       { icon: Plug, text: "API para integradores" },
       { icon: Share2, text: "Vários números por empresa" },
@@ -30,99 +29,92 @@ const products = [
       { icon: ShieldCheck, text: "Multiempresa e seguro" },
     ],
     audience: "Software houses, CRMs e plataformas de atendimento que precisam integrar o WhatsApp.",
-    cta: "Conhecer On Connect",
-    isComingSoon: false,
+    cta: "Falar sobre o On Connect",
   },
   {
     name: "PRO CRM",
     tagline: "Sistema comercial inteligente",
     desc: "Organize vendas, acompanhe propostas e gerencie todo o funil comercial da sua empresa em um único sistema profissional.",
-    color: "from-primary to-primary/60",
+    accent: "#8B89FF",
     benefits: [
       { icon: BarChart3, text: "Funil de vendas visual" },
       { icon: Users, text: "Gestão de clientes e leads" },
       { icon: Target, text: "Propostas e follow-ups" },
       { icon: TrendingUp, text: "Relatórios e métricas" },
     ],
-    audience: "Para equipes comerciais e empresas que precisam organizar processos de venda.",
-    cta: "Conhecer PRO CRM",
-    isComingSoon: false,
+    audience: "Equipes comerciais e empresas que precisam organizar processos de venda.",
+    cta: "Falar sobre o PRO CRM",
   },
 ];
 
 const ProductsSection = () => {
   return (
-    <section id="produtos" className="py-16 sm:py-24 lg:py-32 relative">
-      <div className="absolute inset-0">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] sm:w-[600px] h-[400px] sm:h-[600px] rounded-full bg-primary/3 blur-[150px]" />
-      </div>
-      <div className="container mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
-          <span className="text-primary text-xs sm:text-sm font-semibold uppercase tracking-widest">Produtos SaaS</span>
-          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 sm:mt-4 mb-4 sm:mb-6">
-            Nossas <span className="text-gradient">soluções próprias</span>
-          </h2>
-          <p className="text-muted-foreground text-base sm:text-lg">
-            Plataformas prontas para usar, desenvolvidas pela Studio On Design para atender, vender e integrar o seu negócio.
+    <section id="produtos" className="relative bg-[hsl(240_10%_8%)] text-white py-20 sm:py-28 lg:py-36 overflow-hidden">
+      <div
+        className="pointer-events-none absolute -top-40 right-[-10%] h-[520px] w-[520px] rounded-full bg-[hsl(239_100%_73%)] opacity-[0.16] blur-[140px]"
+        aria-hidden
+      />
+      <div className="site-container relative">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end mb-12 sm:mb-16">
+          <div className="lg:col-span-7" data-reveal>
+            <p className="site-eyebrow !text-white/55">Produtos SaaS</p>
+            <h2 className="site-h2 mt-5">
+              Software que a gente <span className="site-accent !text-[hsl(239_100%_78%)]">cria e mantém.</span>
+            </h2>
+          </div>
+          <p className="lg:col-span-5 text-base sm:text-lg leading-relaxed text-white/60" data-reveal>
+            Plataformas prontas para usar, desenvolvidas pela Studio On Design para atender, vender e integrar o seu
+            negócio.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {products.map((p) => (
-            <div key={p.name} className="group glass rounded-2xl sm:rounded-3xl overflow-hidden hover:border-primary/30 transition-all duration-500 hover:-translate-y-2 flex flex-col">
-              {/* Gradient bar */}
-              <div className={`h-1 bg-gradient-to-r ${p.color}`} />
-              
-              <div className="p-5 sm:p-8 flex-1 flex flex-col">
-                <div className="mb-4 sm:mb-6">
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <h3 className="font-display text-xl sm:text-2xl font-bold">{p.name}</h3>
-                    {p.isComingSoon && (
-                      <span className="text-[10px] uppercase tracking-wider bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold shrink-0">
-                        Em Breve
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-primary font-medium text-xs sm:text-sm">{p.tagline}</p>
+        <div className="grid gap-5 lg:grid-cols-3">
+          {products.map((p, i) => {
+            const href = p.link || whatsappLink(`Olá, quero saber mais sobre o ${p.name}`);
+            return (
+              <article
+                key={p.name}
+                className="group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-7 sm:p-8 transition-colors duration-500 hover:bg-white/[0.07]"
+                data-reveal
+                style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}
+              >
+                <div
+                  className="absolute inset-x-0 top-0 h-1 origin-left scale-x-[0.25] transition-transform duration-500 group-hover:scale-x-100"
+                  style={{ backgroundColor: p.accent }}
+                  aria-hidden
+                />
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: p.accent }}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: p.accent }} />
+                  {p.tagline}
                 </div>
+                <h3 className="mt-4 font-heading text-4xl sm:text-[2.6rem] font-extrabold tracking-[-0.04em]">{p.name}</h3>
+                <p className="mt-4 text-[15px] leading-relaxed text-white/65">{p.desc}</p>
 
-                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-6 sm:mb-8 flex-1">{p.desc}</p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
+                <ul className="mt-7 grid gap-3 border-t border-white/10 pt-6">
                   {p.benefits.map((b) => (
-                    <div key={b.text} className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                        <b.icon className="w-4 h-4 text-primary" />
-                      </div>
-                      <span className="text-xs sm:text-sm font-medium">{b.text}</span>
-                    </div>
+                    <li key={b.text} className="flex items-center gap-3 text-sm text-white/85">
+                      <b.icon className="h-4 w-4 shrink-0 text-white/45" />
+                      {b.text}
+                    </li>
                   ))}
-                </div>
+                </ul>
 
-                <div className="bg-secondary/50 rounded-xl p-3.5 sm:p-4 mb-6 sm:mb-8">
-                  <p className="text-xs sm:text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground text-xs sm:text-sm">Ideal para:</span> {p.audience}
-                  </p>
-                </div>
+                <p className="mt-7 text-sm text-white/50">
+                  <span className="font-semibold text-white/80">Ideal para:</span> {p.audience}
+                </p>
 
-                <div className="flex flex-col gap-3 mt-auto">
-                  <Button variant="hero" size="lg" className="w-full min-h-[48px]" asChild>
-                    <a href={p.link || `https://wa.me/5585999132494?text=Olá, quero saber mais sobre o ${p.name}`} target="_blank" rel="noopener">
-                      {p.cta}
-                      <ArrowRight className="w-4 h-4" />
-                    </a>
-                  </Button>
-                  {!p.isComingSoon && (
-                    <Button variant="hero-outline" size="lg" className="w-full min-h-[48px]" asChild>
-                      <a href={p.link || `https://wa.me/5585999132494?text=Olá, gostaria de uma demonstração do ${p.name}`} target="_blank" rel="noopener">
-                        Demonstração
-                      </a>
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-8 inline-flex min-h-[48px] items-center justify-between gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[hsl(240_10%_8%)] transition-transform duration-300 hover:-translate-y-0.5"
+                >
+                  {p.cta}
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

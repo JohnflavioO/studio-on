@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { Globe, Smartphone, Cpu, Cloud, ArrowRight } from "lucide-react";
+import { ArrowUpRight, Globe, Smartphone, Cpu, Cloud } from "lucide-react";
+import { whatsappLink } from "@/lib/site";
 
 const services = [
   {
@@ -16,8 +16,8 @@ const services = [
   },
   {
     icon: Cpu,
-    title: "Soluções Digitais & SaaS",
-    desc: "Sistemas comerciais, CRM, fidelização e ferramentas digitais prontas para escalar seus resultados.",
+    title: "Sistemas e SaaS",
+    desc: "Sistemas comerciais, CRMs e plataformas sob medida, e produtos próprios prontos para escalar seus resultados.",
     features: ["TendiDesk", "On Connect", "CRM sob medida", "Integrações com WhatsApp"],
   },
   {
@@ -30,47 +30,57 @@ const services = [
 
 const ServicesSection = () => {
   return (
-    <section id="servicos" className="py-16 sm:py-24 lg:py-32 relative">
-      <div className="absolute inset-0">
-        <div className="absolute bottom-0 left-1/4 w-[500px] h-[500px] rounded-full bg-primary/3 blur-[150px]" />
-      </div>
-      <div className="container mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
-          <span className="text-primary text-xs sm:text-sm font-semibold uppercase tracking-widest">Serviços</span>
-          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 sm:mt-4 mb-4 sm:mb-6">
-            O que <span className="text-gradient">fazemos por você</span>
-          </h2>
-          <p className="text-muted-foreground text-base sm:text-lg">
-            Sites, aplicativos e soluções digitais completas para escalar sua presença e seus resultados.
+    <section id="servicos" className="py-20 sm:py-28 lg:py-36">
+      <div className="site-container">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end mb-12 sm:mb-16">
+          <div className="lg:col-span-7" data-reveal>
+            <p className="site-eyebrow">Serviços</p>
+            <h2 className="site-h2 mt-5">
+              Do primeiro clique <span className="site-accent">ao servidor.</span>
+            </h2>
+          </div>
+          <p className="lg:col-span-5 text-base sm:text-lg leading-relaxed text-muted-foreground" data-reveal>
+            Um só time para criar, desenvolver e manter no ar: você não precisa juntar agência, programador e empresa de
+            hospedagem.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
-          {services.map((s) => (
-            <div
-              key={s.title}
-              className="group glass rounded-2xl p-5 sm:p-8 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
-            >
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-primary flex items-center justify-center shrink-0 mb-4 sm:mb-5">
-                <s.icon className="w-6 h-6 sm:w-7 sm:h-7 text-primary-foreground" />
-              </div>
-              <h3 className="font-display text-lg sm:text-xl font-bold mb-2 sm:mb-3">{s.title}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed mb-3 sm:mb-4">{s.desc}</p>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-5">
-                {s.features.map((f) => (
-                  <span key={f} className="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-full bg-primary/10 text-primary font-medium">
-                    {f}
+        <ol className="border-t border-foreground/15">
+          {services.map((s, i) => (
+            <li key={s.title} data-reveal>
+              <a
+                href={whatsappLink(`Olá, vim do site e quero saber mais sobre ${s.title}`)}
+                target="_blank"
+                rel="noopener"
+                className="group grid gap-5 border-b border-foreground/15 py-8 sm:py-10 transition-colors md:grid-cols-12 md:gap-8 hover:bg-card/70 md:px-4 md:-mx-4 rounded-none"
+              >
+                <span className="font-heading text-sm font-bold text-primary md:col-span-1 md:pt-2">0{i + 1}</span>
+
+                <div className="md:col-span-5">
+                  <h3 className="flex items-center gap-3 font-heading text-2xl sm:text-[2rem] font-bold tracking-[-0.03em]">
+                    <s.icon className="h-6 w-6 shrink-0 text-foreground/40 transition-colors group-hover:text-primary" />
+                    {s.title}
+                  </h3>
+                  <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-muted-foreground">{s.desc}</p>
+                </div>
+
+                <ul className="flex flex-wrap content-start gap-2 md:col-span-5 md:pt-2">
+                  {s.features.map((f) => (
+                    <li key={f} className="site-chip">
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+
+                <span className="hidden md:flex md:col-span-1 justify-end md:pt-1">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-foreground/15 transition-all duration-300 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background">
+                    <ArrowUpRight className="h-4 w-4" />
                   </span>
-                ))}
-              </div>
-              <Button variant="ghost" size="sm" className="text-primary hover:text-primary p-0 h-auto min-h-[44px] sm:min-h-0" asChild>
-                <a href="#contato">
-                  Solicitar orçamento <ArrowRight className="w-4 h-4" />
-                </a>
-              </Button>
-            </div>
+                </span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

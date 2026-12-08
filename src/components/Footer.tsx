@@ -1,99 +1,112 @@
-import { ExternalLink, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { Link } from "react-router-dom";
+import { EMAIL, PHONE_DISPLAY, WHATSAPP_NUMBER } from "@/lib/site";
+
+const socials = [
+  { label: "Instagram", href: "https://www.instagram.com/studio.on.design/" },
+  { label: "Facebook", href: "https://www.facebook.com/studioond" },
+  { label: "Behance", href: "https://www.behance.net/johnflaviodesign" },
+];
+
+const services = ["Criação de Sites", "Desenvolvimento de Apps", "Sistemas e SaaS", "Hospedagem AWS"];
+
+const products = [
+  { label: "TendiDesk", href: "https://tendidesk.com.br", external: true },
+  { label: "On Connect", href: "#produtos" },
+  { label: "PRO CRM", href: "#produtos" },
+];
+
+const linkClass = "text-sm text-white/60 transition-colors hover:text-white";
 
 const Footer = () => {
   return (
-    <footer className="border-t border-border/50 py-10 sm:py-16 relative">
-      <div className="container mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 mb-10 sm:mb-12">
-          {/* Brand */}
-          <div className="sm:col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <img
-                src="/logo-studio-on-menu.png"
-                alt="Studio On Design"
-                className="h-6 w-auto"
-                loading="lazy"
-                width="150"
-                height="24"
-              />
-            </div>
-            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              Sites, apps e soluções digitais para empresas que querem crescer com estratégia e tecnologia.
+    <footer className="mt-6 bg-[hsl(240_10%_8%)] pt-16 sm:pt-20 text-white">
+      <div className="site-container">
+        <div className="grid gap-12 border-b border-white/10 pb-14 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <img src="/logo-studio-on-menu.png" alt="Studio On Design" className="h-8 w-auto" loading="lazy" width="150" height="40" />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
+              Sites, apps, sistemas e soluções na AWS para empresas que querem crescer com estratégia e tecnologia.
             </p>
-            <div className="flex gap-3">
-              <a href="https://www.instagram.com/studio.on.design/" target="_blank" rel="noopener" className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" aria-label="Instagram">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-              </a>
-              <a href="https://www.facebook.com/studioond" target="_blank" rel="noopener" className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" aria-label="Facebook">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-              </a>
-              <a href="https://www.behance.net/johnflaviodesign" target="_blank" rel="noopener" className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-
-          {/* Serviços */}
-          <div>
-            <h4 className="font-display font-semibold mb-3 sm:mb-4 text-sm">Serviços</h4>
-            <ul className="space-y-2.5">
-              {["Criação de Sites", "Desenvolvimento de Apps", "Soluções Digitais", "Hospedagem AWS"].map((s) => (
-                <li key={s}>
-                  <a href="#servicos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">{s}</a>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-white/80 transition-colors hover:border-white hover:text-white"
+                  >
+                    {s.label}
+                  </a>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Produtos */}
-          <div>
-            <h4 className="font-display font-semibold mb-3 sm:mb-4 text-sm">Produtos</h4>
-            <ul className="space-y-2.5">
-              <li>
-                <Link to="/admin/recibos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">Recibos PRO</Link>
-              </li>
-              <li>
-                <a href="#produtos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">PRO CRM</a>
-              </li>
-              <li>
-                <a href="https://tendidesk.com.br" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">TendiDesk</a>
-              </li>
-              <li>
-                <a href="#produtos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">On Connect</a>
-              </li>
+          <div className="lg:col-span-2">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Serviços</h4>
+            <ul className="mt-5 space-y-3">
+              {services.map((s) => (
+                <li key={s}>
+                  <a href="#servicos" className={linkClass}>
+                    {s}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Contato */}
-          <div>
-            <h4 className="font-display font-semibold mb-3 sm:mb-4 text-sm">Contato</h4>
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
+          <div className="lg:col-span-2">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Produtos</h4>
+            <ul className="mt-5 space-y-3">
+              {products.map((p) => (
+                <li key={p.label}>
+                  <a href={p.href} className={linkClass} {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Contato</h4>
+            <ul className="mt-5 space-y-3 text-sm text-white/60">
               <li>Fortaleza, Ceará — Brasil</li>
               <li>
-                <a href="tel:+5585999132494" className="hover:text-foreground transition-colors py-1 inline-block">(85) 99913-2494</a>
+                <a href={`tel:+${WHATSAPP_NUMBER}`} className={linkClass}>
+                  {PHONE_DISPLAY}
+                </a>
               </li>
               <li>
-                <a href="mailto:contato@studioondesign.com.br" className="hover:text-foreground transition-colors py-1 inline-block break-all">contato@studioondesign.com.br</a>
+                <a href={`mailto:${EMAIL}`} className={`${linkClass} break-all`}>
+                  {EMAIL}
+                </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-border/50 pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
-          <p className="text-xs text-muted-foreground text-center sm:text-left">
-            © {new Date().getFullYear()} Studio On Design. Todos os direitos reservados.
-          </p>
-          <div className="flex items-center gap-4">
-            <Link to="/admin/login" className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-              <Lock className="w-3 h-3" />
-              Área Restrita
+        <div className="flex flex-col items-center justify-between gap-4 py-7 sm:flex-row">
+          <p className="text-xs text-white/45">© {new Date().getFullYear()} Studio On Design. Todos os direitos reservados.</p>
+          <div className="flex items-center gap-5">
+            <Link to="/admin/login" className="inline-flex items-center gap-1.5 text-xs text-white/45 transition-colors hover:text-white">
+              <Lock className="h-3 w-3" /> Área restrita
             </Link>
-            <a href="#" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+            <a href="#" className="text-xs text-white/45 transition-colors hover:text-white">
               Política de Privacidade
             </a>
           </div>
         </div>
+
+        {/* Assinatura grande */}
+        <p
+          className="select-none overflow-hidden pb-2 text-center font-heading text-[18vw] lg:text-[13.5rem] font-extrabold leading-[0.8] tracking-[-0.06em] text-white/[0.06]"
+          aria-hidden
+        >
+          studio on
+        </p>
       </div>
     </footer>
   );

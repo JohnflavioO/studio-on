@@ -1,66 +1,140 @@
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, ArrowDown } from "lucide-react";
+import johnPhoto from "@/assets/john-founder.webp";
+import logoConexao from "@/assets/logo-conexao.png";
+import logoBsi from "@/assets/logo-bsi.png";
+import logoIpr from "@/assets/logo-ipr.png";
+import logoJermute from "@/assets/logo-jermute.png";
+import logoMegacar from "@/assets/logo-megacar.png";
+import logoMci from "@/assets/logo-mci.png";
+import logoLhs from "@/assets/logo-lhs.png";
+import { whatsappLink } from "@/lib/site";
+
+const stats = [
+  { value: "2013", label: "no mercado desde" },
+  { value: "200+", label: "sites criados" },
+  { value: "50+", label: "marcas atendidas" },
+  { value: "3", label: "produtos próprios" },
+];
+
+const clientLogos = [
+  { src: logoConexao, alt: "Conexão" },
+  { src: logoBsi, alt: "BSI" },
+  { src: logoIpr, alt: "IPR Saúde" },
+  { src: logoJermute, alt: "Jermute Moraes" },
+  { src: logoMegacar, alt: "Mega Car" },
+  { src: logoMci, alt: "MCI" },
+  { src: logoLhs, alt: "LHS" },
+];
+
 
 const HeroSection = () => {
   return (
-    <section id="inicio" className="relative min-h-screen flex items-center overflow-hidden">
-      {/* Background effects */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-[300px] md:w-[500px] h-[300px] md:h-[500px] rounded-full bg-primary/5 blur-[120px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-[250px] md:w-[400px] h-[250px] md:h-[400px] rounded-full bg-glow/5 blur-[100px]" />
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-      </div>
-
-      {/* Grid pattern */}
-      <div className="absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: "linear-gradient(hsl(252 78% 60% / 0.3) 1px, transparent 1px), linear-gradient(90deg, hsl(252 78% 60% / 0.3) 1px, transparent 1px)",
-        backgroundSize: "60px 60px"
-      }} />
-
-      <div className="container mx-auto px-5 sm:px-6 lg:px-8 relative z-10 pt-20 sm:pt-24 pb-12 sm:pb-16">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs sm:text-sm font-medium mb-6 sm:mb-8 animate-fade-up">
-            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            Sites • Apps • Sistemas • Cloud AWS
-          </div>
-
-          <h1 className="font-display text-[1.75rem] leading-[1.15] sm:text-4xl md:text-5xl lg:text-7xl font-bold sm:leading-[1.1] tracking-tight mb-5 sm:mb-6 animate-fade-up" style={{ animationDelay: "0.1s" }}>
-            Criamos sites, apps e{" "}
-            <span className="text-gradient">soluções digitais</span>{" "}
-            que vendem
-          </h1>
-
-          <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed animate-fade-up" style={{ animationDelay: "0.2s" }}>
-            Desenvolvemos sites de alto impacto, aplicativos, sistemas comerciais e soluções na AWS para empresas que querem crescer com tecnologia, estratégia e design de verdade.
+    <section id="inicio" className="relative overflow-hidden pt-28 sm:pt-32 lg:pt-36">
+      <div className="site-container grid items-end gap-12 lg:grid-cols-12 lg:gap-10">
+        {/* Texto */}
+        <div className="lg:col-span-7 lg:pb-14">
+          <p className="site-eyebrow">
+            Estúdio de design e tecnologia · Fortaleza
           </p>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 animate-fade-up" style={{ animationDelay: "0.3s" }}>
-            <Button variant="hero" size="xl" className="w-full sm:w-auto min-h-[52px] text-base" asChild>
-              <a href="#contato">
-                Solicitar Orçamento
-                <ArrowRight className="w-5 h-5" />
-              </a>
-            </Button>
-            <Button variant="hero-outline" size="xl" className="w-full sm:w-auto min-h-[52px] text-base" asChild>
-              <a href="#produtos">
-                Ver Solução Digital
-              </a>
-            </Button>
+          <h1 className="mt-6 font-heading text-[2.6rem] leading-[0.98] sm:text-6xl lg:text-[5.2rem] font-extrabold tracking-[-0.045em]">
+            Sites, sistemas e nuvem que fazem sua empresa{" "}
+            <span className="site-accent text-[1.1em] leading-none">vender mais.</span>
+          </h1>
+
+          <p className="mt-7 max-w-xl text-base sm:text-lg leading-relaxed text-muted-foreground">
+            Criamos sites, apps e sistemas sob medida, desenvolvemos produtos próprios como a TendiDesk e o On Connect, e
+            colocamos tudo para rodar na AWS com segurança e desempenho.
+          </p>
+
+          <div className="mt-9 flex flex-col sm:flex-row gap-3">
+            <a href={whatsappLink()} target="_blank" rel="noopener" className="btn-ink">
+              Pedir orçamento
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+            <a href="#portfolio" className="btn-line">
+              Ver projetos
+              <ArrowDown className="h-4 w-4" />
+            </a>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-14 sm:mt-20 pt-8 sm:pt-10 border-t border-border/30 animate-fade-up" style={{ animationDelay: "0.4s" }}>
-            {[
-              { value: "10+", label: "Anos de experiência" },
-              { value: "200+", label: "Sites criados" },
-              { value: "50+", label: "Marcas atendidas" },
-              { value: "3", label: "Produtos SaaS" },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-gradient">{stat.value}</div>
-                <div className="text-xs sm:text-sm text-muted-foreground mt-1">{stat.label}</div>
+          <dl className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-border bg-border">
+            {stats.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse bg-background px-4 py-4 sm:px-5">
+                <dt className="mt-1 text-xs sm:text-[13px] text-muted-foreground">{s.label}</dt>
+                <dd className="font-heading text-3xl sm:text-[2.1rem] font-extrabold tracking-tight">{s.value}</dd>
               </div>
             ))}
+          </dl>
+        </div>
+
+        {/* Foto */}
+        <div className="lg:col-span-5">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[460px] overflow-hidden rounded-[2rem] bg-primary">
+            <div
+              className="absolute inset-0 opacity-[0.16]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(hsl(0 0% 100% / .55) 1px, transparent 1px), linear-gradient(90deg, hsl(0 0% 100% / .55) 1px, transparent 1px)",
+                backgroundSize: "44px 44px",
+              }}
+              aria-hidden
+            />
+            <span
+              className="pointer-events-none absolute -right-5 -top-6 select-none font-heading text-[12rem] font-extrabold leading-none tracking-[-0.06em] text-white/15"
+              aria-hidden
+            >
+              on
+            </span>
+
+            <img
+              src={johnPhoto}
+              alt="John Flavio, fundador da Studio On Design, mostrando um site criado pelo estúdio"
+              className="absolute bottom-0 left-1/2 h-[94%] w-auto max-w-none -translate-x-[46%] object-contain"
+              width={900}
+              height={1340}
+              fetchPriority="high"
+            />
+
+            <div className="absolute left-4 top-4 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
+              John Flavio · fundador
+            </div>
+
+            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Agora também</p>
+                <p className="font-heading text-[15px] sm:text-base font-bold">Hospedagem e soluções AWS</p>
+              </div>
+              <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Logos de clientes */}
+      <div className="mt-16 sm:mt-20 border-y border-border bg-card/60">
+        <div className="site-container flex items-center gap-8 py-5">
+          <p className="hidden md:block shrink-0 max-w-[140px] text-xs font-medium leading-snug text-muted-foreground">
+            Marcas que confiam na Studio On
+          </p>
+          <div className="relative flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
+            <div className="site-marquee flex w-max items-center gap-12">
+              {[...clientLogos, ...clientLogos].map((logo, i) => (
+                <img
+                  key={i}
+                  src={logo.src}
+                  alt={i < clientLogos.length ? logo.alt : ""}
+                  aria-hidden={i >= clientLogos.length}
+                  className="h-14 w-auto object-contain opacity-40 [filter:brightness(0)] transition-opacity hover:opacity-75"
+                  loading="lazy"
+                  width={70}
+                  height={56}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
