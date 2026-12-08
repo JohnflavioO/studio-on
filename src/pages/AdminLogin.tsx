@@ -7,10 +7,10 @@ import { toast } from "sonner";
 import { Lock, UserPlus, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSiteTheme } from "@/hooks/useSiteTheme";
+import { useAdminTheme } from "@/hooks/useAdminTheme";
 
 const AdminLogin = () => {
-  useSiteTheme();
+  useAdminTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");

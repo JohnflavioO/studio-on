@@ -29,12 +29,12 @@ import { Receipt, getReceipts, saveReceipt, getNextReceiptNumber } from "@/lib/r
 import AdminNav from "@/components/admin/AdminNav";
 import AdminStats from "@/components/admin/AdminStats";
 import { formatBRL, isThisMonth } from "@/lib/format";
-import { useSiteTheme } from "@/hooks/useSiteTheme";
+import { useAdminTheme } from "@/hooks/useAdminTheme";
 import { Receipt as ReceiptIcon, CalendarDays, Wallet, TrendingUp } from "lucide-react";
 import { parseMoneyText } from "@/lib/studioOnApi";
 
 const ReceiptAdmin = () => {
-  useSiteTheme();
+  useAdminTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [loading, setLoading] = useState(true);

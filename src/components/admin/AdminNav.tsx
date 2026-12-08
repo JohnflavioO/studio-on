@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { FileText, FileCheck, LogOut, Globe, Menu, X } from "lucide-react";
+import { FileText, FileCheck, LogOut, Globe, Menu, X, Moon, Sun } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAdminTheme } from "@/hooks/useAdminTheme";
 
 interface AdminNavProps {
   subtitle?: string;
@@ -20,6 +21,11 @@ const AdminNav = ({ subtitle, extraActions }: AdminNavProps) => {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const current = tabs.find((t) => t.key === pathname);
+  const { theme, toggle } = useAdminTheme();
+  const dark = theme === "dark";
+  const logo = dark ? "/logo-studio-on-menu.png" : "/logo-studio-on.png";
+  const ThemeIcon = dark ? Sun : Moon;
+  const themeLabel = dark ? "Modo claro" : "Modo escuro";
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -52,6 +58,12 @@ const AdminNav = ({ subtitle, extraActions }: AdminNavProps) => {
 
       <div className="mt-auto space-y-1 border-t border-border pt-4">
         <button
+          onClick={toggle}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+        >
+          <ThemeIcon className="h-4 w-4" /> {themeLabel}
+        </button>
+        <button
           onClick={() => go("/")}
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >
@@ -71,13 +83,21 @@ const AdminNav = ({ subtitle, extraActions }: AdminNavProps) => {
     <>
       {/* Computador */}
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card px-4 py-6 lg:flex print:hidden">
-        <img src="/logo-studio-on.png" alt="Studio On" className="mb-8 ml-3 h-8 w-fit" />
+        <img src={logo} alt="Studio On" className="mb-8 ml-3 h-8 w-fit" />
         {navList}
       </aside>
 
       {/* Celular */}
       <div className="no-print sticky top-0 z-30 -mx-4 -mt-4 mb-6 flex items-center justify-between border-b border-border bg-background/90 px-4 py-3 backdrop-blur md:-mx-12 md:-mt-12 md:px-12 lg:hidden print:hidden">
-        <img src="/logo-studio-on.png" alt="Studio On" className="h-7 w-auto" />
+        <img src={logo} alt="Studio On" className="h-7 w-auto" />
+        <div className="flex items-center gap-2">
+        <button
+          onClick={toggle}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border"
+          aria-label={themeLabel}
+        >
+          <ThemeIcon className="h-5 w-5" />
+        </button>
         <button
           onClick={() => setOpen(!open)}
           className="flex h-10 w-10 items-center justify-center rounded-full border border-border"
@@ -85,6 +105,7 @@ const AdminNav = ({ subtitle, extraActions }: AdminNavProps) => {
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
+        </div>
       </div>
       {open && (
         <div className="no-print fixed inset-0 top-[65px] z-30 flex flex-col bg-background px-4 py-6 lg:hidden">{navList}</div>
