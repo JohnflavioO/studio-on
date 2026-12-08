@@ -52,7 +52,7 @@ const AboutSection = () => {
               A Studio On Design é uma empresa de tecnologia e design digital. Atuamos desde 2013 criando sites, aplicativos e sistemas comerciais para empresas que querem se destacar no mercado.
             </p>
             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-              Além de desenvolver projetos sob medida, temos produtos SaaS próprios — como o PRO CRM e o FidelizaPRO — prontos para potencializar vendas e fidelização de clientes. Nosso diferencial é pensar em cada projeto como uma solução real de negócio.
+              Além de desenvolver projetos sob medida, temos produtos SaaS próprios — como a TendiDesk e o On Connect — e oferecemos hospedagem e soluções na AWS para sites, sistemas e APIs. Nosso diferencial é pensar em cada projeto como uma solução real de negócio.
             </p>
           </div>
         </div>

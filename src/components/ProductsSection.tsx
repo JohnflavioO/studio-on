@@ -1,7 +1,38 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BarChart3, Users, Star, Repeat, Gift, TrendingUp, Target, Zap, Wallet, PieChart, MessageSquare, Share2, LayoutDashboard, Bot } from "lucide-react";
+import { ArrowRight, BarChart3, Users, TrendingUp, Target, Zap, MessageSquare, Share2, Bot, CalendarCheck, Plug, ShieldCheck } from "lucide-react";
 
 const products = [
+  {
+    name: "TendiDesk",
+    tagline: "Atendimento e agendamento com IA",
+    desc: "WhatsApp, Instagram e chat em uma única caixa de entrada. A IA responde às dúvidas dos clientes e sua equipe marca horários sem sair da conversa.",
+    color: "from-cyan-500 to-blue-400",
+    link: "https://tendidesk.com.br",
+    benefits: [
+      { icon: MessageSquare, text: "Caixa de entrada omnichannel" },
+      { icon: Bot, text: "Agente de IA 24/7" },
+      { icon: CalendarCheck, text: "Agendamento integrado" },
+      { icon: Users, text: "CRM de clientes" },
+    ],
+    audience: "Barbearias, clínicas, salões e outros negócios de serviços.",
+    cta: "Conhecer TendiDesk",
+    isComingSoon: false,
+  },
+  {
+    name: "On Connect",
+    tagline: "Conexão WhatsApp por API",
+    desc: "Integre o WhatsApp ao seu sistema, CRM ou plataforma de atendimento por API, com vários números por empresa e eventos em tempo real.",
+    color: "from-emerald-500 to-teal-400",
+    benefits: [
+      { icon: Plug, text: "API para integradores" },
+      { icon: Share2, text: "Vários números por empresa" },
+      { icon: Zap, text: "Webhooks em tempo real" },
+      { icon: ShieldCheck, text: "Multiempresa e seguro" },
+    ],
+    audience: "Software houses, CRMs e plataformas de atendimento que precisam integrar o WhatsApp.",
+    cta: "Conhecer On Connect",
+    isComingSoon: false,
+  },
   {
     name: "PRO CRM",
     tagline: "Sistema comercial inteligente",
@@ -15,38 +46,6 @@ const products = [
     ],
     audience: "Para equipes comerciais e empresas que precisam organizar processos de venda.",
     cta: "Conhecer PRO CRM",
-    isComingSoon: false,
-  },
-  {
-    name: "FlowChat",
-    tagline: "Atendimento inteligente 24/7",
-    desc: "Transforme o WhatsApp em uma máquina de vendas com IA que atende, qualifica e distribui leads automaticamente.",
-    color: "from-cyan-500 to-blue-400",
-    link: "https://flowchat-ia.lovable.app/",
-    benefits: [
-      { icon: Bot, text: "IA (OpenAI) 24/7" },
-      { icon: Share2, text: "Distribuição de leads" },
-      { icon: LayoutDashboard, text: "Métricas em tempo real" },
-      { icon: Zap, text: "Respostas instantâneas" },
-    ],
-    audience: "Para empresas que querem automatizar o WhatsApp e escalar o atendimento.",
-    cta: "Conhecer FlowChat",
-    isComingSoon: false,
-  },
-  {
-    name: "Kontas",
-    tagline: "Gestão financeira inteligente",
-    desc: "Controle total do seu fluxo de caixa, contas a pagar e receber, e gestão financeira completa para o seu negócio.",
-    color: "from-emerald-500 to-teal-400",
-    link: "https://kontas.lovable.app",
-    benefits: [
-      { icon: Wallet, text: "Gestão de caixa" },
-      { icon: PieChart, text: "Contas a pagar/receber" },
-      { icon: TrendingUp, text: "Relatórios financeiros" },
-      { icon: Target, text: "Metas de economia" },
-    ],
-    audience: "Para empresas que buscam controle financeiro profissional e automatizado.",
-    cta: "Conhecer Kontas",
     isComingSoon: false,
   },
 ];
@@ -64,7 +63,7 @@ const ProductsSection = () => {
             Nossas <span className="text-gradient">soluções próprias</span>
           </h2>
           <p className="text-muted-foreground text-base sm:text-lg">
-            Sistemas comerciais prontos para usar, desenvolvidos pela Studio On Design para escalar resultados do seu negócio.
+            Plataformas prontas para usar, desenvolvidas pela Studio On Design para atender, vender e integrar o seu negócio.
           </p>
         </div>
 

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Globe, Smartphone, Cpu, ArrowRight } from "lucide-react";
+import { Globe, Smartphone, Cpu, Cloud, ArrowRight } from "lucide-react";
 
 const services = [
   {
@@ -18,7 +18,13 @@ const services = [
     icon: Cpu,
     title: "Soluções Digitais & SaaS",
     desc: "Sistemas comerciais, CRM, fidelização e ferramentas digitais prontas para escalar seus resultados.",
-    features: ["PRO CRM", "FlowChat", "Automação", "Plataformas escaláveis"],
+    features: ["TendiDesk", "On Connect", "CRM sob medida", "Integrações com WhatsApp"],
+  },
+  {
+    icon: Cloud,
+    title: "Hospedagem e Soluções AWS",
+    desc: "Hospedagem, migração e infraestrutura na nuvem da Amazon (AWS) para sites, sistemas e APIs, com segurança, desempenho e custo sob controle.",
+    features: ["Hospedagem de sites e apps", "Migração para a AWS", "APIs e bancos de dados", "Domínio, SSL e backups"],
   },
 ];
 
@@ -39,7 +45,7 @@ const ServicesSection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
           {services.map((s) => (
             <div
               key={s.title}

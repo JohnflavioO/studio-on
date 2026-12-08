@@ -38,7 +38,7 @@ const Footer = () => {
           <div>
             <h4 className="font-display font-semibold mb-3 sm:mb-4 text-sm">Serviços</h4>
             <ul className="space-y-2.5">
-              {["Criação de Sites", "Desenvolvimento de Apps", "Soluções Digitais"].map((s) => (
+              {["Criação de Sites", "Desenvolvimento de Apps", "Soluções Digitais", "Hospedagem AWS"].map((s) => (
                 <li key={s}>
                   <a href="#servicos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">{s}</a>
                 </li>
@@ -57,10 +57,10 @@ const Footer = () => {
                 <a href="#produtos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">PRO CRM</a>
               </li>
               <li>
-                <a href="https://kontas.lovable.app/" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">Kontas</a>
+                <a href="https://tendidesk.com.br" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">TendiDesk</a>
               </li>
               <li>
-                <a href="#produtos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">FidelizaPRO</a>
+                <a href="#produtos" className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1 inline-block">On Connect</a>
               </li>
             </ul>
           </div>

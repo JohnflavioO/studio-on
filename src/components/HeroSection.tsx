@@ -21,7 +21,7 @@ const HeroSection = () => {
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs sm:text-sm font-medium mb-6 sm:mb-8 animate-fade-up">
             <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            Sites • Apps • Soluções Digitais
+            Sites • Apps • Sistemas • Cloud AWS
           </div>
 
           <h1 className="font-display text-[1.75rem] leading-[1.15] sm:text-4xl md:text-5xl lg:text-7xl font-bold sm:leading-[1.1] tracking-tight mb-5 sm:mb-6 animate-fade-up" style={{ animationDelay: "0.1s" }}>
@@ -31,7 +31,7 @@ const HeroSection = () => {
           </h1>
 
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed animate-fade-up" style={{ animationDelay: "0.2s" }}>
-            Desenvolvemos sites de alto impacto, aplicativos e sistemas comerciais completos para empresas que querem crescer com tecnologia, estratégia e design de verdade.
+            Desenvolvemos sites de alto impacto, aplicativos, sistemas comerciais e soluções na AWS para empresas que querem crescer com tecnologia, estratégia e design de verdade.
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 animate-fade-up" style={{ animationDelay: "0.3s" }}>
@@ -54,7 +54,7 @@ const HeroSection = () => {
               { value: "10+", label: "Anos de experiência" },
               { value: "200+", label: "Sites criados" },
               { value: "50+", label: "Marcas atendidas" },
-              { value: "2", label: "Produtos SaaS" },
+              { value: "3", label: "Produtos SaaS" },
             ].map((stat) => (
               <div key={stat.label} className="text-center">
                 <div className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-gradient">{stat.value}</div>

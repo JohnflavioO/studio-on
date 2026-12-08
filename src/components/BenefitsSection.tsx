@@ -5,7 +5,7 @@ const benefits = [
   { icon: TrendingUp, title: "Foco em Conversão", desc: "Sites e materiais otimizados para gerar leads, vendas e resultados mensuráveis." },
   { icon: Briefcase, title: "Soluções Reais", desc: "Entregamos projetos que resolvem problemas reais do seu negócio." },
   { icon: HeartHandshake, title: "Atendimento Próximo", desc: "Comunicação direta e acompanhamento dedicado em cada etapa do projeto." },
-  { icon: Cpu, title: "Tecnologia Aplicada", desc: "Ferramentas modernas e automações que aceleram seus processos." },
+  { icon: Cpu, title: "Tecnologia Aplicada", desc: "Ferramentas modernas, automações e infraestrutura na AWS que aceleram seus processos." },
   { icon: Layers, title: "Produtos Escaláveis", desc: "Sistemas SaaS próprios prontos para potencializar seus resultados comerciais." },
 ];
 

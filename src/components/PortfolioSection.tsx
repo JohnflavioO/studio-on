@@ -5,6 +5,8 @@ import portfolioLamil from "@/assets/portfolio-lamil.jpg";
 import portfolioIpr from "@/assets/portfolio-ipr.jpg";
 import portfolioPremier from "@/assets/portfolio-premier.jpg";
 import portfolioMcistore from "@/assets/portfolio-mcistore.jpg";
+import portfolioCinee from "@/assets/portfolio-cinee.jpg";
+import portfolioCrmMci from "@/assets/portfolio-crm-mci.jpg";
 import logoConexao from "@/assets/logo-conexao.png";
 import logoBsi from "@/assets/logo-bsi.png";
 import logoIpr from "@/assets/logo-ipr.png";
@@ -13,10 +15,29 @@ import logoMegacar from "@/assets/logo-megacar.png";
 import logoMci from "@/assets/logo-mci.png";
 import logoLhs from "@/assets/logo-lhs.png";
 
-const projects = [
+type Project = {
+  title: string;
+  category: string;
+  image: string;
+  link?: string;
+};
+
+const projects: Project[] = [
+  {
+    title: "Cinee",
+    category: "E-commerce",
+    image: portfolioCinee,
+    link: "https://cinee-store.vercel.app/",
+  },
+  {
+    // Sistema interno: sem link público
+    title: "CRM MCI Store",
+    category: "Sistema Web • CRM",
+    image: portfolioCrmMci,
+  },
   {
     title: "Jermute Moraes Advogado",
-    category: "Website",
+    category: "Website • Em andamento",
     image: portfolioJermute,
     link: "https://www.behance.net/gallery/243598509/Novo-Layout-Site-Jermute-Moraes-Advogado",
   },
@@ -74,12 +95,13 @@ const PortfolioSection = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-14 sm:mb-20">
-          {projects.map((p) => (
-            <a
+          {projects.map((p) => {
+            const Card = p.link ? "a" : "div";
+            const linkProps = p.link ? { href: p.link, target: "_blank", rel: "noopener" } : {};
+            return (
+            <Card
               key={p.title}
-              href={p.link}
-              target="_blank"
-              rel="noopener"
+              {...linkProps}
               className="group glass rounded-2xl overflow-hidden hover:border-primary/30 transition-all duration-300 hover:-translate-y-1"
             >
               <div className="aspect-video overflow-hidden">
@@ -97,10 +119,13 @@ const PortfolioSection = () => {
                   <h3 className="font-semibold text-sm mb-1">{p.title}</h3>
                   <span className="text-xs text-primary font-medium">{p.category}</span>
                 </div>
-                <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0 ml-2" />
+                {p.link && (
+                  <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0 ml-2" />
+                )}
               </div>
-            </a>
-          ))}
+            </Card>
+            );
+          })}
         </div>
 
         {/* Client logos */}
