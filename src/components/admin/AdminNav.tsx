@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { FileText, FileCheck, LayoutDashboard, LogOut, Code, Users } from "lucide-react";
+import { useState } from "react";
+import { FileText, FileCheck, LogOut, Globe, Menu, X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -8,59 +8,100 @@ interface AdminNavProps {
   extraActions?: React.ReactNode;
 }
 
+const tabs = [
+  { key: "/admin/propostas", label: "Propostas", icon: FileText },
+  { key: "/admin/recibos", label: "Recibos", icon: FileCheck },
+];
+
+// Menu do painel: barra lateral fixa no computador e barra no topo no celular.
+// A página que usa este menu precisa de "lg:pl-64" no contêiner de fora.
 const AdminNav = ({ subtitle, extraActions }: AdminNavProps) => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const path = location.pathname;
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const current = tabs.find((t) => t.key === pathname);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/admin/login");
   };
 
-  const tabs = [
-    { key: "/admin/propostas", label: "Propostas", icon: FileText },
-    { key: "/admin/recibos", label: "Recibos", icon: FileCheck },
-  ];
+  const go = (path: string) => {
+    setOpen(false);
+    navigate(path);
+  };
+
+  const navList = (
+    <nav className="flex flex-1 flex-col gap-1">
+      <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Gestão</p>
+      {tabs.map((t) => {
+        const Icon = t.icon;
+        const active = pathname === t.key;
+        return (
+          <button
+            key={t.key}
+            onClick={() => go(t.key)}
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+              active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+            }`}
+          >
+            <Icon className="h-4 w-4" /> {t.label}
+          </button>
+        );
+      })}
+
+      <div className="mt-auto space-y-1 border-t border-border pt-4">
+        <button
+          onClick={() => go("/")}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+        >
+          <Globe className="h-4 w-4" /> Ver site
+        </button>
+        <button
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+        >
+          <LogOut className="h-4 w-4" /> Sair
+        </button>
+      </div>
+    </nav>
+  );
 
   return (
-    <header className="flex flex-col gap-6 mb-8">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <img src="/logo-studio-on.png" alt="Studio On" className="h-10 w-auto" />
-          {subtitle && <p className="text-sm text-muted-foreground hidden md:block">{subtitle}</p>}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => navigate("/")} className="gap-2">
-            <LayoutDashboard className="w-4 h-4" /> Site
-          </Button>
-          <Button variant="destructive" size="sm" onClick={handleLogout} className="gap-2">
-            <LogOut className="w-4 h-4" /> Sair
-          </Button>
-        </div>
-      </div>
+    <>
+      {/* Computador */}
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card px-4 py-6 lg:flex print:hidden">
+        <img src="/logo-studio-on.png" alt="Studio On" className="mb-8 ml-3 h-8 w-fit" />
+        {navList}
+      </aside>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/50 pb-1">
-        {tabs.map((t) => {
-          const Icon = t.icon;
-          const active = path === t.key;
-          return (
-            <button
-              key={t.key}
-              onClick={() => navigate(t.key)}
-              className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
-                active
-                  ? "border-primary text-primary bg-primary/5"
-                  : "border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-              }`}
-            >
-              <Icon className="w-4 h-4" /> {t.label}
-            </button>
-          );
-        })}
-        {extraActions && <div className="ml-auto flex gap-2">{extraActions}</div>}
+      {/* Celular */}
+      <div className="no-print sticky top-0 z-30 -mx-4 -mt-4 mb-6 flex items-center justify-between border-b border-border bg-background/90 px-4 py-3 backdrop-blur md:-mx-12 md:-mt-12 md:px-12 lg:hidden print:hidden">
+        <img src="/logo-studio-on.png" alt="Studio On" className="h-7 w-auto" />
+        <button
+          onClick={() => setOpen(!open)}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border"
+          aria-label={open ? "Fechar menu" : "Abrir menu"}
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
-    </header>
+      {open && (
+        <div className="no-print fixed inset-0 top-[65px] z-30 flex flex-col bg-background px-4 py-6 lg:hidden">{navList}</div>
+      )}
+
+      {/* Título da página */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="site-eyebrow">Painel</p>
+          <h1 className="mt-3 font-heading text-3xl sm:text-4xl font-extrabold tracking-[-0.03em]">
+            {current?.label ?? "Painel"}
+          </h1>
+          {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+        </div>
+        {extraActions && <div className="flex flex-wrap gap-2">{extraActions}</div>}
+      </header>
+    </>
   );
 };
 

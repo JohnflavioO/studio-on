@@ -27,9 +27,14 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Receipt, getReceipts, saveReceipt, getNextReceiptNumber } from "@/lib/receipts";
 import AdminNav from "@/components/admin/AdminNav";
+import AdminStats from "@/components/admin/AdminStats";
+import { formatBRL, isThisMonth } from "@/lib/format";
+import { useSiteTheme } from "@/hooks/useSiteTheme";
+import { Receipt as ReceiptIcon, CalendarDays, Wallet, TrendingUp } from "lucide-react";
 import { parseMoneyText } from "@/lib/studioOnApi";
 
 const ReceiptAdmin = () => {
+  useSiteTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [loading, setLoading] = useState(true);
@@ -167,10 +172,24 @@ const ReceiptAdmin = () => {
     r.receipt_number.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const thisYear = new Date().getFullYear();
+  const amountOf = (r: Receipt) => Number(r.amount) || 0;
+  const receivedMonth = receipts.filter((r) => isThisMonth(r.payment_date)).reduce((acc, r) => acc + amountOf(r), 0);
+  const receivedYear = receipts
+    .filter((r) => new Date(r.payment_date).getFullYear() === thisYear)
+    .reduce((acc, r) => acc + amountOf(r), 0);
+  const receivedAll = receipts.reduce((acc, r) => acc + amountOf(r), 0);
+  const receiptStats = [
+    { label: "Recibos", value: String(receipts.length), hint: "emitidos no total", icon: ReceiptIcon },
+    { label: "Recebido no mês", value: formatBRL(receivedMonth), hint: "pela data do pagamento", icon: CalendarDays },
+    { label: `Recebido em ${thisYear}`, value: formatBRL(receivedYear), hint: "pela data do pagamento", icon: Wallet },
+    { label: "Ticket médio", value: formatBRL(receipts.length ? receivedAll / receipts.length : 0), hint: "por recibo", icon: TrendingUp },
+  ];
+
   if (loading) return <div className="min-h-screen flex items-center justify-center">Carregando...</div>;
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 md:p-12 print:p-0">
+    <div className="min-h-screen bg-background text-foreground p-4 md:p-12 lg:pl-[calc(16rem+3rem)] print:p-0">
       <style>
         {`
           @media print {
@@ -197,6 +216,8 @@ const ReceiptAdmin = () => {
       <div className="max-w-6xl mx-auto space-y-8 no-print">
         <AdminNav subtitle="Gestão de Comprovantes" />
 
+        {!isEditing && <AdminStats stats={receiptStats} />}
+
         {receiptsApiError && (
           <div role="alert" className="rounded-xl border border-destructive/50 bg-destructive/10 text-destructive p-4 text-sm">
             {receiptsApiError}
@@ -206,7 +227,7 @@ const ReceiptAdmin = () => {
         {isEditing ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-fade-in">
             {/* Form */}
-            <div className="glass p-8 rounded-3xl glow-border space-y-6">
+            <div className="glass p-6 sm:p-8 rounded-3xl space-y-6">
               <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold flex items-center gap-2">
                   <Plus className="w-6 h-6 text-primary" />

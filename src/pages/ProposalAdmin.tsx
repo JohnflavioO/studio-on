@@ -12,8 +12,14 @@ import { supabase } from "@/integrations/supabase/client";
 
 const SiteSettings = lazy(() => import("@/components/admin/SiteSettings"));
 import AdminNav from "@/components/admin/AdminNav";
+import AdminStats from "@/components/admin/AdminStats";
+import { formatBRL, isThisMonth } from "@/lib/format";
+import { parseMoneyText } from "@/lib/studioOnApi";
+import { useSiteTheme } from "@/hooks/useSiteTheme";
+import { FileText, CalendarDays, Wallet, Repeat } from "lucide-react";
 
 const ProposalAdmin = () => {
+  useSiteTheme();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
@@ -380,11 +386,20 @@ const ProposalAdmin = () => {
       p.client_company_name?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+  const statusLabel: Record<string, string> = { draft: "Rascunho", sent: "Enviada", accepted: "Aceita" };
+  const sumMoney = (values: unknown[]) => values.reduce<number>((acc, v) => acc + (parseMoneyText(v) ?? 0), 0);
+  const proposalStats = [
+    { label: "Propostas", value: String(proposals.length), hint: "no total", icon: FileText },
+    { label: "Este mês", value: String(proposals.filter((p) => isThisMonth(p.created_at)).length), hint: "propostas criadas", icon: CalendarDays },
+    { label: "Implantação", value: formatBRL(sumMoney(proposals.map((p) => p.setup_fee))), hint: "soma das propostas", icon: Wallet },
+    { label: "Mensalidades", value: formatBRL(sumMoney(proposals.map((p) => p.monthly_fee))), hint: "soma das propostas", icon: Repeat },
+  ];
+
   if (loading) return <div className="min-h-screen flex items-center justify-center">Carregando...</div>;
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 md:p-12">
-      <div className="max-w-6xl mx-auto space-y-12">
+    <div className="min-h-screen bg-background text-foreground p-4 md:p-12 lg:pl-[calc(16rem+3rem)]">
+      <div className="max-w-6xl mx-auto space-y-10">
         <AdminNav
           subtitle="Gestão de Propostas Comerciais"
           extraActions={
@@ -415,6 +430,8 @@ const ProposalAdmin = () => {
             </>
           }
         />
+
+        {!showSiteSettings && !showUserManagement && <AdminStats stats={proposalStats} />}
 
         {proposalsApiError && (
           <div role="alert" className="rounded-xl border border-destructive/50 bg-destructive/10 text-destructive p-4 text-sm">
@@ -454,9 +471,9 @@ const ProposalAdmin = () => {
 
           {/* Form Section */}
           <div className="lg:col-span-2 space-y-8">
-            <div className="glass p-8 rounded-3xl glow-border space-y-8">
+            <div className="glass p-6 sm:p-8 rounded-3xl space-y-8">
               <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="font-heading text-2xl font-extrabold tracking-tight flex items-center gap-2">
                   {editingId ? <Edit2 className="w-6 h-6 text-primary" /> : <Plus className="w-6 h-6 text-primary" />}
                   {editingId ? "Editar Proposta" : "Nova Proposta"}
                 </h2>
@@ -636,8 +653,8 @@ const ProposalAdmin = () => {
                 <Textarea placeholder="Prazos, garantias, etc..." value={additionalNotes} onChange={e => setAdditionalNotes(e.target.value)} />
               </div>
 
-              <Button size="lg" className="w-full h-16 text-xl font-bold bg-gradient-primary glow-border" onClick={handleGenerate}>
-                {editingId ? "SALVAR ALTERAÇÕES" : "GERAR PROPOSTA AGORA"}
+              <Button size="lg" className="w-full h-14 rounded-full text-base font-bold" onClick={handleGenerate}>
+                {editingId ? "Salvar alterações" : "Gerar proposta"}
                 {editingId ? <Check className="ml-2 w-6 h-6" /> : <ExternalLink className="ml-2 w-6 h-6" />}
               </Button>
             </div>
@@ -646,7 +663,7 @@ const ProposalAdmin = () => {
           {/* List Section */}
           <div className="space-y-6">
             <div className="flex flex-col gap-4">
-              <h2 className="text-2xl font-bold">Propostas Enviadas</h2>
+              <h2 className="font-heading text-2xl font-extrabold tracking-tight">Propostas enviadas</h2>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input 
@@ -671,8 +688,8 @@ const ProposalAdmin = () => {
                         <h4 className="font-bold text-lg group-hover:text-primary transition-colors">{p.client_name}</h4>
                         <p className="text-sm text-muted-foreground">{p.client_company_name}</p>
                       </div>
-                      <div className="text-[10px] font-bold px-2 py-1 bg-primary/10 text-primary border border-primary/20 rounded-md uppercase tracking-wider">
-                        {p.status}
+                      <div className="text-[11px] font-semibold px-2.5 py-1 bg-primary/10 text-primary rounded-full">
+                        {statusLabel[p.status] ?? p.status}
                       </div>
                     </div>
                     

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect } from "react";
+import { useSiteTheme } from "@/hooks/useSiteTheme";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
@@ -9,15 +10,6 @@ import PortfolioSection from "@/components/PortfolioSection";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
-
-// Liga o tema claro do site no <html> (vale também para pop-ups) e desliga ao sair da página.
-const useSiteTheme = () => {
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("site-theme");
-    return () => root.classList.remove("site-theme");
-  }, []);
-};
 
 // Faz os blocos com data-reveal aparecerem suavemente ao entrar na tela.
 const useReveal = () => {

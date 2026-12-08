@@ -7,8 +7,10 @@ import { toast } from "sonner";
 import { Lock, UserPlus, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useSiteTheme } from "@/hooks/useSiteTheme";
 
 const AdminLogin = () => {
+  useSiteTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -141,7 +143,7 @@ const AdminLogin = () => {
               <Lock className="w-6 h-6 text-primary" />
             </div>
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">Studio On Pro</h1>
+          <h1 className="font-heading text-4xl font-extrabold tracking-[-0.03em] text-foreground">Studio On Pro</h1>
           <p className="text-muted-foreground text-sm uppercase tracking-[0.2em] font-medium">Gestão Inteligente de Propostas</p>
         </div>
 
