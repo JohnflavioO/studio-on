@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { HashRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -37,6 +37,32 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
+// Com HashRouter, um link de âncora como <a href="#contato"> viraria a rota /contato.
+// Este componente intercepta esses cliques e só rola até a seção, como antes.
+const SectionAnchorLinks = () => {
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a");
+      const href = link?.getAttribute("href");
+      if (!href || !href.startsWith("#") || href.startsWith("#/")) return;
+
+      event.preventDefault();
+      const id = decodeURIComponent(href.slice(1));
+      if (!id) {
+        window.scrollTo({ top: 0 });
+        return;
+      }
+      document.getElementById(id)?.scrollIntoView();
+    };
+
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  return null;
+};
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -45,7 +71,8 @@ const App = () => (
       <Toaster />
       <Sonner />
       <CustomScripts />
-      <BrowserRouter>
+      <HashRouter>
+        <SectionAnchorLinks />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/proposta/:slug" element={<ProposalView />} />
@@ -69,7 +96,7 @@ const App = () => (
           />
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </TooltipProvider>
   </QueryClientProvider>
 );

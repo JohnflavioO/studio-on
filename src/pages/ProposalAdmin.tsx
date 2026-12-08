@@ -688,7 +688,7 @@ const ProposalAdmin = () => {
                         variant="default" 
                         className="flex-1 gap-2 bg-primary/90 hover:bg-primary h-9" 
                         onClick={() => {
-                          const url = `${window.location.origin}/proposta/${p.slug}`;
+                          const url = `${window.location.origin}/#/proposta/${p.slug}`;
                           navigator.clipboard.writeText(url);
                           toast.success("Link da proposta copiado!");
                         }}

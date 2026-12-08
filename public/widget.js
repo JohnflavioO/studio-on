@@ -101,7 +101,7 @@
 
   const iframe = document.createElement('iframe');
   iframe.id = 'service-cloud-widget-iframe';
-  iframe.src = `${baseUrl}/chat-widget/${companyId}`;
+  iframe.src = `${baseUrl}/#/chat-widget/${companyId}`;
   iframe.title = 'ServiceCloud Chat';
 
   iframeContainer.appendChild(iframe);
