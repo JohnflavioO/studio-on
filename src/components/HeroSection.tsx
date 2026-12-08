@@ -140,7 +140,7 @@ const HeroSection = () => {
                 <Check className="h-4 w-4" strokeWidth={3} />
               </span>
               <span>
-                <span className="block text-[13px] font-bold leading-tight">Deploy concluído</span>
+                <span className="block text-[13px] font-bold leading-tight">Site no ar</span>
                 <span className="block text-[11px] text-muted-foreground">AWS · online</span>
               </span>
             </FloatCard>
