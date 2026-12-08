@@ -153,6 +153,17 @@
   animation-play-state: paused;
 }
 
+/* Cartões flutuantes do topo */
+@keyframes site-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.site-float {
+  animation: site-float 6s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
 /* Entrada suave das seções ao rolar (só depois que o JS confirma que observa) */
 .reveal-ready [data-reveal] {
   opacity: 0;

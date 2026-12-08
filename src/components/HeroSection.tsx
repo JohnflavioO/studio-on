@@ -1,5 +1,7 @@
-import { ArrowUpRight, ArrowDown } from "lucide-react";
-import johnPhoto from "@/assets/john-founder.webp";
+import { ArrowUpRight, ArrowDown, Check, MessageCircle, ShoppingBag } from "lucide-react";
+import type { ReactNode } from "react";
+import shotCinee from "@/assets/portfolio-cinee.webp";
+import shotLamil from "@/assets/portfolio-lamil.webp";
 import logoConexao from "@/assets/logo-conexao.png";
 import logoBsi from "@/assets/logo-bsi.png";
 import logoIpr from "@/assets/logo-ipr.png";
@@ -26,6 +28,38 @@ const clientLogos = [
   { src: logoLhs, alt: "LHS" },
 ];
 
+type BrowserWindowProps = { src: string; url: string; alt: string; className?: string; priority?: boolean };
+
+// Janela de navegador simples para mostrar o print de um projeto.
+const BrowserWindow = ({ src, url, alt, className = "", priority = false }: BrowserWindowProps) => (
+  <div className={`absolute overflow-hidden rounded-xl bg-white ring-1 ring-black/5 ${className}`}>
+    <div className="flex items-center gap-1.5 border-b border-black/5 bg-neutral-100 px-3 py-2">
+      <span className="h-2 w-2 rounded-full bg-[#FF5F57]" />
+      <span className="h-2 w-2 rounded-full bg-[#FEBC2E]" />
+      <span className="h-2 w-2 rounded-full bg-[#28C840]" />
+      <span className="ml-2 truncate rounded-md bg-white px-2 py-0.5 text-[9px] text-neutral-500">{url}</span>
+    </div>
+    <img
+      src={src}
+      alt={alt}
+      className="aspect-[16/10] w-full object-cover object-top"
+      width={1280}
+      height={800}
+      {...(priority ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
+    />
+  </div>
+);
+
+// Cartão branco pequeno que flutua devagar sobre a vitrine.
+const FloatCard = ({ children, className = "", delay }: { children: ReactNode; className?: string; delay: string }) => (
+  <div
+    className={`site-float absolute z-10 flex items-center gap-2.5 rounded-2xl bg-white/95 py-2 pl-2 pr-3.5 text-foreground shadow-lg backdrop-blur ${className}`}
+    style={{ ["--float-delay" as string]: delay }}
+    aria-hidden
+  >
+    {children}
+  </div>
+);
 
 const HeroSection = () => {
   return (
@@ -68,7 +102,7 @@ const HeroSection = () => {
           </dl>
         </div>
 
-        {/* Foto */}
+        {/* Vitrine: projetos reais com cartões flutuantes */}
         <div className="lg:col-span-5">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-[460px] overflow-hidden rounded-[2rem] bg-primary">
             <div
@@ -87,18 +121,49 @@ const HeroSection = () => {
               on
             </span>
 
-            <img
-              src={johnPhoto}
-              alt="John Flavio, fundador da Studio On Design, mostrando um site criado pelo estúdio"
-              className="absolute bottom-0 left-1/2 h-[94%] w-auto max-w-none -translate-x-[46%] object-contain"
-              width={900}
-              height={1340}
-              fetchPriority="high"
+            <BrowserWindow
+              src={shotLamil}
+              url="lamiltransportes.com.br"
+              alt="Site da Lamil Transportes criado pela Studio On"
+              className="left-[16%] top-[17%] w-[80%] rotate-[5deg] opacity-90"
+            />
+            <BrowserWindow
+              src={shotCinee}
+              url="cinee-store.vercel.app"
+              alt="Loja virtual Cinee criada pela Studio On"
+              className="left-[5%] top-[35%] w-[84%] -rotate-[3deg] shadow-2xl"
+              priority
             />
 
-            <div className="absolute left-4 top-4 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
-              John Flavio · fundador
-            </div>
+            <FloatCard className="left-4 top-4" delay="0s">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
+                <Check className="h-4 w-4" strokeWidth={3} />
+              </span>
+              <span>
+                <span className="block text-[13px] font-bold leading-tight">Deploy concluído</span>
+                <span className="block text-[11px] text-muted-foreground">AWS · online</span>
+              </span>
+            </FloatCard>
+
+            <FloatCard className="right-4 top-[25%]" delay="1.5s">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#25D366] text-white">
+                <MessageCircle className="h-4 w-4" />
+              </span>
+              <span>
+                <span className="block text-[11px] text-muted-foreground">On Connect</span>
+                <span className="block text-[13px] font-bold leading-tight">Olá! Quero um orçamento.</span>
+              </span>
+            </FloatCard>
+
+            <FloatCard className="left-4 bottom-[22%]" delay="3s">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <ShoppingBag className="h-4 w-4" />
+              </span>
+              <span>
+                <span className="block text-[13px] font-bold leading-tight">Novo pedido</span>
+                <span className="block text-[11px] text-muted-foreground">Loja virtual · agora</span>
+              </span>
+            </FloatCard>
 
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
               <div>
