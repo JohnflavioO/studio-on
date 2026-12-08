@@ -2,11 +2,9 @@ import { ArrowUpRight, Lock } from "lucide-react";
 import portfolioCinee from "@/assets/portfolio-cinee.webp";
 import portfolioCrmMci from "@/assets/portfolio-crm-mci.webp";
 import portfolioJermute from "@/assets/portfolio-jermute.webp";
-import portfolioLhs from "@/assets/portfolio-lhs.webp";
 import portfolioLamil from "@/assets/portfolio-lamil.webp";
 import portfolioIpr from "@/assets/portfolio-ipr.webp";
-import portfolioPremier from "@/assets/portfolio-premier.webp";
-import portfolioMcistore from "@/assets/portfolio-mcistore.webp";
+import portfolioRevenda from "@/assets/portfolio-revenda.webp";
 
 type Project = {
   title: string;
@@ -28,14 +26,17 @@ const projects: Project[] = [
     image: portfolioJermute,
     link: "https://www.behance.net/gallery/243598509/Novo-Layout-Site-Jermute-Moraes-Advogado",
   },
-  { title: "Premier Air", category: "Website internacional", image: portfolioPremier, link: "https://premier-air.com/" },
-  { title: "LHS Informática", category: "Website", image: portfolioLhs, link: "https://lhsinformatica.com.br/" },
   { title: "Lamil Transportes", category: "Website", image: portfolioLamil, link: "https://lamiltransportes.com.br/" },
-  { title: "MCI Store · Formulários", category: "Sistema Web", image: portfolioMcistore, link: "https://revenda.mcistore.blog/" },
+  {
+    title: "MCI Store · Cadastro de Revenda",
+    category: "Sistema Web · Cadastro",
+    image: portfolioRevenda,
+    link: "https://cadastro-revenda.mcicrm.online/",
+  },
 ];
 
-// Os dois primeiros ganham destaque (metade da largura cada); os outros ficam em 3 colunas.
-const spanFor = (index: number) => (index < 2 ? "lg:col-span-3" : "lg:col-span-2");
+// Linha 1: dois destaques. Linha 2: três cards. Linha 3: um card largo.
+const spanFor = (index: number) => (index < 2 ? "lg:col-span-3" : index < 5 ? "lg:col-span-2" : "lg:col-span-6");
 
 const PortfolioSection = () => {
   return (
@@ -67,7 +68,7 @@ const PortfolioSection = () => {
               >
                 <div
                   className={`relative overflow-hidden rounded-[1.5rem] border border-border bg-card ${
-                    i < 2 ? "aspect-[16/10]" : "aspect-[4/3]"
+                    i < 2 ? "aspect-[16/10]" : i === 5 ? "aspect-[4/3] lg:aspect-[21/8]" : "aspect-[4/3]"
                   }`}
                 >
                   <img

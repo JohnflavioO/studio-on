@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
 import { Link } from "react-router-dom";
+import TechLogos from "./TechLogos";
 import { EMAIL, PHONE_DISPLAY, WHATSAPP_NUMBER } from "@/lib/site";
 
 const socials = [
@@ -87,6 +88,8 @@ const Footer = () => {
             </ul>
           </div>
         </div>
+
+        <TechLogos />
 
         <div className="flex flex-col items-center justify-between gap-4 py-7 sm:flex-row">
           <p className="text-xs text-white/45">© {new Date().getFullYear()} Studio On Design. Todos os direitos reservados.</p>
