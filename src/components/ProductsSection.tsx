@@ -18,10 +18,26 @@ const products = [
     cta: "Conhecer a TendiDesk",
   },
   {
+    name: "Shopconect",
+    tagline: "Loja online por assinatura",
+    desc: "Sua loja virtual pronta para vender, sem investimento inicial em desenvolvimento. Você paga uma assinatura mensal e a gente cuida da plataforma, hospedagem e atualizações.",
+    accent: "#F472B6",
+    link: "https://shopconect.com.br",
+    benefits: [
+      { icon: Store, text: "Loja online com a sua marca" },
+      { icon: Package, text: "Catálogo, estoque e pedidos" },
+      { icon: CreditCard, text: "Pagamentos integrados" },
+      { icon: Smartphone, text: "Pronta para o celular" },
+    ],
+    audience: "Lojistas, marcas e pequenos negócios que querem vender online pagando uma mensalidade.",
+    cta: "Conhecer o Shopconect",
+  },
+  {
     name: "On Connect",
     tagline: "Conexão WhatsApp por API",
     desc: "Integre o WhatsApp ao seu sistema, CRM ou plataforma de atendimento por API, com vários números por empresa e eventos em tempo real.",
     accent: "#34D399",
+    link: "https://onconnect.tendidesk.com.br",
     benefits: [
       { icon: Plug, text: "API para integradores" },
       { icon: Share2, text: "Vários números por empresa" },
@@ -29,7 +45,7 @@ const products = [
       { icon: ShieldCheck, text: "Multiempresa e seguro" },
     ],
     audience: "Software houses, CRMs e plataformas de atendimento que precisam integrar o WhatsApp.",
-    cta: "Falar sobre o On Connect",
+    cta: "Conhecer o On Connect",
   },
   {
     name: "PRO CRM",
@@ -44,20 +60,6 @@ const products = [
     ],
     audience: "Equipes comerciais e empresas que precisam organizar processos de venda.",
     cta: "Falar sobre o PRO CRM",
-  },
-  {
-    name: "Shopconect",
-    tagline: "Loja online por assinatura",
-    desc: "Sua loja virtual pronta para vender, sem investimento inicial em desenvolvimento. Você paga uma assinatura mensal e a gente cuida da plataforma, hospedagem e atualizações.",
-    accent: "#F472B6",
-    benefits: [
-      { icon: Store, text: "Loja online com a sua marca" },
-      { icon: Package, text: "Catálogo, estoque e pedidos" },
-      { icon: CreditCard, text: "Pagamentos integrados" },
-      { icon: Smartphone, text: "Pronta para o celular" },
-    ],
-    audience: "Lojistas, marcas e pequenos negócios que querem vender online pagando uma mensalidade.",
-    cta: "Falar sobre o Shopconect",
   },
 ];
 

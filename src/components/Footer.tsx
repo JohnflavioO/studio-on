@@ -13,9 +13,9 @@ const services = ["Criação de Sites", "Desenvolvimento de Apps", "Sistemas e S
 
 const products = [
   { label: "TendiDesk", href: "https://tendidesk.com.br", external: true },
-  { label: "On Connect", href: "#produtos" },
+  { label: "Shopconect", href: "https://shopconect.com.br", external: true },
+  { label: "On Connect", href: "https://onconnect.tendidesk.com.br", external: true },
   { label: "PRO CRM", href: "#produtos" },
-  { label: "Shopconect", href: "#produtos" },
 ];
 
 const linkClass = "text-sm text-white/60 transition-colors hover:text-white";
