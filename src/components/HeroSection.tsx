@@ -15,7 +15,7 @@ const stats = [
   { value: "2013", label: "no mercado desde" },
   { value: "200+", label: "sites criados" },
   { value: "50+", label: "marcas atendidas" },
-  { value: "3", label: "produtos próprios" },
+  { value: "4", label: "produtos próprios" },
 ];
 
 const clientLogos = [

@@ -1,4 +1,4 @@
-import { ArrowUpRight, BarChart3, Users, Target, TrendingUp, Zap, MessageSquare, Share2, Bot, CalendarCheck, Plug, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BarChart3, Users, Target, TrendingUp, Zap, MessageSquare, Share2, Bot, CalendarCheck, Plug, ShieldCheck, Store, CreditCard, Package, Smartphone } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
 
 const products = [
@@ -45,6 +45,20 @@ const products = [
     audience: "Equipes comerciais e empresas que precisam organizar processos de venda.",
     cta: "Falar sobre o PRO CRM",
   },
+  {
+    name: "Shopconect",
+    tagline: "Loja online por assinatura",
+    desc: "Sua loja virtual pronta para vender, sem investimento inicial em desenvolvimento. Você paga uma assinatura mensal e a gente cuida da plataforma, hospedagem e atualizações.",
+    accent: "#F472B6",
+    benefits: [
+      { icon: Store, text: "Loja online com a sua marca" },
+      { icon: Package, text: "Catálogo, estoque e pedidos" },
+      { icon: CreditCard, text: "Pagamentos integrados" },
+      { icon: Smartphone, text: "Pronta para o celular" },
+    ],
+    audience: "Lojistas, marcas e pequenos negócios que querem vender online pagando uma mensalidade.",
+    cta: "Falar sobre o Shopconect",
+  },
 ];
 
 const ProductsSection = () => {
@@ -57,18 +71,18 @@ const ProductsSection = () => {
       <div className="site-container relative">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end mb-12 sm:mb-16">
           <div className="lg:col-span-7" data-reveal>
-            <p className="site-eyebrow !text-white/55">Produtos SaaS</p>
+            <p className="site-eyebrow !text-white/55">Produtos · Ecossistema Studio On</p>
             <h2 className="site-h2 mt-5">
               Software que a gente <span className="site-accent !text-[hsl(239_100%_78%)]">cria e mantém.</span>
             </h2>
           </div>
           <p className="lg:col-span-5 text-base sm:text-lg leading-relaxed text-white/60" data-reveal>
-            Plataformas prontas para usar, desenvolvidas pela Studio On Design para atender, vender e integrar o seu
-            negócio.
+            Plataformas prontas para usar, desenvolvidas pela Studio On Design para atender, vender, integrar e colocar o seu
+            negócio no e-commerce.
           </p>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2">
           {products.map((p, i) => {
             const href = p.link || whatsappLink(`Olá, quero saber mais sobre o ${p.name}`);
             return (
