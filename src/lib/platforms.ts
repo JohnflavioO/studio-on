@@ -59,6 +59,8 @@ export type ClientSite = {
   /** Repositório privado: os dados do GitHub só aparecem com token (fase 2). */
   privateRepo?: boolean;
   hosting: string[];
+  /** Aviso curto que aparece em destaque no cartão (o que falta, fase atual…). */
+  note?: string;
 };
 
 export const ACTIVE_CLIENTS: ClientSite[] = [
@@ -80,7 +82,8 @@ export const ACTIVE_CLIENTS: ClientSite[] = [
   },
   {
     name: "Cinee",
-    segment: "E-commerce",
+    segment: "E-commerce · em lançamento",
+    note: "Falta configurar a forma de pagamento.",
     url: "https://cinee-store.vercel.app",
     repo: null,
     hosting: ["Vercel"],
@@ -104,7 +107,7 @@ export const MIGRATIONS: Migration[] = [
     url: "https://jermute-site.vercel.app",
     repo: "JohnflavioO/Jermute-site",
     hosting: ["Vercel"],
-    steps: {},
+    steps: { Infraestrutura: "feito", Layout: "andamento", "Conteúdo": "andamento" },
   },
   {
     name: "Megacar Auto Service",
@@ -112,7 +115,13 @@ export const MIGRATIONS: Migration[] = [
     url: null,
     repo: null,
     hosting: [],
-    steps: {},
+    steps: {
+      Infraestrutura: "feito",
+      Layout: "feito",
+      "Conteúdo": "feito",
+      Links: "feito",
+      "Domínio e Deploy": "andamento",
+    },
   },
 ];
 

@@ -251,6 +251,11 @@ const ClientCard = ({ site, uptime, activity, children }: { site: ClientSite; up
         ))}
       </ul>
     )}
+    {site.note && (
+      <p className="mt-4 flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-600">
+        <CircleDashed className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {site.note}
+      </p>
+    )}
     {children}
     <div className="mt-4 border-t border-border pt-4">
       <RepoLine site={site} activity={activity} />
