@@ -125,7 +125,7 @@ export const MIGRATIONS: Migration[] = [
   },
 ];
 
-export const migrationProgress = (m: Migration) => {
+export const migrationProgress = (m: Pick<Migration, "steps">) => {
   const score = MIGRATION_STEPS.reduce((acc, s) => acc + (m.steps[s] === "feito" ? 1 : m.steps[s] === "andamento" ? 0.5 : 0), 0);
   return Math.round((score / MIGRATION_STEPS.length) * 100);
 };

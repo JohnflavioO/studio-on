@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowUpRight,
   Boxes,
+  Pencil,
+  Plus,
+  Download,
+  AlertTriangle,
   Briefcase,
   Hammer,
   Lock,
@@ -20,17 +24,28 @@ import AdminNav from "@/components/admin/AdminNav";
 import AdminStats from "@/components/admin/AdminStats";
 import { Button } from "@/components/ui/button";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
+import { toast } from "sonner";
+import SiteEditDialog from "@/components/admin/SiteEditDialog";
 import {
-  ACTIVE_CLIENTS,
   AI_TOOLS,
-  MIGRATIONS,
   MIGRATION_STEPS,
   PLATFORMS,
   migrationProgress,
-  type ClientSite,
-  type Migration,
+  type MigrationStep,
   type Platform,
+  type StepStatus,
 } from "@/lib/platforms";
+import {
+  DEFAULT_SITES,
+  createClientSite,
+  deleteClientSite,
+  importDefaultSites,
+  listClientSites,
+  updateClientSite,
+  type ClientSiteInput,
+  type ClientSiteRow,
+  type SiteStage,
+} from "@/lib/clientSites";
 import { getRepoActivity, timeAgo, type RepoActivity } from "@/lib/github";
 
 const GithubIcon = ({ className = "" }: { className?: string }) => (
@@ -184,17 +199,18 @@ const PlatformCard = ({ p, uptime, activity, error }: { p: Platform; uptime?: Up
   );
 };
 
-const SectionLabel = ({ label, hint }: { label: string; hint: string }) => (
+const SectionLabel = ({ label, hint, action }: { label: string; hint: string; action?: React.ReactNode }) => (
   <div className="flex items-center gap-3">
     <span className="rounded-full bg-foreground px-3 py-1 text-xs font-semibold text-background">{label}</span>
     <span className="h-px flex-1 bg-border" />
     <span className="text-xs text-muted-foreground">{hint}</span>
+    {action}
   </div>
 );
 
-const RepoLine = ({ site, activity }: { site: ClientSite; activity?: RepoActivity }) => {
+const RepoLine = ({ site, activity }: { site: ClientSiteRow; activity?: RepoActivity }) => {
   if (!site.repo) return <p className="text-xs text-muted-foreground">Repositório não vinculado.</p>;
-  if (site.privateRepo)
+  if (site.private_repo)
     return (
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Lock className="h-3.5 w-3.5" /> Repositório privado: commits aparecem quando o token do GitHub for ligado.
@@ -212,7 +228,7 @@ const RepoLine = ({ site, activity }: { site: ClientSite; activity?: RepoActivit
   );
 };
 
-const SiteLinks = ({ site }: { site: ClientSite }) => (
+const SiteLinks = ({ site }: { site: ClientSiteRow }) => (
   <div className="mt-auto flex gap-2 pt-5">
     {site.url ? (
       <a href={site.url} target="_blank" rel="noopener noreferrer" className="btn-ink flex-1 !px-4 !py-2.5 text-sm">
@@ -229,18 +245,38 @@ const SiteLinks = ({ site }: { site: ClientSite }) => (
   </div>
 );
 
-const ClientCard = ({ site, uptime, activity, children }: { site: ClientSite; uptime?: Uptime; activity?: RepoActivity; children?: React.ReactNode }) => (
+type ClientCardProps = {
+  site: ClientSiteRow;
+  uptime?: Uptime;
+  activity?: RepoActivity;
+  onEdit?: () => void;
+  children?: React.ReactNode;
+};
+
+const ClientCard = ({ site, uptime, activity, onEdit, children }: ClientCardProps) => (
   <article className="flex flex-col rounded-3xl border border-border bg-card p-6">
     <div className="flex items-start justify-between gap-3">
-      <div>
+      <div className="min-w-0">
         <h3 className="font-heading text-lg font-extrabold tracking-tight">{site.name}</h3>
-        <p className="text-xs text-muted-foreground">{site.segment}</p>
+        {site.segment && <p className="text-xs text-muted-foreground">{site.segment}</p>}
       </div>
-      {site.url ? (
-        <UptimeBadge uptime={uptime} />
-      ) : (
-        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">Sem endereço</span>
-      )}
+      <div className="flex shrink-0 items-center gap-1.5">
+        {site.url ? (
+          <UptimeBadge uptime={uptime} />
+        ) : (
+          <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">Sem endereço</span>
+        )}
+        {onEdit && (
+          <button
+            onClick={onEdit}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            aria-label={`Editar ${site.name}`}
+            title="Editar"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
     </div>
     {site.hosting.length > 0 && (
       <ul className="mt-3 flex flex-wrap gap-1.5">
@@ -270,8 +306,16 @@ const stepStyle = {
   pendente: { icon: CircleDashed, color: "text-muted-foreground/50", label: "Pendente" },
 } as const;
 
-const MigrationProgress = ({ m }: { m: Migration }) => {
-  const pct = migrationProgress(m);
+const NEXT_STATUS: Record<StepStatus, StepStatus> = { pendente: "andamento", andamento: "feito", feito: "pendente" };
+
+type MigrationProgressProps = {
+  steps: ClientSiteRow["steps"];
+  onChange?: (step: MigrationStep, status: StepStatus) => void;
+  onFinish?: () => void;
+};
+
+const MigrationProgress = ({ steps, onChange, onFinish }: MigrationProgressProps) => {
+  const pct = migrationProgress({ steps });
   return (
     <div className="mt-5">
       <div className="flex items-baseline justify-between">
@@ -281,27 +325,52 @@ const MigrationProgress = ({ m }: { m: Migration }) => {
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
         <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
       </div>
-      <ol className="mt-4 space-y-2">
+      <ol className="mt-4 space-y-1">
         {MIGRATION_STEPS.map((step, i) => {
-          const st = stepStyle[m.steps[step] ?? "pendente"];
+          const status = steps[step] ?? "pendente";
+          const st = stepStyle[status];
           const Icon = st.icon;
-          return (
-            <li key={step} className="flex items-center gap-3 text-sm">
+          const content = (
+            <>
               <Icon className={`h-4 w-4 shrink-0 ${st.color}`} />
-              <span className="flex-1">
+              <span className="flex-1 text-left">
                 <span className="text-muted-foreground">{i + 1}.</span> {step}
               </span>
               <span className={`text-[11px] font-semibold ${st.color}`}>{st.label}</span>
+            </>
+          );
+          return (
+            <li key={step}>
+              {onChange ? (
+                <button
+                  type="button"
+                  onClick={() => onChange(step, NEXT_STATUS[status])}
+                  className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-secondary/70"
+                  title="Clique para mudar a situação"
+                >
+                  {content}
+                </button>
+              ) : (
+                <div className="flex items-center gap-3 px-2 py-1.5 text-sm">{content}</div>
+              )}
             </li>
           );
         })}
       </ol>
+      {onChange && <p className="mt-2 px-2 text-[11px] text-muted-foreground">Clique numa etapa para mudar: pendente → em andamento → feito.</p>}
+      {onFinish && pct === 100 && (
+        <Button size="sm" className="mt-3 w-full gap-2" onClick={onFinish}>
+          <CheckCircle2 className="h-4 w-4" /> Concluir e mover para clientes ativos
+        </Button>
+      )}
     </div>
   );
 };
 
-const CLIENT_SITES: ClientSite[] = [...ACTIVE_CLIENTS, ...MIGRATIONS];
-const PUBLIC_CLIENT_REPOS = CLIENT_SITES.filter((c) => c.repo && !c.privateRepo);
+const siteKey = (s: ClientSiteRow) => `site:${s.id}`;
+const DEFAULT_ROWS: ClientSiteRow[] = DEFAULT_SITES.map((site, i) => ({ ...site, id: `default-${i}` }));
+
+type SitesMode = "loading" | "db" | "empty" | "missing" | "error";
 
 const PlatformsAdmin = () => {
   useAdminTheme();
@@ -309,11 +378,20 @@ const PlatformsAdmin = () => {
   const [activity, setActivity] = useState<Record<string, RepoActivity>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [refreshing, setRefreshing] = useState(false);
+  const [sites, setSites] = useState<ClientSiteRow[]>([]);
+  const [sitesMode, setSitesMode] = useState<SitesMode>("loading");
+  const [sitesError, setSitesError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [dialog, setDialog] = useState<{ open: boolean; site: ClientSiteRow | null; stage: SiteStage }>({
+    open: false,
+    site: null,
+    stage: "active",
+  });
+  const editable = sitesMode === "db" || sitesMode === "empty";
 
-  const load = useCallback(async (force = false) => {
-    setRefreshing(true);
-    setUptime(Object.fromEntries([...PLATFORMS, ...CLIENT_SITES].map((p) => [p.name, { state: "checking" } as Uptime])));
-    if (force) setActivity({});
+  const loadPlatforms = useCallback(async (force = false) => {
+    setUptime((u) => ({ ...u, ...Object.fromEntries(PLATFORMS.map((p) => [p.name, { state: "checking" } as Uptime])) }));
+    if (force) setActivity((a) => Object.fromEntries(Object.entries(a).filter(([k]) => k.startsWith("site:"))));
     setErrors({});
     await Promise.all(
       PLATFORMS.map(async (p) => {
@@ -323,50 +401,149 @@ const PlatformsAdmin = () => {
         else setErrors((e) => ({ ...e, [p.name]: act.reason instanceof Error ? act.reason.message : "Erro ao ler o GitHub." }));
       }),
     );
+  }, []);
+
+  const checkSites = useCallback(async (list: ClientSiteRow[], force = false) => {
+    const withUrl = list.filter((s) => s.url);
+    setUptime((u) => ({ ...u, ...Object.fromEntries(withUrl.map((s) => [siteKey(s), { state: "checking" } as Uptime])) }));
     await Promise.all([
-      ...CLIENT_SITES.filter((c) => c.url).map(async (c) => {
-        const up = await checkUptime(c.url as string);
-        setUptime((u) => ({ ...u, [c.name]: up }));
+      ...withUrl.map(async (s) => {
+        const up = await checkUptime(s.url as string);
+        setUptime((u) => ({ ...u, [siteKey(s)]: up }));
       }),
-      ...PUBLIC_CLIENT_REPOS.map(async (c) => {
-        try {
-          const act = await getRepoActivity(c.repo as string, force);
-          setActivity((a) => ({ ...a, [c.name]: act }));
-        } catch {
-          // Sem dados do GitHub para este cliente: o cartão mostra "Lendo…".
-        }
-      }),
+      ...list
+        .filter((s) => s.repo && !s.private_repo)
+        .map(async (s) => {
+          try {
+            const act = await getRepoActivity(s.repo as string, force);
+            setActivity((a) => ({ ...a, [siteKey(s)]: act }));
+          } catch {
+            // Sem dados do GitHub para este site: o cartão mostra "Lendo…".
+          }
+        }),
     ]);
-    setRefreshing(false);
+  }, []);
+
+  const loadSites = useCallback(async () => {
+    const res = await listClientSites();
+    if (res.rows) {
+      setSites(res.rows);
+      setSitesMode(res.rows.length ? "db" : "empty");
+      setSitesError(null);
+    } else {
+      // Enquanto a tabela não existe, mostra os sites que estavam no código, sem edição.
+      setSites(DEFAULT_ROWS);
+      setSitesMode(res.missing ? "missing" : "error");
+      setSitesError(res.message);
+    }
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    loadPlatforms();
+    loadSites();
+  }, [loadPlatforms, loadSites]);
 
-  const monitored = [...PLATFORMS.map((p) => p.name), ...CLIENT_SITES.filter((c) => c.url).map((c) => c.name)];
-  const online = monitored.filter((n) => uptime[n]?.state === "up").length;
-  const checked = monitored.filter((n) => uptime[n] && uptime[n].state !== "checking").length;
-  const avgMigration = MIGRATIONS.length
-    ? Math.round(MIGRATIONS.reduce((acc, m) => acc + migrationProgress(m), 0) / MIGRATIONS.length)
+  // Verifica endereço e GitHub só quando endereço ou repositório mudam (não ao mudar uma etapa).
+  const sitesRef = useRef(sites);
+  sitesRef.current = sites;
+  const sitesSignature = useMemo(() => sites.map((s) => `${s.id}|${s.url}|${s.repo}|${s.private_repo}`).join(","), [sites]);
+  useEffect(() => {
+    if (sitesSignature) checkSites(sitesRef.current);
+  }, [sitesSignature, checkSites]);
+
+  const refreshAll = async () => {
+    setRefreshing(true);
+    await Promise.all([loadPlatforms(true), checkSites(sitesRef.current, true)]);
+    setRefreshing(false);
+  };
+
+  const saveSite = async (input: ClientSiteInput, id?: string) => {
+    if (id) await updateClientSite(id, input);
+    else await createClientSite(input);
+    await loadSites();
+    toast.success(id ? "Site atualizado." : "Site adicionado.");
+  };
+
+  const removeSite = async (id: string) => {
+    await deleteClientSite(id);
+    await loadSites();
+    toast.success("Site excluído do painel.");
+  };
+
+  const changeStep = async (site: ClientSiteRow, step: MigrationStep, status: StepStatus) => {
+    const steps = { ...site.steps, [step]: status };
+    setSites((list) => list.map((s) => (s.id === site.id ? { ...s, steps } : s)));
+    try {
+      await updateClientSite(site.id, { steps });
+    } catch (e) {
+      toast.error("Não foi possível salvar a etapa: " + (e instanceof Error ? e.message : String(e)));
+      loadSites();
+    }
+  };
+
+  const finishMigration = async (site: ClientSiteRow) => {
+    try {
+      await updateClientSite(site.id, { stage: "active" });
+      await loadSites();
+      toast.success(`${site.name} agora está em clientes ativos.`);
+    } catch (e) {
+      toast.error("Não foi possível mover: " + (e instanceof Error ? e.message : String(e)));
+    }
+  };
+
+  const runImport = async () => {
+    setImporting(true);
+    try {
+      await importDefaultSites();
+      await loadSites();
+      toast.success("Sites importados.");
+    } catch (e) {
+      toast.error("Não foi possível importar: " + (e instanceof Error ? e.message : String(e)));
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const openNew = (stage: SiteStage) => setDialog({ open: true, site: null, stage });
+  const openEdit = (site: ClientSiteRow) => setDialog({ open: true, site, stage: site.stage });
+
+  const activeSites = sites.filter((s) => s.stage === "active");
+  const migrationSites = sites.filter((s) => s.stage === "migration");
+  const nextOrder = sites.reduce((max, s) => Math.max(max, s.sort_order), -1) + 1;
+
+  const monitored = [...PLATFORMS.map((p) => p.name), ...sites.filter((s) => s.url).map(siteKey)];
+  const online = monitored.filter((k) => uptime[k]?.state === "up").length;
+  const checked = monitored.filter((k) => uptime[k] && uptime[k].state !== "checking").length;
+  const avgMigration = migrationSites.length
+    ? Math.round(migrationSites.reduce((acc, m) => acc + migrationProgress(m), 0) / migrationSites.length)
     : 0;
   const weekCommits = PLATFORMS.reduce((acc, p) => acc + commitsThisWeek(activity[p.name]), 0);
   const openPulls = PLATFORMS.reduce((acc, p) => acc + (activity[p.name]?.openPulls ?? 0), 0);
 
   const stats = [
-    { label: "Produtos e clientes", value: `${PLATFORMS.length} + ${ACTIVE_CLIENTS.length}`, hint: "produtos próprios + sites ativos", icon: Boxes },
-    { label: "Em migração", value: String(MIGRATIONS.length), hint: `média de ${avgMigration}% concluído`, icon: Hammer },
+    { label: "Produtos e clientes", value: `${PLATFORMS.length} + ${activeSites.length}`, hint: "produtos próprios + sites ativos", icon: Boxes },
+    { label: "Em migração", value: String(migrationSites.length), hint: `média de ${avgMigration}% concluído`, icon: Hammer },
     { label: "No ar", value: checked === monitored.length ? `${online}/${monitored.length}` : "…", hint: "sites verificados agora", icon: Activity },
     { label: "Commits na semana", value: String(weekCommits), hint: `${openPulls} PRs abertos nos produtos`, icon: GitCommitHorizontal },
   ];
 
   const feedSources = [
-    ...PLATFORMS.map((p) => ({ name: p.name, repo: p.repo, accent: p.accent })),
-    ...PUBLIC_CLIENT_REPOS.map((c) => ({ name: c.name, repo: c.repo as string, accent: "#A1A1AA" })),
+    ...PLATFORMS.map((p) => ({ key: p.name, name: p.name, repo: p.repo, accent: p.accent })),
+    ...sites
+      .filter((s) => s.repo && !s.private_repo)
+      .map((s) => ({ key: siteKey(s), name: s.name, repo: s.repo as string, accent: "#A1A1AA" })),
   ];
-  const feed = feedSources.flatMap((p) => (activity[p.name]?.commits ?? []).slice(0, 8).map((c) => ({ ...c, product: p })))
+  const feed = feedSources
+    .flatMap((p) => (activity[p.key]?.commits ?? []).slice(0, 8).map((c) => ({ ...c, product: p })))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 12);
+
+  const addButton = (stage: SiteStage) =>
+    editable ? (
+      <Button size="sm" variant="outline" className="h-8 gap-1.5 rounded-full" onClick={() => openNew(stage)}>
+        <Plus className="h-3.5 w-3.5" /> Adicionar
+      </Button>
+    ) : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-12 lg:pl-[calc(16rem+3rem)]">
@@ -374,7 +551,7 @@ const PlatformsAdmin = () => {
         <AdminNav
           subtitle="Produtos desenvolvidos pela Studio On"
           extraActions={
-            <Button variant="outline" size="sm" className="gap-2" onClick={() => load(true)} disabled={refreshing}>
+            <Button variant="outline" size="sm" className="gap-2" onClick={refreshAll} disabled={refreshing}>
               <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Atualizar
             </Button>
           }
@@ -395,25 +572,89 @@ const PlatformsAdmin = () => {
           </div>
         </section>
 
+        {(sitesMode === "missing" || sitesMode === "error") && (
+          <div role="alert" className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-semibold">
+                {sitesMode === "missing" ? "A tabela de sites ainda não foi criada no Supabase." : "Não foi possível ler os sites do Supabase."}
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                {sitesMode === "missing"
+                  ? "Por enquanto os sites abaixo vêm do código e não podem ser editados. Depois de rodar o SQL da tabela client_sites, recarregue a página."
+                  : sitesError}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {sitesMode === "empty" && (
+          <div className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold">Tabela pronta e vazia.</p>
+              <p className="text-muted-foreground">Importe os sites que já estavam no painel (IPR, Lamil, Cinee, Jermute e Megacar) para começar a editar.</p>
+            </div>
+            <Button className="shrink-0 gap-2" onClick={runImport} disabled={importing}>
+              {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Importar sites atuais
+            </Button>
+          </div>
+        )}
+
         <section className="space-y-5">
-          <SectionLabel label="Clientes ativos" hint="sites no ar" />
+          <SectionLabel label="Clientes ativos" hint="sites no ar" action={addButton("active")} />
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {ACTIVE_CLIENTS.map((c) => (
-              <ClientCard key={c.name} site={c} uptime={uptime[c.name]} activity={activity[c.name]} />
+            {activeSites.map((c) => (
+              <ClientCard
+                key={c.id}
+                site={c}
+                uptime={uptime[siteKey(c)]}
+                activity={activity[siteKey(c)]}
+                onEdit={editable ? () => openEdit(c) : undefined}
+              />
             ))}
+            {sitesMode !== "loading" && activeSites.length === 0 && (
+              <p className="col-span-full rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                Nenhum cliente ativo cadastrado.
+              </p>
+            )}
           </div>
         </section>
 
         <section className="space-y-5">
-          <SectionLabel label="Em migração" hint="sites em construção" />
+          <SectionLabel label="Em migração" hint="sites em construção" action={addButton("migration")} />
           <div className="grid gap-5 md:grid-cols-2">
-            {MIGRATIONS.map((m) => (
-              <ClientCard key={m.name} site={m} uptime={uptime[m.name]} activity={activity[m.name]}>
-                <MigrationProgress m={m} />
+            {migrationSites.map((m) => (
+              <ClientCard
+                key={m.id}
+                site={m}
+                uptime={uptime[siteKey(m)]}
+                activity={activity[siteKey(m)]}
+                onEdit={editable ? () => openEdit(m) : undefined}
+              >
+                <MigrationProgress
+                  steps={m.steps}
+                  onChange={editable ? (step, status) => changeStep(m, step, status) : undefined}
+                  onFinish={editable ? () => finishMigration(m) : undefined}
+                />
               </ClientCard>
             ))}
+            {sitesMode !== "loading" && migrationSites.length === 0 && (
+              <p className="col-span-full rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                Nenhum site em migração.
+              </p>
+            )}
           </div>
         </section>
+
+        <SiteEditDialog
+          open={dialog.open}
+          onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
+          site={dialog.site}
+          defaultStage={dialog.stage}
+          nextOrder={nextOrder}
+          onSave={saveSite}
+          onDelete={removeSite}
+        />
 
         <div className="grid gap-5 lg:grid-cols-5">
           <section className="rounded-3xl border border-border bg-card p-6 lg:col-span-3">
