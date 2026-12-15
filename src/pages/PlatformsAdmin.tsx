@@ -18,6 +18,7 @@ import {
   Loader2,
   RefreshCw,
   Sparkles,
+  Cloud,
   XCircle,
 } from "lucide-react";
 import AdminNav from "@/components/admin/AdminNav";
@@ -28,6 +29,8 @@ import { toast } from "sonner";
 import SiteEditDialog from "@/components/admin/SiteEditDialog";
 import {
   AI_TOOLS,
+  AWS_FREE_PLAN_UNTIL,
+  AWS_SITES,
   MIGRATION_STEPS,
   PLATFORMS,
   migrationProgress,
@@ -364,6 +367,63 @@ const MigrationProgress = ({ steps, onChange, onFinish }: MigrationProgressProps
         </Button>
       )}
     </div>
+  );
+};
+
+const AwsCard = () => {
+  const days = Math.ceil((new Date(AWS_FREE_PLAN_UNTIL + "T23:59:59").getTime() - Date.now()) / 86_400_000);
+  const tone = days <= 0 ? "bg-red-500/10 text-red-600" : days <= 30 ? "bg-amber-500/10 text-amber-600" : "bg-emerald-500/10 text-emerald-600";
+  return (
+    <section className="rounded-3xl border border-border bg-card p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight">
+            <Cloud className="h-5 w-5 text-primary" /> Hospedagem AWS
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">Sites hospedados na conta AWS da Studio On.</p>
+        </div>
+        <div className={`rounded-2xl px-4 py-2 text-right ${tone}`}>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em]">Plano grátis</p>
+          <p className="font-heading text-lg font-extrabold">
+            {days > 0 ? `${days} dias restantes` : "Encerrado"}
+          </p>
+          <p className="text-[11px]">até {new Date(AWS_FREE_PLAN_UNTIL + "T12:00:00").toLocaleDateString("pt-BR")}</p>
+        </div>
+      </div>
+      {days <= 30 && (
+        <p className="mt-4 rounded-xl bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-600">
+          {days > 0
+            ? "O plano grátis está acabando: confira o faturamento da AWS antes que os serviços parem."
+            : "O plano grátis acabou: confira o faturamento da AWS."}
+        </p>
+      )}
+      <ul className="mt-5 divide-y divide-border">
+        {AWS_SITES.map((s) => (
+          <li key={s.name} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline">
+                {s.name}
+              </a>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                {s.services.map((svc) => (
+                  <li key={svc} className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground">
+                    {svc}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <a
+        href="https://us-east-1.console.aws.amazon.com/billing/home"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn-line mt-4 inline-flex !px-4 !py-2.5 text-sm"
+      >
+        Ver créditos e faturamento <ArrowUpRight className="h-4 w-4" />
+      </a>
+    </section>
   );
 };
 
@@ -724,6 +784,8 @@ const PlatformsAdmin = () => {
             </div>
           </section>
         </div>
+
+        <AwsCard />
       </div>
     </div>
   );

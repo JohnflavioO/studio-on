@@ -138,6 +138,13 @@ export type AiTool = {
   use?: string;
 };
 
+// Conta AWS da Studio On: créditos do plano grátis valem até esta data (Página inicial do console AWS).
+export const AWS_FREE_PLAN_UNTIL = "2027-06-06";
+
+export const AWS_SITES = [
+  { name: "Studio On Design", url: "https://studioondesign.com.br", services: ["Amplify", "Lambda", "DynamoDB", "S3"] },
+];
+
 export const AI_TOOLS: AiTool[] = [
   { name: "Muse", plan: "Grátis", monthlyCost: null },
   { name: "Claude", plan: "Pago", monthlyCost: 110 },
