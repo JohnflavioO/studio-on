@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText, FileCheck, LogOut, Globe, Menu, X, Moon, Sun } from "lucide-react";
+import { FileText, FileCheck, LogOut, Globe, Menu, X, Moon, Sun, LayoutGrid } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
@@ -12,6 +12,7 @@ interface AdminNavProps {
 const tabs = [
   { key: "/admin/propostas", label: "Propostas", icon: FileText },
   { key: "/admin/recibos", label: "Recibos", icon: FileCheck },
+  { key: "/admin/plataformas", label: "Web Design Control", icon: LayoutGrid },
 ];
 
 // Menu do painel: barra lateral fixa no computador e barra no topo no celular.

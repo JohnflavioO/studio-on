@@ -9,6 +9,7 @@ import ProposalView from "./pages/ProposalView.tsx";
 import ProposalAdmin from "./pages/ProposalAdmin.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
 import ReceiptAdmin from "./pages/ReceiptAdmin.tsx";
+import PlatformsAdmin from "./pages/PlatformsAdmin.tsx";
 import CustomScripts from "./components/CustomScripts.tsx";
 import ChatWidget from "./pages/ChatWidget.tsx";
 import { useEffect, useState } from "react";
@@ -93,6 +94,14 @@ const App = () => (
                 <ReceiptAdmin />
               </ProtectedRoute>
             } 
+          />
+          <Route
+            path="/admin/plataformas"
+            element={
+              <ProtectedRoute>
+                <PlatformsAdmin />
+              </ProtectedRoute>
+            }
           />
           <Route path="*" element={<NotFound />} />
         </Routes>
