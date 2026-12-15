@@ -1,9 +1,9 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { ACTIVE_CLIENTS, MIGRATIONS, type MigrationStep, type StepStatus } from "@/lib/platforms";
+import { StudioOnApiError, requestStudioOnApi, type HttpMethod } from "@/lib/studioOnApi";
 
-// A tabela client_sites é nova e ainda não está nos tipos gerados do Supabase.
-const db = supabase as unknown as SupabaseClient;
+// Sites de clientes ficam na API AWS (Lambda studio-on-api, rota /client-sites, tabela studio-on-sites).
+// Além da chave da API, a rota exige o login do painel: mandamos o token da sessão.
 
 export type SiteStage = "active" | "migration";
 
@@ -26,35 +26,61 @@ export type ClientSiteInput = Omit<ClientSiteRow, "id">;
 export type ClientSitesResult = {
   /** null quando a leitura falhou. */
   rows: ClientSiteRow[] | null;
-  /** true quando a tabela ainda não foi criada no Supabase. */
+  /** true quando a rota /client-sites ainda não foi ligada na Lambda. */
   missing: boolean;
   message: string | null;
 };
 
-const COLUMNS = "id,name,segment,url,repo,private_repo,hosting,note,stage,steps,sort_order";
+const withLogin = async <T>(method: HttpMethod, path: string, body?: unknown) => {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Sessão expirada: entre de novo no painel.");
+  return requestStudioOnApi<T>(method, path, body, { Authorization: `Bearer ${token}` });
+};
+
+const sitePath = (id: string) => `/client-sites/${encodeURIComponent(id)}`;
+
+// A API devolve todos os campos guardados; o painel usa só estes.
+const toRow = (r: Record<string, unknown>): ClientSiteRow => ({
+  id: String(r.id),
+  name: String(r.name ?? ""),
+  segment: (r.segment as string | null) ?? null,
+  url: (r.url as string | null) ?? null,
+  repo: (r.repo as string | null) ?? null,
+  private_repo: r.private_repo === true,
+  hosting: Array.isArray(r.hosting) ? (r.hosting as string[]) : [],
+  note: (r.note as string | null) ?? null,
+  stage: r.stage === "migration" ? "migration" : "active",
+  steps: (r.steps as ClientSiteRow["steps"]) ?? {},
+  sort_order: Number(r.sort_order ?? 0),
+});
 
 export const listClientSites = async (): Promise<ClientSitesResult> => {
-  const { data, error } = await db.from("client_sites").select(COLUMNS).order("sort_order").order("created_at");
-  if (error) {
-    const missing = error.code === "42P01" || error.code === "PGRST205" || /client_sites/.test(error.message ?? "");
-    return { rows: null, missing, message: error.message };
+  try {
+    const data = await withLogin<Record<string, unknown>[]>("GET", "/client-sites");
+    const rows = (data ?? []).map(toRow).sort((x, y) => x.sort_order - y.sort_order || x.name.localeCompare(y.name));
+    return { rows, missing: false, message: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    // 404 "rota desconhecida": a Lambda ainda é a versão antiga.
+    // 500/502: a rota existe mas a tabela studio-on-sites ainda não foi criada (ou a Lambda não tem permissão nela).
+    // TypeError: o navegador bloqueou a chamada porque a Lambda antiga não aceita o cabeçalho de login.
+    const missing =
+      (err instanceof StudioOnApiError && (err.status === 404 || err.status >= 500)) || err instanceof TypeError;
+    return { rows: null, missing, message };
   }
-  return { rows: (data ?? []) as ClientSiteRow[], missing: false, message: null };
 };
 
 export const createClientSite = async (input: ClientSiteInput) => {
-  const { error } = await db.from("client_sites").insert(input);
-  if (error) throw new Error(error.message);
+  await withLogin("POST", "/client-sites", input);
 };
 
 export const updateClientSite = async (id: string, patch: Partial<ClientSiteInput>) => {
-  const { error } = await db.from("client_sites").update(patch).eq("id", id);
-  if (error) throw new Error(error.message);
+  await withLogin("PUT", sitePath(id), patch);
 };
 
 export const deleteClientSite = async (id: string) => {
-  const { error } = await db.from("client_sites").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  await withLogin("DELETE", sitePath(id));
 };
 
 // Sites que estavam escritos no código, usados para preencher a tabela na primeira vez
@@ -87,6 +113,5 @@ export const DEFAULT_SITES: ClientSiteInput[] = [
 ];
 
 export const importDefaultSites = async () => {
-  const { error } = await db.from("client_sites").insert(DEFAULT_SITES);
-  if (error) throw new Error(error.message);
+  for (const site of DEFAULT_SITES) await createClientSite(site);
 };

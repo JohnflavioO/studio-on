@@ -14,15 +14,27 @@ export type ApiRow = Record<string, unknown>;
 export const STUDIO_ON_API_FALLBACK_MESSAGE =
   "Não foi possível carregar os dados da API AWS. Exibindo dados do Supabase.";
 
-type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
+export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
 
-const requestStudioOnApi = async <T>(method: HttpMethod, path: string, body?: unknown): Promise<T> => {
+// Erro da API com o código HTTP, para quem chama saber se foi 404, 401 etc.
+export class StudioOnApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+export const requestStudioOnApi = async <T>(
+  method: HttpMethod,
+  path: string,
+  body?: unknown,
+  extraHeaders?: Record<string, string>,
+): Promise<T> => {
   if (!API_URL) throw new Error("VITE_STUDIO_ON_API_URL não configurada");
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = { ...extraHeaders };
     if (API_KEY) headers["x-api-key"] = API_KEY;
     if (body !== undefined) headers["content-type"] = "application/json";
 
@@ -46,7 +58,10 @@ const requestStudioOnApi = async <T>(method: HttpMethod, path: string, body?: un
         payload && typeof payload === "object" && "error" in payload
           ? String((payload as { error: unknown }).error)
           : null;
-      throw new Error(apiMessage ? `API AWS: ${apiMessage}` : `API AWS respondeu ${response.status}`);
+      throw new StudioOnApiError(
+        apiMessage ? `API AWS: ${apiMessage}` : `API AWS respondeu ${response.status}`,
+        response.status,
+      );
     }
     return payload as T;
   } catch (err) {

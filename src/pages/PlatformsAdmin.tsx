@@ -577,11 +577,11 @@ const PlatformsAdmin = () => {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <div>
               <p className="font-semibold">
-                {sitesMode === "missing" ? "A tabela de sites ainda não foi criada no Supabase." : "Não foi possível ler os sites do Supabase."}
+                {sitesMode === "missing" ? "A edição de sites ainda não está ligada na AWS." : "Não foi possível ler os sites da API AWS."}
               </p>
               <p className="mt-1 text-muted-foreground">
                 {sitesMode === "missing"
-                  ? "Por enquanto os sites abaixo vêm do código e não podem ser editados. Depois de rodar o SQL da tabela client_sites, recarregue a página."
+                  ? "Por enquanto os sites abaixo vêm do código e não podem ser editados. Depois de criar a tabela studio-on-sites e atualizar a Lambda, recarregue a página."
                   : sitesError}
               </p>
             </div>
