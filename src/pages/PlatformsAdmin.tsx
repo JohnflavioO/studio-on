@@ -3,6 +3,9 @@ import {
   Activity,
   ArrowUpRight,
   Boxes,
+  Briefcase,
+  Hammer,
+  Lock,
   CheckCircle2,
   CircleDashed,
   GitBranch,
@@ -17,7 +20,17 @@ import AdminNav from "@/components/admin/AdminNav";
 import AdminStats from "@/components/admin/AdminStats";
 import { Button } from "@/components/ui/button";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
-import { AI_TOOLS, PLATFORMS, type Platform } from "@/lib/platforms";
+import {
+  ACTIVE_CLIENTS,
+  AI_TOOLS,
+  MIGRATIONS,
+  MIGRATION_STEPS,
+  PLATFORMS,
+  migrationProgress,
+  type ClientSite,
+  type Migration,
+  type Platform,
+} from "@/lib/platforms";
 import { getRepoActivity, timeAgo, type RepoActivity } from "@/lib/github";
 
 const GithubIcon = ({ className = "" }: { className?: string }) => (
@@ -171,6 +184,120 @@ const PlatformCard = ({ p, uptime, activity, error }: { p: Platform; uptime?: Up
   );
 };
 
+const SectionLabel = ({ label, hint }: { label: string; hint: string }) => (
+  <div className="flex items-center gap-3">
+    <span className="rounded-full bg-foreground px-3 py-1 text-xs font-semibold text-background">{label}</span>
+    <span className="h-px flex-1 bg-border" />
+    <span className="text-xs text-muted-foreground">{hint}</span>
+  </div>
+);
+
+const RepoLine = ({ site, activity }: { site: ClientSite; activity?: RepoActivity }) => {
+  if (!site.repo) return <p className="text-xs text-muted-foreground">Repositório não vinculado.</p>;
+  if (site.privateRepo)
+    return (
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Lock className="h-3.5 w-3.5" /> Repositório privado: commits aparecem quando o token do GitHub for ligado.
+      </p>
+    );
+  const last = activity?.commits[0];
+  if (!last) return <p className="text-xs text-muted-foreground">Lendo o GitHub…</p>;
+  return (
+    <a href={last.url} target="_blank" rel="noopener noreferrer" className="group block">
+      <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+        Último commit · {timeAgo(last.date)} · {commitsThisWeek(activity)} na semana
+      </p>
+      <p className="mt-1 line-clamp-1 text-sm font-medium group-hover:underline">{last.message}</p>
+    </a>
+  );
+};
+
+const SiteLinks = ({ site }: { site: ClientSite }) => (
+  <div className="mt-auto flex gap-2 pt-5">
+    {site.url ? (
+      <a href={site.url} target="_blank" rel="noopener noreferrer" className="btn-ink flex-1 !px-4 !py-2.5 text-sm">
+        Abrir <ArrowUpRight className="h-4 w-4" />
+      </a>
+    ) : (
+      <span className="btn-line flex-1 !px-4 !py-2.5 text-sm opacity-50">Sem endereço</span>
+    )}
+    {site.repo && (
+      <a href={`https://github.com/${site.repo}`} target="_blank" rel="noopener noreferrer" className="btn-line flex-1 !px-4 !py-2.5 text-sm">
+        <GithubIcon className="h-4 w-4" /> GitHub
+      </a>
+    )}
+  </div>
+);
+
+const ClientCard = ({ site, uptime, activity, children }: { site: ClientSite; uptime?: Uptime; activity?: RepoActivity; children?: React.ReactNode }) => (
+  <article className="flex flex-col rounded-3xl border border-border bg-card p-6">
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <h3 className="font-heading text-lg font-extrabold tracking-tight">{site.name}</h3>
+        <p className="text-xs text-muted-foreground">{site.segment}</p>
+      </div>
+      {site.url ? (
+        <UptimeBadge uptime={uptime} />
+      ) : (
+        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">Sem endereço</span>
+      )}
+    </div>
+    {site.hosting.length > 0 && (
+      <ul className="mt-3 flex flex-wrap gap-1.5">
+        {site.hosting.map((h) => (
+          <li key={h} className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground">
+            {h}
+          </li>
+        ))}
+      </ul>
+    )}
+    {children}
+    <div className="mt-4 border-t border-border pt-4">
+      <RepoLine site={site} activity={activity} />
+    </div>
+    <SiteLinks site={site} />
+  </article>
+);
+
+const stepStyle = {
+  feito: { icon: CheckCircle2, color: "text-emerald-600", label: "Feito" },
+  andamento: { icon: CircleDashed, color: "text-amber-500", label: "Em andamento" },
+  pendente: { icon: CircleDashed, color: "text-muted-foreground/50", label: "Pendente" },
+} as const;
+
+const MigrationProgress = ({ m }: { m: Migration }) => {
+  const pct = migrationProgress(m);
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between">
+        <p className="text-xs font-medium text-muted-foreground">Progresso da migração</p>
+        <p className="font-heading text-2xl font-extrabold">{pct}%</p>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
+        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+      </div>
+      <ol className="mt-4 space-y-2">
+        {MIGRATION_STEPS.map((step, i) => {
+          const st = stepStyle[m.steps[step] ?? "pendente"];
+          const Icon = st.icon;
+          return (
+            <li key={step} className="flex items-center gap-3 text-sm">
+              <Icon className={`h-4 w-4 shrink-0 ${st.color}`} />
+              <span className="flex-1">
+                <span className="text-muted-foreground">{i + 1}.</span> {step}
+              </span>
+              <span className={`text-[11px] font-semibold ${st.color}`}>{st.label}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+};
+
+const CLIENT_SITES: ClientSite[] = [...ACTIVE_CLIENTS, ...MIGRATIONS];
+const PUBLIC_CLIENT_REPOS = CLIENT_SITES.filter((c) => c.repo && !c.privateRepo);
+
 const PlatformsAdmin = () => {
   useAdminTheme();
   const [uptime, setUptime] = useState<Record<string, Uptime>>({});
@@ -180,7 +307,7 @@ const PlatformsAdmin = () => {
 
   const load = useCallback(async (force = false) => {
     setRefreshing(true);
-    setUptime(Object.fromEntries(PLATFORMS.map((p) => [p.name, { state: "checking" } as Uptime])));
+    setUptime(Object.fromEntries([...PLATFORMS, ...CLIENT_SITES].map((p) => [p.name, { state: "checking" } as Uptime])));
     if (force) setActivity({});
     setErrors({});
     await Promise.all(
@@ -191,6 +318,20 @@ const PlatformsAdmin = () => {
         else setErrors((e) => ({ ...e, [p.name]: act.reason instanceof Error ? act.reason.message : "Erro ao ler o GitHub." }));
       }),
     );
+    await Promise.all([
+      ...CLIENT_SITES.filter((c) => c.url).map(async (c) => {
+        const up = await checkUptime(c.url as string);
+        setUptime((u) => ({ ...u, [c.name]: up }));
+      }),
+      ...PUBLIC_CLIENT_REPOS.map(async (c) => {
+        try {
+          const act = await getRepoActivity(c.repo as string, force);
+          setActivity((a) => ({ ...a, [c.name]: act }));
+        } catch {
+          // Sem dados do GitHub para este cliente: o cartão mostra "Lendo…".
+        }
+      }),
+    ]);
     setRefreshing(false);
   }, []);
 
@@ -198,19 +339,27 @@ const PlatformsAdmin = () => {
     load();
   }, [load]);
 
-  const online = Object.values(uptime).filter((u) => u.state === "up").length;
-  const checked = Object.values(uptime).filter((u) => u.state !== "checking").length;
+  const monitored = [...PLATFORMS.map((p) => p.name), ...CLIENT_SITES.filter((c) => c.url).map((c) => c.name)];
+  const online = monitored.filter((n) => uptime[n]?.state === "up").length;
+  const checked = monitored.filter((n) => uptime[n] && uptime[n].state !== "checking").length;
+  const avgMigration = MIGRATIONS.length
+    ? Math.round(MIGRATIONS.reduce((acc, m) => acc + migrationProgress(m), 0) / MIGRATIONS.length)
+    : 0;
   const weekCommits = PLATFORMS.reduce((acc, p) => acc + commitsThisWeek(activity[p.name]), 0);
   const openPulls = PLATFORMS.reduce((acc, p) => acc + (activity[p.name]?.openPulls ?? 0), 0);
 
   const stats = [
-    { label: "Produtos ativos", value: String(PLATFORMS.length), hint: "desenvolvidos pela Studio On", icon: Boxes },
-    { label: "No ar", value: checked === PLATFORMS.length ? `${online}/${PLATFORMS.length}` : "…", hint: "verificado agora", icon: Activity },
-    { label: "Commits na semana", value: String(weekCommits), hint: "somando os repositórios", icon: GitCommitHorizontal },
-    { label: "PRs abertos", value: String(openPulls), hint: "aguardando revisão", icon: GitPullRequest },
+    { label: "Produtos e clientes", value: `${PLATFORMS.length} + ${ACTIVE_CLIENTS.length}`, hint: "produtos próprios + sites ativos", icon: Boxes },
+    { label: "Em migração", value: String(MIGRATIONS.length), hint: `média de ${avgMigration}% concluído`, icon: Hammer },
+    { label: "No ar", value: checked === monitored.length ? `${online}/${monitored.length}` : "…", hint: "sites verificados agora", icon: Activity },
+    { label: "Commits na semana", value: String(weekCommits), hint: `${openPulls} PRs abertos nos produtos`, icon: GitCommitHorizontal },
   ];
 
-  const feed = PLATFORMS.flatMap((p) => (activity[p.name]?.commits ?? []).slice(0, 8).map((c) => ({ ...c, product: p })))
+  const feedSources = [
+    ...PLATFORMS.map((p) => ({ name: p.name, repo: p.repo, accent: p.accent })),
+    ...PUBLIC_CLIENT_REPOS.map((c) => ({ name: c.name, repo: c.repo as string, accent: "#A1A1AA" })),
+  ];
+  const feed = feedSources.flatMap((p) => (activity[p.name]?.commits ?? []).slice(0, 8).map((c) => ({ ...c, product: p })))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 12);
 
@@ -241,12 +390,32 @@ const PlatformsAdmin = () => {
           </div>
         </section>
 
+        <section className="space-y-5">
+          <SectionLabel label="Clientes ativos" hint="sites no ar" />
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {ACTIVE_CLIENTS.map((c) => (
+              <ClientCard key={c.name} site={c} uptime={uptime[c.name]} activity={activity[c.name]} />
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <SectionLabel label="Em migração" hint="sites em construção" />
+          <div className="grid gap-5 md:grid-cols-2">
+            {MIGRATIONS.map((m) => (
+              <ClientCard key={m.name} site={m} uptime={uptime[m.name]} activity={activity[m.name]}>
+                <MigrationProgress m={m} />
+              </ClientCard>
+            ))}
+          </div>
+        </section>
+
         <div className="grid gap-5 lg:grid-cols-5">
           <section className="rounded-3xl border border-border bg-card p-6 lg:col-span-3">
             <h2 className="flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight">
               <GitBranch className="h-5 w-5 text-primary" /> Atividade recente
             </h2>
-            <p className="mt-1 text-xs text-muted-foreground">Últimos commits dos três repositórios.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Últimos commits dos produtos e dos sites com repositório público.</p>
             <ol className="mt-5 space-y-1">
               {feed.length === 0 && <li className="py-6 text-center text-sm text-muted-foreground">Carregando…</li>}
               {feed.map((c) => (

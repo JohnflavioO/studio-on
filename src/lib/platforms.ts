@@ -47,6 +47,80 @@ export const PLATFORMS: Platform[] = [
   },
 ];
 
+// ── Sites de clientes ─────────────────────────────────────────────────────
+
+export type ClientSite = {
+  name: string;
+  segment: string;
+  /** Endereço público. null enquanto não houver. */
+  url: string | null;
+  /** Repositório no GitHub (dono/nome). null se não estiver na conta. */
+  repo: string | null;
+  /** Repositório privado: os dados do GitHub só aparecem com token (fase 2). */
+  privateRepo?: boolean;
+  hosting: string[];
+};
+
+export const ACTIVE_CLIENTS: ClientSite[] = [
+  {
+    name: "IPR Saúde",
+    segment: "Clínica · website",
+    url: "https://iprsaude.com.br",
+    repo: "JohnflavioO/ipr-saude",
+    privateRepo: true,
+    hosting: ["Vercel"],
+  },
+  {
+    name: "Lamil Transportes",
+    segment: "Transportes · website",
+    url: "https://lamiltransportes.com.br",
+    repo: "JohnflavioO/lamil-premium-landing",
+    privateRepo: true,
+    hosting: ["Cloudflare"],
+  },
+  {
+    name: "Cinee",
+    segment: "E-commerce",
+    url: "https://cinee-store.vercel.app",
+    repo: null,
+    hosting: ["Vercel"],
+  },
+];
+
+// Etapas de uma migração, na ordem.
+export const MIGRATION_STEPS = ["Infraestrutura", "Layout", "Conteúdo", "Links", "Domínio e Deploy"] as const;
+export type MigrationStep = (typeof MIGRATION_STEPS)[number];
+export type StepStatus = "feito" | "andamento" | "pendente";
+
+export type Migration = ClientSite & {
+  /** Situação de cada etapa. Etapa ausente conta como pendente. */
+  steps: Partial<Record<MigrationStep, StepStatus>>;
+};
+
+export const MIGRATIONS: Migration[] = [
+  {
+    name: "Dr. Jermute Moraes",
+    segment: "Advocacia · website",
+    url: "https://jermute-site.vercel.app",
+    repo: "JohnflavioO/Jermute-site",
+    hosting: ["Vercel"],
+    steps: {},
+  },
+  {
+    name: "Megacar Auto Service",
+    segment: "Oficina · website",
+    url: null,
+    repo: null,
+    hosting: [],
+    steps: {},
+  },
+];
+
+export const migrationProgress = (m: Migration) => {
+  const score = MIGRATION_STEPS.reduce((acc, s) => acc + (m.steps[s] === "feito" ? 1 : m.steps[s] === "andamento" ? 0.5 : 0), 0);
+  return Math.round((score / MIGRATION_STEPS.length) * 100);
+};
+
 export type AiTool = {
   name: string;
   plan: "Grátis" | "Pago";
