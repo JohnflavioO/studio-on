@@ -57,6 +57,6 @@ export type AiTool = {
 
 export const AI_TOOLS: AiTool[] = [
   { name: "Muse", plan: "Grátis", monthlyCost: null },
-  { name: "Claude", plan: "Pago", monthlyCost: null },
-  { name: "ChatGPT", plan: "Pago", monthlyCost: null },
+  { name: "Claude", plan: "Pago", monthlyCost: 110 },
+  { name: "ChatGPT", plan: "Pago", monthlyCost: 39.99 },
 ];

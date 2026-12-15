@@ -301,6 +301,12 @@ const PlatformsAdmin = () => {
                 </li>
               ))}
             </ul>
+            <div className="mt-2 flex items-center justify-between border-t border-border pt-4">
+              <p className="text-sm font-semibold">Total por mês</p>
+              <p className="font-heading text-xl font-extrabold">
+                {AI_TOOLS.reduce((acc, t) => acc + (t.monthlyCost ?? 0), 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              </p>
+            </div>
           </section>
         </div>
       </div>
