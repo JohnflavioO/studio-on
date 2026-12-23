@@ -185,6 +185,11 @@ const PlatformCard = ({ p, uptime, activity, error }: { p: Platform; uptime?: Up
             </div>
             <div className="text-xs">
               <RunStatus activity={activity} />
+              {activity.stale && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  GitHub indisponível · dados de {timeAgo(new Date(activity.fetchedAt).toISOString())}
+                </p>
+              )}
             </div>
           </>
         )}
@@ -580,11 +585,13 @@ const PlatformsAdmin = () => {
   const weekCommits = PLATFORMS.reduce((acc, p) => acc + commitsThisWeek(activity[p.name]), 0);
   const openPulls = PLATFORMS.reduce((acc, p) => acc + (activity[p.name]?.openPulls ?? 0), 0);
 
+  const hasActivity = PLATFORMS.some((p) => activity[p.name]);
+
   const stats = [
     { label: "Produtos e clientes", value: `${PLATFORMS.length} + ${activeSites.length}`, hint: "produtos próprios + sites ativos", icon: Boxes },
     { label: "Em migração", value: String(migrationSites.length), hint: `média de ${avgMigration}% concluído`, icon: Hammer },
     { label: "No ar", value: checked === monitored.length ? `${online}/${monitored.length}` : "…", hint: "sites verificados agora", icon: Activity },
-    { label: "Commits na semana", value: String(weekCommits), hint: `${openPulls} PRs abertos nos produtos`, icon: GitCommitHorizontal },
+    { label: "Commits na semana", value: hasActivity ? String(weekCommits) : "—", hint: hasActivity ? `${openPulls} PRs abertos nos produtos` : "sem dados do GitHub", icon: GitCommitHorizontal },
   ];
 
   const feedSources = [

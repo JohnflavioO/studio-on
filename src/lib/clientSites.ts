@@ -31,7 +31,7 @@ export type ClientSitesResult = {
   message: string | null;
 };
 
-const withLogin = async <T>(method: HttpMethod, path: string, body?: unknown) => {
+export const withLogin = async <T>(method: HttpMethod, path: string, body?: unknown) => {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Sessão expirada: entre de novo no painel.");

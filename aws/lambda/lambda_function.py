@@ -1,8 +1,10 @@
 import json
 import os
+import re
 import uuid
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -21,9 +23,16 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://iteutzzjejlsrkaiugvh.supa
 SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0ZXV0enpqZWpsc3JrYWl1Z3ZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMzE0OTEsImV4cCI6MjA5MjYwNzQ5MX0.LkLMVvp2CSoGAETtUd6-eDmxqvTQT3A2-vqnv_dd_5Y")
 
 # Rotas que, além da x-api-key, exigem alguém logado e aprovado no painel.
-LOGIN_REQUIRED = {"client-sites"}
+LOGIN_REQUIRED = {"client-sites", "github"}
 LOGIN_CACHE_SECONDS = 300
 _login_cache = {}
+
+# Atividade dos repositórios. O token (fine-grained, só leitura) fica apenas na variável de ambiente.
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+GITHUB_OWNER = os.environ.get("GITHUB_OWNER", "JohnflavioO")
+GITHUB_CACHE_SECONDS = 600
+GITHUB_REFRESH_SECONDS = 60  # intervalo mínimo mesmo clicando em "Atualizar"
+_github_cache = {}
 
 SITE_STAGES = {"active", "migration"}
 SITE_STEPS = {"Infraestrutura", "Layout", "Conteúdo", "Links", "Domínio e Deploy"}
@@ -94,6 +103,67 @@ def _logged_in_and_approved(headers):
         _login_cache.clear()
     _login_cache[token] = now + LOGIN_CACHE_SECONDS
     return True
+
+
+# --- GitHub ------------------------------------------------------------------
+
+
+def _github_get(path):
+    req = urllib.request.Request(
+        f"https://api.github.com{path}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {GITHUB_TOKEN}",
+            "User-Agent": "studio-on-api",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=6) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _github_activity(params):
+    """Commits, PRs abertos e última execução de um repositório da Studio On, com cache em memória."""
+    repo = params.get("repo") or ""
+    if not re.fullmatch(re.escape(GITHUB_OWNER) + r"/[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}", repo, re.IGNORECASE):
+        return _response(400, {"error": "repositório não permitido"})
+    if not GITHUB_TOKEN:
+        return _response(503, {"error": "GITHUB_TOKEN não configurado"})
+
+    key = repo.lower()
+    now = datetime.now(timezone.utc).timestamp()
+    cached = _github_cache.get(key)
+    max_age = GITHUB_REFRESH_SECONDS if params.get("refresh") == "1" else GITHUB_CACHE_SECONDS
+    if cached and now - cached["fetched_at"] < max_age:
+        return _response(200, cached)
+
+    paths = ("commits?per_page=30", "pulls?state=open&per_page=50", "actions/runs?per_page=1")
+    try:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            commits, pulls, runs = pool.map(lambda p: _github_get(f"/repos/{repo}/{p}"), paths)
+    except (urllib.error.URLError, ValueError, OSError) as err:
+        # Só o código HTTP no log: nunca o token.
+        print(f"github {repo}: {getattr(err, 'code', type(err).__name__)}")
+        if cached:
+            return _response(200, cached)
+        return _response(502, {"error": f"GitHub respondeu {getattr(err, 'code', 'com erro')}"})
+
+    data = {"commits": commits, "pulls": len(pulls), "runs": runs.get("workflow_runs", [])[:1], "fetched_at": now}
+    # Guarda só o que o painel usa.
+    data["commits"] = [
+        {
+            "sha": c["sha"],
+            "html_url": c["html_url"],
+            "commit": {"message": c["commit"]["message"].split("\n")[0], "author": c["commit"].get("author")},
+            "author": {"login": c["author"]["login"]} if (c.get("author") or {}).get("login") else None,
+        }
+        for c in commits
+    ]
+    for c in data["commits"]:
+        if c["commit"]["author"]:
+            c["commit"]["author"] = {k: c["commit"]["author"].get(k) for k in ("name", "date")}
+    data["runs"] = [{k: r.get(k) for k in ("name", "status", "conclusion", "html_url", "created_at")} for r in data["runs"]]
+    _github_cache[key] = data
+    return _response(200, data)
 
 
 # --- Sites de clientes -------------------------------------------------------
@@ -171,10 +241,14 @@ def lambda_handler(event, context):
     resource = parts[0] if parts else ""
     item_id = parts[1] if len(parts) > 1 else None
     table_name = TABLES.get(resource)
-    if not table_name:
-        return _response(404, {"error": "rota desconhecida, use /proposals, /receipts ou /client-sites"})
+    if not table_name and resource != "github":
+        return _response(404, {"error": "rota desconhecida, use /proposals, /receipts, /client-sites ou /github"})
     if resource in LOGIN_REQUIRED and not _logged_in_and_approved(headers):
         return _response(401, {"error": "faça login no painel"})
+    if resource == "github":
+        if method != "GET":
+            return _response(405, {"error": "método não permitido"})
+        return _github_activity(event.get("queryStringParameters") or {})
     table = dynamodb.Table(table_name)
 
     # --- Leitura ---

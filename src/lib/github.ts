@@ -1,6 +1,7 @@
-// Leitura de repositórios públicos do GitHub, sem token.
-// A API pública aceita 60 pedidos por hora por endereço de internet, então
-// guardamos a resposta por 10 minutos nesta aba do navegador.
+// Atividade dos repositórios do GitHub, lida pela API AWS (rota /github da Lambda studio-on-api).
+// Se ela falhar, usa a API pública e, por último, os dados salvos neste navegador.
+
+import { withLogin } from "@/lib/clientSites";
 
 const API = "https://api.github.com";
 const CACHE_MS = 10 * 60 * 1000;
@@ -26,6 +27,8 @@ export type RepoActivity = {
   openPulls: number;
   lastRun: RepoRun | null;
   fetchedAt: number;
+  /** true quando a leitura falhou e estes são os últimos dados salvos. */
+  stale?: boolean;
 };
 
 type GhCommit = {
@@ -45,49 +48,69 @@ const getJson = async <T,>(path: string): Promise<T> => {
   return res.json() as Promise<T>;
 };
 
-export const getRepoActivity = async (repo: string, force = false): Promise<RepoActivity> => {
-  const key = `gh-activity:${repo}`;
-  if (!force) {
-    try {
-      const cached = sessionStorage.getItem(key);
-      if (cached) {
-        const parsed = JSON.parse(cached) as RepoActivity;
-        if (Date.now() - parsed.fetchedAt < CACHE_MS) return parsed;
-      }
-    } catch {
-      // Cache ilegível: busca de novo.
-    }
-  }
+type RawActivity = { commits: GhCommit[]; pulls: number; runs: GhRun[]; fetchedAt: number };
 
+// Caminho principal: a Lambda consulta o GitHub com token (5.000 pedidos por hora) e exige o login do painel.
+const fromApi = async (repo: string, force: boolean): Promise<RawActivity> => {
+  const query = new URLSearchParams({ repo, ...(force ? { refresh: "1" } : {}) });
+  const res = await withLogin<{ commits: GhCommit[]; pulls: number; runs: GhRun[]; fetched_at: number }>(
+    "GET",
+    `/github?${query}`,
+  );
+  return { commits: res.commits, pulls: res.pulls, runs: res.runs, fetchedAt: res.fetched_at * 1000 };
+};
+
+// Reserva: API pública, 60 pedidos por hora por endereço de internet.
+const fromPublicApi = async (repo: string): Promise<RawActivity> => {
   const [commits, pulls, runs] = await Promise.all([
     getJson<GhCommit[]>(`/repos/${repo}/commits?per_page=30`),
     getJson<unknown[]>(`/repos/${repo}/pulls?state=open&per_page=50`),
     getJson<{ workflow_runs: GhRun[] }>(`/repos/${repo}/actions/runs?per_page=1`),
   ]);
+  return { commits, pulls: pulls.length, runs: runs.workflow_runs, fetchedAt: Date.now() };
+};
 
+const readCache = (key: string): RepoActivity | null => {
+  try {
+    const cached = localStorage.getItem(key);
+    return cached ? (JSON.parse(cached) as RepoActivity) : null;
+  } catch {
+    return null; // Cache ilegível: busca de novo.
+  }
+};
+
+export const getRepoActivity = async (repo: string, force = false): Promise<RepoActivity> => {
+  const key = `gh-activity:${repo}`;
+  const cached = readCache(key);
+  if (!force && cached && Date.now() - cached.fetchedAt < CACHE_MS) return cached;
+
+  let raw: RawActivity;
+  try {
+    raw = await fromApi(repo, force).catch(() => fromPublicApi(repo));
+  } catch (err) {
+    // As duas fontes falharam: mostra os últimos dados salvos, com a idade deles.
+    if (cached) return { ...cached, stale: true };
+    throw err;
+  }
+
+  const run = raw.runs[0];
   const activity: RepoActivity = {
-    commits: commits.map((c) => ({
+    commits: raw.commits.map((c) => ({
       sha: c.sha,
       message: c.commit.message.split("\n")[0],
       author: c.author?.login ?? c.commit.author?.name ?? "—",
       date: c.commit.author?.date ?? "",
       url: c.html_url,
     })),
-    openPulls: pulls.length,
-    lastRun: runs.workflow_runs[0]
-      ? {
-          name: runs.workflow_runs[0].name,
-          status: runs.workflow_runs[0].status,
-          conclusion: runs.workflow_runs[0].conclusion,
-          url: runs.workflow_runs[0].html_url,
-          date: runs.workflow_runs[0].created_at,
-        }
+    openPulls: raw.pulls,
+    lastRun: run
+      ? { name: run.name, status: run.status, conclusion: run.conclusion, url: run.html_url, date: run.created_at }
       : null,
-    fetchedAt: Date.now(),
+    fetchedAt: raw.fetchedAt,
   };
 
   try {
-    sessionStorage.setItem(key, JSON.stringify(activity));
+    localStorage.setItem(key, JSON.stringify(activity));
   } catch {
     // Sem espaço no armazenamento: segue sem cache.
   }
