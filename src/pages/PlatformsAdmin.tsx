@@ -26,6 +26,7 @@ import AdminStats from "@/components/admin/AdminStats";
 import { Button } from "@/components/ui/button";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
 import { toast } from "sonner";
+import MonitorCard from "@/components/admin/MonitorCard";
 import SiteEditDialog from "@/components/admin/SiteEditDialog";
 import {
   AI_TOOLS,
@@ -49,6 +50,7 @@ import {
   type ClientSiteRow,
   type SiteStage,
 } from "@/lib/clientSites";
+import { fetchMonitor, formatUptime, isMonitorStale, type MonitorData, type MonitoredSite } from "@/lib/monitor";
 import { getRepoActivity, timeAgo, type RepoActivity } from "@/lib/github";
 
 const GithubIcon = ({ className = "" }: { className?: string }) => (
@@ -57,9 +59,15 @@ const GithubIcon = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
-type Uptime = { state: "checking" } | { state: "up"; ms: number } | { state: "down" };
+type Uptime =
+  | { state: "checking" }
+  | { state: "up"; ms: number; uptime30d?: number | null; restricted?: boolean }
+  | { state: "down"; reason?: string | null };
 
-// Só dá para saber se o endereço respondeu (o navegador esconde o código de resposta
+const fromMonitor = (s: MonitoredSite): Uptime =>
+  s.up ? { state: "up", ms: s.ms, uptime30d: s.uptime_30d, restricted: s.code === 401 } : { state: "down", reason: s.reason };
+
+// Reserva para site que o monitor ainda não testou (recém-cadastrado). Só dá para saber se o endereço respondeu (o navegador esconde o código de resposta
 // de outros sites). Se respondeu em até 10 s, consideramos no ar.
 const checkUptime = async (url: string): Promise<Uptime> => {
   const controller = new AbortController();
@@ -89,18 +97,31 @@ const UptimeBadge = ({ uptime }: { uptime?: Uptime }) => {
   }
   if (uptime.state === "down") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-[11px] font-semibold text-destructive">
+      <span
+        title={uptime.reason ?? undefined}
+        className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-[11px] font-semibold text-destructive"
+      >
         <span className="h-2 w-2 rounded-full bg-destructive" /> Fora do ar
       </span>
     );
   }
+  if (uptime.restricted) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-600">
+        <Lock className="h-3 w-3" /> Pede login
+      </span>
+    );
+  }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-600">
+    <span
+      title={uptime.uptime30d == null ? undefined : `Respondeu em ${uptime.ms} ms · disponibilidade nos últimos 30 dias`}
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-600"
+    >
       <span className="relative flex h-2 w-2">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
       </span>
-      No ar · {uptime.ms} ms
+      No ar · {uptime.uptime30d == null ? `${uptime.ms} ms` : formatUptime(uptime.uptime30d)}
     </span>
   );
 };
@@ -439,7 +460,10 @@ type SitesMode = "loading" | "db" | "empty" | "missing" | "error";
 
 const PlatformsAdmin = () => {
   useAdminTheme();
-  const [uptime, setUptime] = useState<Record<string, Uptime>>({});
+  const [liveUptime, setLiveUptime] = useState<Record<string, Uptime>>({});
+  const [monitor, setMonitor] = useState<MonitorData | null>(null);
+  const [monitorError, setMonitorError] = useState<string | null>(null);
+  const [monitorLoaded, setMonitorLoaded] = useState(false);
   const [activity, setActivity] = useState<Record<string, RepoActivity>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [refreshing, setRefreshing] = useState(false);
@@ -455,28 +479,34 @@ const PlatformsAdmin = () => {
   const editable = sitesMode === "db" || sitesMode === "empty";
 
   const loadPlatforms = useCallback(async (force = false) => {
-    setUptime((u) => ({ ...u, ...Object.fromEntries(PLATFORMS.map((p) => [p.name, { state: "checking" } as Uptime])) }));
     if (force) setActivity((a) => Object.fromEntries(Object.entries(a).filter(([k]) => k.startsWith("site:"))));
     setErrors({});
     await Promise.all(
       PLATFORMS.map(async (p) => {
-        const [up, act] = await Promise.allSettled([checkUptime(p.checkUrl), getRepoActivity(p.repo, force)]);
-        setUptime((u) => ({ ...u, [p.name]: up.status === "fulfilled" ? up.value : { state: "down" } }));
-        if (act.status === "fulfilled") setActivity((a) => ({ ...a, [p.name]: act.value }));
-        else setErrors((e) => ({ ...e, [p.name]: act.reason instanceof Error ? act.reason.message : "Erro ao ler o GitHub." }));
+        try {
+          const act = await getRepoActivity(p.repo, force);
+          setActivity((a) => ({ ...a, [p.name]: act }));
+        } catch (err) {
+          setErrors((e) => ({ ...e, [p.name]: err instanceof Error ? err.message : "Erro ao ler o GitHub." }));
+        }
       }),
     );
   }, []);
 
+  const loadMonitor = useCallback(async () => {
+    try {
+      setMonitor(await fetchMonitor());
+      setMonitorError(null);
+    } catch (err) {
+      setMonitorError(err instanceof Error ? err.message : "Não foi possível ler o monitoramento.");
+    } finally {
+      setMonitorLoaded(true);
+    }
+  }, []);
+
   const checkSites = useCallback(async (list: ClientSiteRow[], force = false) => {
-    const withUrl = list.filter((s) => s.url);
-    setUptime((u) => ({ ...u, ...Object.fromEntries(withUrl.map((s) => [siteKey(s), { state: "checking" } as Uptime])) }));
-    await Promise.all([
-      ...withUrl.map(async (s) => {
-        const up = await checkUptime(s.url as string);
-        setUptime((u) => ({ ...u, [siteKey(s)]: up }));
-      }),
-      ...list
+    await Promise.all(
+      list
         .filter((s) => s.repo && !s.private_repo)
         .map(async (s) => {
           try {
@@ -486,7 +516,7 @@ const PlatformsAdmin = () => {
             // Sem dados do GitHub para este site: o cartão mostra "Lendo…".
           }
         }),
-    ]);
+    );
   }, []);
 
   const loadSites = useCallback(async () => {
@@ -506,7 +536,10 @@ const PlatformsAdmin = () => {
   useEffect(() => {
     loadPlatforms();
     loadSites();
-  }, [loadPlatforms, loadSites]);
+    loadMonitor();
+    const timer = setInterval(loadMonitor, 5 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [loadPlatforms, loadSites, loadMonitor]);
 
   // Verifica endereço e GitHub só quando endereço ou repositório mudam (não ao mudar uma etapa).
   const sitesRef = useRef(sites);
@@ -516,9 +549,38 @@ const PlatformsAdmin = () => {
     if (sitesSignature) checkSites(sitesRef.current);
   }, [sitesSignature, checkSites]);
 
+  // O monitor é a fonte principal. Só testa pelo navegador o que ele ainda não tem (site novo,
+  // endereço trocado) ou se ele parou de gravar.
+  const monitored = useMemo(
+    () => [
+      ...PLATFORMS.map((p) => ({ key: p.name, url: p.checkUrl })),
+      ...sites.filter((s) => s.url).map((s) => ({ key: siteKey(s), url: s.url as string })),
+    ],
+    [sites],
+  );
+  const uptime = useMemo(() => {
+    const result: Record<string, Uptime> = {};
+    const usable = monitor && !isMonitorStale(monitor) ? monitor.sites : {};
+    for (const { key, url } of monitored) {
+      const site = usable[key];
+      result[key] = site && site.url === url ? fromMonitor(site) : (liveUptime[`${key}|${url}`] ?? { state: "checking" });
+    }
+    return result;
+  }, [monitor, monitored, liveUptime]);
+  const liveStarted = useRef(new Set<string>());
+  useEffect(() => {
+    if (!monitorLoaded) return;
+    for (const { key, url } of monitored) {
+      const id = `${key}|${url}`;
+      if (uptime[key]?.state !== "checking" || liveStarted.current.has(id)) continue;
+      liveStarted.current.add(id);
+      checkUptime(url).then((up) => setLiveUptime((u) => ({ ...u, [id]: up })));
+    }
+  }, [monitorLoaded, monitored, uptime]);
+
   const refreshAll = async () => {
     setRefreshing(true);
-    await Promise.all([loadPlatforms(true), checkSites(sitesRef.current, true)]);
+    await Promise.all([loadPlatforms(true), checkSites(sitesRef.current, true), loadMonitor()]);
     setRefreshing(false);
   };
 
@@ -576,9 +638,8 @@ const PlatformsAdmin = () => {
   const migrationSites = sites.filter((s) => s.stage === "migration");
   const nextOrder = sites.reduce((max, s) => Math.max(max, s.sort_order), -1) + 1;
 
-  const monitored = [...PLATFORMS.map((p) => p.name), ...sites.filter((s) => s.url).map(siteKey)];
-  const online = monitored.filter((k) => uptime[k]?.state === "up").length;
-  const checked = monitored.filter((k) => uptime[k] && uptime[k].state !== "checking").length;
+  const online = monitored.filter(({ key }) => uptime[key].state === "up").length;
+  const checked = monitored.filter(({ key }) => uptime[key].state !== "checking").length;
   const avgMigration = migrationSites.length
     ? Math.round(migrationSites.reduce((acc, m) => acc + migrationProgress(m), 0) / migrationSites.length)
     : 0;
@@ -590,7 +651,7 @@ const PlatformsAdmin = () => {
   const stats = [
     { label: "Produtos e clientes", value: `${PLATFORMS.length} + ${activeSites.length}`, hint: "produtos próprios + sites ativos", icon: Boxes },
     { label: "Em migração", value: String(migrationSites.length), hint: `média de ${avgMigration}% concluído`, icon: Hammer },
-    { label: "No ar", value: checked === monitored.length ? `${online}/${monitored.length}` : "…", hint: "sites verificados agora", icon: Activity },
+    { label: "No ar", value: checked === monitored.length ? `${online}/${monitored.length}` : "…", hint: monitor?.checked_at && !isMonitorStale(monitor) ? `verificado ${timeAgo(monitor.checked_at)}` : "sites verificados agora", icon: Activity },
     { label: "Commits na semana", value: hasActivity ? String(weekCommits) : "—", hint: hasActivity ? `${openPulls} PRs abertos nos produtos` : "sem dados do GitHub", icon: GitCommitHorizontal },
   ];
 
@@ -791,6 +852,8 @@ const PlatformsAdmin = () => {
             </div>
           </section>
         </div>
+
+        <MonitorCard data={monitor} error={monitorError} />
 
         <AwsCard />
       </div>

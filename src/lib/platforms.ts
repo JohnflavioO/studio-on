@@ -6,7 +6,7 @@ export type Platform = {
   description: string;
   /** Endereço público do produto. */
   url: string;
-  /** Endereço usado para ver se está no ar (pode ser uma rota de saúde da API). */
+  /** Endereço testado pelo monitor. Mudou aqui, mude também em aws/monitor/lambda_function.py. */
   checkUrl: string;
   /** Repositório no GitHub, no formato dono/nome. Precisa ser público nesta fase. */
   repo: string;
@@ -27,9 +27,9 @@ export const PLATFORMS: Platform[] = [
   },
   {
     name: "ShopConect",
-    description: "Loja virtual de óculos exclusivos.",
-    url: "https://bewe-store.vercel.app",
-    checkUrl: "https://bewe-store.vercel.app",
+    description: "Lojas online por assinatura.",
+    url: "https://shopconect.com.br",
+    checkUrl: "https://shopconect.com.br",
     repo: "JohnflavioO/shop-conect",
     stack: ["Vercel", "Supabase"],
     accent: "#F472B6",

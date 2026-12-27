@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 import boto3
+from boto3.dynamodb.conditions import Key
 
 dynamodb = boto3.resource("dynamodb")
 TABLES = {
@@ -44,6 +45,7 @@ _login_cache = {}
 PROPOSAL_EVENTS = {"view": "view_count", "click_whatsapp": "whatsapp_clicks", "click_stripe": "stripe_clicks"}
 
 CONFIG_TABLE = "studio-on-config"
+MONITOR_TABLE = "studio-on-monitor"
 SITE_SETTINGS_FIELDS = ("header_scripts", "footer_scripts")
 
 IMAGES_BUCKET = "studio-on-proposal-images"
@@ -305,6 +307,35 @@ def _github_activity(params):
     return _response(200, data)
 
 
+# --- Monitoramento -----------------------------------------------------------
+
+
+def _monitor():
+    """Situação atual, disponibilidade de 30 dias e últimas quedas, gravadas pela Lambda studio-on-monitor."""
+    table = dynamodb.Table(MONITOR_TABLE)
+    state = table.get_item(Key={"id": "state", "sk": "current"}).get("Item") or {}
+    latest = lambda kind, limit: table.query(
+        KeyConditionExpression=Key("id").eq(kind), ScanIndexForward=False, Limit=limit
+    ).get("Items", [])
+    totals = {}
+    for day in latest("day", 30):
+        for key, d in day["sites"].items():
+            t = totals.setdefault(key, {"n": 0, "ok": 0, "ms": 0})
+            for field in t:
+                t[field] += d[field]
+    fields = ("name", "url", "up", "code", "ms", "reason", "since", "cert_expires", "domain_expires")
+    sites = {}
+    for key, site in state.get("sites", {}).items():
+        t = totals.get(key)
+        sites[key] = {f: site.get(f) for f in fields}
+        sites[key]["uptime_30d"] = float(t["ok"]) / float(t["n"]) * 100 if t and t["n"] else None
+        sites[key]["avg_ms_30d"] = round(float(t["ms"]) / float(t["ok"])) if t and t["ok"] else None
+    incidents = [
+        {f: i.get(f) for f in ("sk", "site", "name", "url", "reason", "started_at", "ended_at")} for i in latest("incident", 20)
+    ]
+    return _response(200, _jsonable({"checked_at": state.get("checked_at"), "sites": sites, "incidents": incidents}))
+
+
 # --- Sites de clientes -------------------------------------------------------
 
 
@@ -390,7 +421,7 @@ def lambda_handler(event, context):
         return _site_settings("GET")
 
     table_name = TABLES.get(resource)
-    if not table_name and resource not in ("github", "me", "site-settings", "uploads"):
+    if not table_name and resource not in ("github", "me", "monitor", "site-settings", "uploads"):
         return _response(404, {"error": "rota desconhecida"})
     login = _login(headers)
     if not login:
@@ -403,6 +434,10 @@ def lambda_handler(event, context):
         if method != "GET":
             return _response(405, {"error": "método não permitido"})
         return _response(200, login)
+    if resource == "monitor":
+        if method != "GET":
+            return _response(405, {"error": "método não permitido"})
+        return _monitor()
     if resource in ("site-settings", "uploads"):
         body = _json_body(event)
         if body is None:
