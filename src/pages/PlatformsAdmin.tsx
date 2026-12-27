@@ -853,7 +853,7 @@ const PlatformsAdmin = () => {
           </section>
         </div>
 
-        <MonitorCard data={monitor} error={monitorError} />
+        <MonitorCard data={monitor} error={monitorError} inProgress={migrationSites.map(siteKey)} />
 
         <AwsCard />
       </div>

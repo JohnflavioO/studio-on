@@ -8,11 +8,19 @@ const DOMAIN_DAYS = 30;
 const when = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
-const MonitorCard = ({ data, error }: { data: MonitorData | null; error: string | null }) => {
+type MonitorCardProps = {
+  data: MonitorData | null;
+  error: string | null;
+  /** Chaves dos sites em andamento: neles, pedir login é o esperado. */
+  inProgress: string[];
+};
+
+const MonitorCard = ({ data, error, inProgress }: MonitorCardProps) => {
   const warnings = data
     ? Object.entries(data.sites).flatMap(([key, s]) => {
         const list: { key: string; text: string }[] = [];
-        if (s.up && s.code === 401) list.push({ key: `${key}-401`, text: `${s.name}: o site está no ar, mas pede login a quem visita.` });
+        if (s.up && s.code === 401 && !inProgress.includes(key))
+          list.push({ key: `${key}-401`, text: `${s.name}: o site está no ar, mas pede login a quem visita.` });
         if (s.cert_expires && daysUntil(s.cert_expires) <= CERT_DAYS)
           list.push({ key: `${key}-ssl`, text: `${s.name}: certificado SSL vence em ${Math.max(0, daysUntil(s.cert_expires))} dias.` });
         if (s.domain_expires && daysUntil(s.domain_expires) <= DOMAIN_DAYS)
