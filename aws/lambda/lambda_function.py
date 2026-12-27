@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import unicodedata
 import uuid
 import urllib.error
 import urllib.request
@@ -22,8 +23,17 @@ API_KEY = os.environ.get("STUDIO_ON_API_KEY", "")
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://iteutzzjejlsrkaiugvh.supabase.co").rstrip("/")
 SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0ZXV0enpqZWpsc3JrYWl1Z3ZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMzE0OTEsImV4cCI6MjA5MjYwNzQ5MX0.LkLMVvp2CSoGAETtUd6-eDmxqvTQT3A2-vqnv_dd_5Y")
 
-# Rotas que, além da x-api-key, exigem alguém logado e aprovado no painel.
-LOGIN_REQUIRED = {"client-sites", "github"}
+# A x-api-key vai no código do site, então não protege nada sozinha: toda rota exige alguém
+# logado e aprovado no painel. A única exceção é /public-proposal, que devolve uma proposta pelo link.
+# Propostas e recibos ainda são separados por empresa: cada um só vê e mexe nos da sua.
+COMPANY_SCOPED = {"proposals", "receipts"}
+
+# Campos que a página pública da proposta mostra. Nada além disso sai sem login.
+PUBLIC_PROPOSAL_FIELDS = (
+    "id", "slug", "client_name", "service_type", "short_summary", "project_objective",
+    "detailed_description", "additional_notes", "observations", "project_images", "items",
+    "setup_fee", "monthly_fee", "stripe_link", "whatsapp_link", "created_at",
+)
 LOGIN_CACHE_SECONDS = 300
 _login_cache = {}
 
@@ -78,31 +88,56 @@ def _supabase_get(path, token):
         return json.loads(resp.read().decode("utf-8") or "null")
 
 
-def _logged_in_and_approved(headers):
-    """Confere no Supabase se o token é de um usuário logado e com cadastro aprovado."""
+def _login(headers):
+    """Confere no Supabase o token do painel. Devolve {"company_id": ...} se o cadastro está aprovado, senão None."""
     auth = headers.get("authorization", "")
     if not auth.lower().startswith("bearer "):
-        return False
+        return None
     token = auth[7:].strip()
     if not token:
-        return False
+        return None
     now = datetime.now(timezone.utc).timestamp()
-    if _login_cache.get(token, 0) > now:
-        return True
+    cached = _login_cache.get(token)
+    if cached and cached[0] > now:
+        return cached[1]
     try:
         user = _supabase_get("/auth/v1/user", token)
         user_id = (user or {}).get("id")
         if not user_id:
-            return False
-        rows = _supabase_get(f"/rest/v1/profiles?select=is_approved&id=eq.{user_id}", token)
+            return None
+        rows = _supabase_get(f"/rest/v1/profiles?select=is_approved,company_id&id=eq.{user_id}", token)
         if not rows or rows[0].get("is_approved") is not True:
-            return False
+            return None
     except (urllib.error.URLError, ValueError, TimeoutError, OSError):
-        return False
+        return None
+    login = {"company_id": rows[0].get("company_id")}
     if len(_login_cache) > 200:
         _login_cache.clear()
-    _login_cache[token] = now + LOGIN_CACHE_SECONDS
-    return True
+    _login_cache[token] = (now + LOGIN_CACHE_SECONDS, login)
+    return login
+
+
+# --- Proposta pública --------------------------------------------------------
+
+
+def _scan(table):
+    """Lê a tabela inteira (o DynamoDB devolve no máximo 1 MB por vez)."""
+    page = table.scan()
+    items = page.get("Items", [])
+    while page.get("LastEvaluatedKey"):
+        page = table.scan(ExclusiveStartKey=page["LastEvaluatedKey"])
+        items.extend(page.get("Items", []))
+    return items
+
+
+def _public_proposal(params):
+    """Uma única proposta, achada pelo endereço exato do link."""
+    slug = unicodedata.normalize("NFC", params.get("slug") or "")
+    if slug:
+        for item in _scan(dynamodb.Table(TABLES["proposals"])):
+            if unicodedata.normalize("NFC", str(item.get("slug") or "")) == slug:
+                return _response(200, _jsonable({k: item[k] for k in PUBLIC_PROPOSAL_FIELDS if k in item}))
+    return _response(404, {"error": "proposta não encontrada"})
 
 
 # --- GitHub ------------------------------------------------------------------
@@ -240,23 +275,40 @@ def lambda_handler(event, context):
     parts = [p for p in path.split("/") if p]
     resource = parts[0] if parts else ""
     item_id = parts[1] if len(parts) > 1 else None
+    if resource == "public-proposal":
+        if method != "GET":
+            return _response(405, {"error": "método não permitido"})
+        return _public_proposal(event.get("queryStringParameters") or {})
+
     table_name = TABLES.get(resource)
     if not table_name and resource != "github":
         return _response(404, {"error": "rota desconhecida, use /proposals, /receipts, /client-sites ou /github"})
-    if resource in LOGIN_REQUIRED and not _logged_in_and_approved(headers):
+    login = _login(headers)
+    if not login:
         return _response(401, {"error": "faça login no painel"})
+    scoped = resource in COMPANY_SCOPED
+    company_id = login["company_id"]
+    if scoped and not company_id:
+        return _response(403, {"error": "usuário sem empresa vinculada"})
     if resource == "github":
         if method != "GET":
             return _response(405, {"error": "método não permitido"})
         return _github_activity(event.get("queryStringParameters") or {})
     table = dynamodb.Table(table_name)
 
+    def find(key):
+        """Registro pelo id; o de outra empresa conta como inexistente."""
+        item = table.get_item(Key={"id": key}).get("Item")
+        return item if item and (not scoped or item.get("company_id") == company_id) else None
+
     # --- Leitura ---
     if method == "GET":
         if item_id:
-            item = table.get_item(Key={"id": item_id}).get("Item")
+            item = find(item_id)
             return _response(200, _jsonable(item)) if item else _response(404, {"error": "não encontrado"})
-        items = table.scan().get("Items", [])
+        items = _scan(table)
+        if scoped:
+            items = [i for i in items if i.get("company_id") == company_id]
         items.sort(key=lambda x: x.get("created_at", ""), reverse=True)
         return _response(200, _jsonable(items))
 
@@ -277,6 +329,11 @@ def lambda_handler(event, context):
         if method == "POST":
             body["id"] = str(uuid.uuid4())
 
+    if scoped:
+        body["company_id"] = company_id
+        if method == "POST":
+            body.pop("id", None)  # o id é sempre da API: não dá para sobrescrever outro registro
+
     if method == "POST":
         if resource == "proposals" and not body.get("client_name"):
             return _response(400, {"error": "client_name é obrigatório"})
@@ -289,7 +346,7 @@ def lambda_handler(event, context):
             if not body.get("receipt_number"):
                 # Próximo número sequencial: REC-0006, REC-0007...
                 nums = []
-                for it in table.scan().get("Items", []):
+                for it in _scan(table):
                     rn = str(it.get("receipt_number", ""))
                     if rn.startswith("REC-") and rn[4:].isdigit():
                         nums.append(int(rn[4:]))
@@ -301,7 +358,7 @@ def lambda_handler(event, context):
         return _response(400, {"error": "id é obrigatório na URL"})
 
     if method == "PUT":
-        existing = table.get_item(Key={"id": item_id}).get("Item")
+        existing = find(item_id)
         if not existing:
             return _response(404, {"error": "não encontrado"})
         existing.update(body)
@@ -312,7 +369,7 @@ def lambda_handler(event, context):
         return _response(200, _jsonable(existing))
 
     if method == "DELETE":
-        existing = table.get_item(Key={"id": item_id}).get("Item")
+        existing = find(item_id)
         if not existing:
             return _response(404, {"error": "não encontrado"})
         table.delete_item(Key={"id": item_id})

@@ -1,9 +1,11 @@
+import { supabase } from "@/integrations/supabase/client";
+
 // Acesso à API AWS (Lambda studio-on-api) para propostas e recibos.
 // Leitura e escrita passam por aqui; propostas e recibos não são mais gravados no Supabase.
 
 const API_URL = (import.meta.env.VITE_STUDIO_ON_API_URL as string | undefined)?.replace(/\/+$/, "");
 
-// Chave da API: só pela variável de ambiente, nunca no código.
+// Chave da API: vai no pacote do site, então não é segredo. Quem protege os dados é o login (withLogin).
 const API_KEY = import.meta.env.VITE_STUDIO_ON_API_KEY as string | undefined;
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -74,28 +76,40 @@ export const requestStudioOnApi = async <T>(
   }
 };
 
-export const fetchStudioOnApi = <T>(path: string): Promise<T> => requestStudioOnApi<T>("GET", path);
+// Toda rota do painel exige o token da sessão; só /public-proposal funciona sem ele.
+export const withLogin = async <T>(method: HttpMethod, path: string, body?: unknown) => {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Sessão expirada: entre de novo no painel.");
+  return requestStudioOnApi<T>(method, path, body, { Authorization: `Bearer ${token}` });
+};
+
+export const fetchStudioOnApi = <T>(path: string): Promise<T> => withLogin<T>("GET", path);
+
+// Página pública da proposta: uma só, pelo endereço do link.
+export const fetchPublicProposal = (slug: string) =>
+  requestStudioOnApi<ApiRow>("GET", `/public-proposal?${new URLSearchParams({ slug })}`);
 
 const itemPath = (collection: "proposals" | "receipts", id: string) =>
   `/${collection}/${encodeURIComponent(id)}`;
 
 // --- Propostas ---------------------------------------------------------------
 
-export const createProposal = (data: ApiRow) => requestStudioOnApi<ApiRow>("POST", "/proposals", data);
+export const createProposal = (data: ApiRow) => withLogin<ApiRow>("POST", "/proposals", data);
 
 export const updateProposal = (id: string, data: ApiRow) =>
-  requestStudioOnApi<ApiRow>("PUT", itemPath("proposals", id), data);
+  withLogin<ApiRow>("PUT", itemPath("proposals", id), data);
 
-export const deleteProposal = (id: string) => requestStudioOnApi<ApiRow>("DELETE", itemPath("proposals", id));
+export const deleteProposal = (id: string) => withLogin<ApiRow>("DELETE", itemPath("proposals", id));
 
 // --- Recibos -----------------------------------------------------------------
 
-export const createReceipt = (data: ApiRow) => requestStudioOnApi<ApiRow>("POST", "/receipts", data);
+export const createReceipt = (data: ApiRow) => withLogin<ApiRow>("POST", "/receipts", data);
 
 export const updateReceipt = (id: string, data: ApiRow) =>
-  requestStudioOnApi<ApiRow>("PUT", itemPath("receipts", id), data);
+  withLogin<ApiRow>("PUT", itemPath("receipts", id), data);
 
-export const deleteReceipt = (id: string) => requestStudioOnApi<ApiRow>("DELETE", itemPath("receipts", id));
+export const deleteReceipt = (id: string) => withLogin<ApiRow>("DELETE", itemPath("receipts", id));
 
 // --- Conversões --------------------------------------------------------------
 

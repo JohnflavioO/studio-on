@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const withLogin = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/clientSites", () => ({ withLogin }));
+vi.mock("@/lib/studioOnApi", () => ({ withLogin }));
 
 import { getRepoActivity } from "./github";
 

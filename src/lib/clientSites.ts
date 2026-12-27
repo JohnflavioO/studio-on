@@ -1,6 +1,5 @@
-import { supabase } from "@/integrations/supabase/client";
 import { ACTIVE_CLIENTS, MIGRATIONS, type MigrationStep, type StepStatus } from "@/lib/platforms";
-import { StudioOnApiError, requestStudioOnApi, type HttpMethod } from "@/lib/studioOnApi";
+import { StudioOnApiError, withLogin } from "@/lib/studioOnApi";
 
 // Sites de clientes ficam na API AWS (Lambda studio-on-api, rota /client-sites, tabela studio-on-sites).
 // Além da chave da API, a rota exige o login do painel: mandamos o token da sessão.
@@ -29,13 +28,6 @@ export type ClientSitesResult = {
   /** true quando a rota /client-sites ainda não foi ligada na Lambda. */
   missing: boolean;
   message: string | null;
-};
-
-export const withLogin = async <T>(method: HttpMethod, path: string, body?: unknown) => {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-  if (!token) throw new Error("Sessão expirada: entre de novo no painel.");
-  return requestStudioOnApi<T>(method, path, body, { Authorization: `Bearer ${token}` });
 };
 
 const sitePath = (id: string) => `/client-sites/${encodeURIComponent(id)}`;

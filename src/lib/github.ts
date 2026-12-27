@@ -1,7 +1,7 @@
 // Atividade dos repositórios do GitHub, lida pela API AWS (rota /github da Lambda studio-on-api).
 // Se ela falhar, usa a API pública e, por último, os dados salvos neste navegador.
 
-import { withLogin } from "@/lib/clientSites";
+import { withLogin } from "@/lib/studioOnApi";
 
 const API = "https://api.github.com";
 const CACHE_MS = 10 * 60 * 1000;
