@@ -14,27 +14,20 @@ import CustomScripts from "./components/CustomScripts.tsx";
 import ChatWidget from "./pages/ChatWidget.tsx";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { getAccessToken, hasSession } from "@/lib/auth";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const [session, setSession] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<"loading" | "in" | "out">("loading");
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setLoading(false);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
-
-    return () => subscription.unsubscribe();
+    // Sem internet a sessão continua valendo; só sai quando o Cognito recusa.
+    getAccessToken()
+      .then((token) => setStatus(token ? "in" : "out"))
+      .catch(() => setStatus(hasSession() ? "in" : "out"));
   }, []);
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center bg-background text-foreground">Carregando...</div>;
-  if (!session) return <Navigate to="/admin/login" replace />;
+  if (status === "loading") return <div className="min-h-screen flex items-center justify-center bg-background text-foreground">Carregando...</div>;
+  if (status === "out") return <Navigate to="/admin/login" replace />;
   return <>{children}</>;
 };
 

@@ -1,7 +1,7 @@
-import { supabase } from "@/integrations/supabase/client";
+import { getAccessToken } from "@/lib/auth";
 
 // Acesso à API AWS (Lambda studio-on-api) para propostas e recibos.
-// Leitura e escrita passam por aqui; propostas e recibos não são mais gravados no Supabase.
+// Leitura e escrita passam por aqui.
 
 const API_URL = (import.meta.env.VITE_STUDIO_ON_API_URL as string | undefined)?.replace(/\/+$/, "");
 
@@ -13,8 +13,8 @@ const REQUEST_TIMEOUT_MS = 10_000;
 // Linha crua como a API devolve; cada módulo converte para o seu tipo.
 export type ApiRow = Record<string, unknown>;
 
-export const STUDIO_ON_API_FALLBACK_MESSAGE =
-  "Não foi possível carregar os dados da API AWS. Exibindo dados do Supabase.";
+export const STUDIO_ON_API_ERROR_MESSAGE =
+  "Não foi possível carregar os dados da API AWS. Atualize a página para tentar de novo.";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
 
@@ -76,10 +76,9 @@ export const requestStudioOnApi = async <T>(
   }
 };
 
-// Toda rota do painel exige o token da sessão; só /public-proposal funciona sem ele.
+// Toda rota do painel exige o token da sessão; só a proposta pública e a leitura dos scripts do site dispensam.
 export const withLogin = async <T>(method: HttpMethod, path: string, body?: unknown) => {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
+  const token = await getAccessToken();
   if (!token) throw new Error("Sessão expirada: entre de novo no painel.");
   return requestStudioOnApi<T>(method, path, body, { Authorization: `Bearer ${token}` });
 };
@@ -89,6 +88,35 @@ export const fetchStudioOnApi = <T>(path: string): Promise<T> => withLogin<T>("G
 // Página pública da proposta: uma só, pelo endereço do link.
 export const fetchPublicProposal = (slug: string) =>
   requestStudioOnApi<ApiRow>("GET", `/public-proposal?${new URLSearchParams({ slug })}`);
+
+export type ProposalEvent = "view" | "click_whatsapp" | "click_stripe";
+
+export const sendProposalEvent = (slug: string, type: ProposalEvent) =>
+  requestStudioOnApi<unknown>("POST", "/public-proposal", { slug, type });
+
+// --- Usuário, scripts do site e imagens --------------------------------------
+
+export type PanelUser = { company_id: string | null; email?: string | null; name?: string | null };
+
+export const fetchMe = () => withLogin<PanelUser>("GET", "/me");
+
+export type SiteScripts = { header_scripts: string; footer_scripts: string };
+
+export const fetchSiteScripts = () => requestStudioOnApi<SiteScripts>("GET", "/site-settings");
+export const saveSiteScripts = (scripts: SiteScripts) => withLogin<SiteScripts>("PUT", "/site-settings", scripts);
+
+// A API autoriza o envio e o navegador manda o arquivo direto para o S3.
+export const uploadProposalImage = async (file: File): Promise<string> => {
+  const target = await withLogin<{ url: string; fields: Record<string, string>; public_url: string }>("POST", "/uploads", {
+    content_type: file.type,
+  });
+  const form = new FormData();
+  Object.entries(target.fields).forEach(([name, value]) => form.append(name, value));
+  form.append("file", file);
+  const res = await fetch(target.url, { method: "POST", body: form });
+  if (!res.ok) throw new Error(res.status === 400 ? "a imagem passa de 10 MB" : `o S3 respondeu ${res.status}`);
+  return target.public_url;
+};
 
 const itemPath = (collection: "proposals" | "receipts", id: string) =>
   `/${collection}/${encodeURIComponent(id)}`;
@@ -113,7 +141,7 @@ export const deleteReceipt = (id: string) => withLogin<ApiRow>("DELETE", itemPat
 
 // --- Conversões --------------------------------------------------------------
 
-// A API devolve "2026-05-04 13:43:37.560259+00"; o Supabase devolvia
+// A API devolve "2026-05-04 13:43:37.560259+00"; o formulário espera
 // "2026-05-04T13:43:37.560259+00:00". Normaliza para ISO, que todo navegador entende.
 export const normalizeTimestamp = (value: unknown): string => {
   if (typeof value !== "string") return "";

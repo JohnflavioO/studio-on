@@ -1,10 +1,11 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { getProposalBySlug, trackProposalView, trackProposalEvent, Proposal } from "@/lib/proposals";
+import { getProposalBySlug, trackProposalEvent, Proposal } from "@/lib/proposals";
+import type { ProposalEvent } from "@/lib/studioOnApi";
 import { Button } from "@/components/ui/button";
 import { Check, MessageCircle, ArrowRight, Download, Copy, Calendar, Info, Target, Layout, ShieldCheck, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { hasSession as isSignedIn } from "@/lib/auth";
 
 const ProposalView = () => {
   const { slug } = useParams();
@@ -12,13 +13,7 @@ const ProposalView = () => {
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [hasSession, setHasSession] = useState(false);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setHasSession(!!session);
-    });
-  }, []);
+  const [hasSession] = useState(isSignedIn);
 
   useEffect(() => {
     const fetchProposal = async () => {
@@ -28,7 +23,8 @@ const ProposalView = () => {
           if (data) {
             setProposal(data as unknown as Proposal);
             setIsLoaded(true);
-            trackProposalView(data.id);
+            // Quem está logado no painel não conta como visita do cliente.
+            if (!isSignedIn()) trackProposalEvent(data.slug, "view");
           } else {
             setNotFound(true);
             console.error("Proposal not found for slug:", slug);
@@ -69,8 +65,8 @@ const ProposalView = () => {
     window.print();
   };
 
-  const handleAction = (type: string, url: string) => {
-    trackProposalEvent(proposal.id, type);
+  const handleAction = (type: ProposalEvent, url: string) => {
+    if (!hasSession) trackProposalEvent(proposal.slug, type);
     window.open(url, '_blank');
   };
 

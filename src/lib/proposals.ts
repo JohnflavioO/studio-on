@@ -1,4 +1,3 @@
-import { supabase } from "@/integrations/supabase/client";
 import {
   ApiRow,
   createProposal,
@@ -7,11 +6,13 @@ import {
   fetchStudioOnApi,
   formatMoneyText,
   parseMoneyText,
+  sendProposalEvent,
   updateProposal,
   normalizeTimestamp,
   sortByCreatedAtDesc,
-  STUDIO_ON_API_FALLBACK_MESSAGE,
+  STUDIO_ON_API_ERROR_MESSAGE,
   StudioOnApiError,
+  type ProposalEvent,
 } from "@/lib/studioOnApi";
 
 export interface ProposalItem {
@@ -44,24 +45,12 @@ export interface Proposal {
 }
 
 export const saveProposal = async (proposal: Partial<Proposal>) => {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Usuário não autenticado");
-
-  // Get current user's company_id
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('company_id')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile?.company_id) throw new Error("Usuário não possui empresa vinculada");
-
   // Grava só na API AWS. Se ela falhar, o erro sobe e nada é salvo.
   // id e created_at são da API; valores vão como número, como a API guarda.
-  const { id, created_at: _createdAt, ...fields } = proposal;
+  // A empresa também: a API usa a do usuário logado.
+  const { id, created_at: _createdAt, company_id: _companyId, ...fields } = proposal;
   const proposalData: ApiRow = {
     ...fields,
-    company_id: profile.company_id,
     ...('setup_fee' in fields ? { setup_fee: parseMoneyText(fields.setup_fee) } : {}),
     ...('monthly_fee' in fields ? { monthly_fee: parseMoneyText(fields.monthly_fee) } : {}),
   };
@@ -76,7 +65,7 @@ export const removeProposal = async (id: string) => {
 
 export interface ProposalsResult {
   data: Proposal[];
-  // Preenchido quando a API AWS falhou e os dados vieram do Supabase.
+  // Preenchido quando a API AWS falhou.
   apiError: string | null;
 }
 
@@ -91,31 +80,15 @@ const normalizeApiProposal = (row: ApiRow): Proposal => ({
   created_at: normalizeTimestamp(row.created_at),
 }) as unknown as Proposal;
 
-const getProposalsFromSupabase = async (companyId: string) => {
-  const { data, error } = await supabase
-    .from('proposals')
-    .select('*')
-    .eq('company_id', companyId)
-    .order('created_at', { ascending: false });
-
-  if (error) throw error;
-  return data as unknown as Proposal[];
-};
-
-// Lê da API AWS; se ela falhar, lê do Supabase e devolve a mensagem de erro.
-// companyId limita a lista à empresa do usuário, como o Supabase fazia.
-export const getProposals = async (companyId: string): Promise<ProposalsResult> => {
+// A API devolve só as propostas da empresa do usuário logado.
+export const getProposals = async (): Promise<ProposalsResult> => {
   try {
     const rows = await fetchStudioOnApi<ApiRow[]>('/proposals');
     if (!Array.isArray(rows)) throw new Error('Resposta inválida da API AWS');
-    const data = sortByCreatedAtDesc(
-      rows.filter(row => row.company_id === companyId).map(normalizeApiProposal)
-    );
-    return { data, apiError: null };
+    return { data: sortByCreatedAtDesc(rows.map(normalizeApiProposal)), apiError: null };
   } catch (err) {
-    console.error('Erro ao ler propostas da API AWS, usando Supabase:', err);
-    const data = await getProposalsFromSupabase(companyId);
-    return { data, apiError: STUDIO_ON_API_FALLBACK_MESSAGE };
+    console.error('Erro ao ler propostas da API AWS:', err);
+    return { data: [], apiError: STUDIO_ON_API_ERROR_MESSAGE };
   }
 };
 
@@ -129,18 +102,7 @@ export const getProposalBySlug = async (slug: string): Promise<Proposal | null> 
   }
 };
 
-export const trackProposalView = async (proposalId: string) => {
-  const { error } = await supabase
-    .from('proposal_views')
-    .insert({ proposal_id: proposalId });
-
-  if (error) console.error('Error tracking view:', error);
-};
-
-export const trackProposalEvent = async (proposalId: string, eventType: string) => {
-  const { error } = await supabase
-    .from('proposal_events')
-    .insert({ proposal_id: proposalId, event_type: eventType });
-
-  if (error) console.error('Error tracking event:', error);
+// Contagem de visitas e cliques: se falhar, a página do cliente segue normal.
+export const trackProposalEvent = (slug: string, type: ProposalEvent) => {
+  sendProposalEvent(slug, type).catch((err) => console.error("Erro ao registrar evento da proposta:", err));
 };

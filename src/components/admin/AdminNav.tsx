@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FileText, FileCheck, LogOut, Globe, Menu, X, Moon, Sun, LayoutGrid } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { signOut } from "@/lib/auth";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
 
 interface AdminNavProps {
@@ -29,7 +29,7 @@ const AdminNav = ({ subtitle, extraActions }: AdminNavProps) => {
   const themeLabel = dark ? "Modo claro" : "Modo escuro";
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await signOut();
     navigate("/admin/login");
   };
 

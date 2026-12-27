@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import re
@@ -19,12 +20,18 @@ TABLES = {
 }
 API_KEY = os.environ.get("STUDIO_ON_API_KEY", "")
 
-# Login do painel (Supabase Auth). Os dois valores são públicos: os mesmos que o site usa no navegador.
+# Login do painel (Amazon Cognito). Os dois valores são públicos: o site usa os mesmos no navegador.
+COGNITO_POOL_ID = os.environ.get("COGNITO_POOL_ID", "us-east-2_ekkUxz8bF")
+COGNITO_CLIENT_ID = os.environ.get("COGNITO_CLIENT_ID", "4tub35ufv22ndta3i21di81hqi")
+COGNITO_URL = f"https://cognito-idp.{COGNITO_POOL_ID.split('_')[0]}.amazonaws.com"
+
+# Login antigo (Supabase Auth), aceito só durante a troca. Os dois valores são públicos: os mesmos que o site usa no navegador.
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://iteutzzjejlsrkaiugvh.supabase.co").rstrip("/")
 SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0ZXV0enpqZWpsc3JrYWl1Z3ZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMzE0OTEsImV4cCI6MjA5MjYwNzQ5MX0.LkLMVvp2CSoGAETtUd6-eDmxqvTQT3A2-vqnv_dd_5Y")
 
 # A x-api-key vai no código do site, então não protege nada sozinha: toda rota exige alguém
-# logado e aprovado no painel. A única exceção é /public-proposal, que devolve uma proposta pelo link.
+# logado no painel. As exceções são /public-proposal (uma proposta pelo link, e a contagem de
+# visitas dela) e a leitura de /site-settings.
 # Propostas e recibos ainda são separados por empresa: cada um só vê e mexe nos da sua.
 COMPANY_SCOPED = {"proposals", "receipts"}
 
@@ -36,6 +43,17 @@ PUBLIC_PROPOSAL_FIELDS = (
 )
 LOGIN_CACHE_SECONDS = 300
 _login_cache = {}
+
+# Eventos que a página pública da proposta registra, e o contador de cada um.
+PROPOSAL_EVENTS = {"view": "view_count", "click_whatsapp": "whatsapp_clicks", "click_stripe": "stripe_clicks"}
+
+CONFIG_TABLE = "studio-on-config"
+SITE_SETTINGS_FIELDS = ("header_scripts", "footer_scripts")
+
+IMAGES_BUCKET = "studio-on-proposal-images"
+IMAGES_REGION = "us-east-2"
+IMAGE_MAX_BYTES = 10 * 1024 * 1024
+IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
 
 # Atividade dos repositórios. O token (fine-grained, só leitura) fica apenas na variável de ambiente.
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
@@ -72,6 +90,18 @@ def _response(status, body=None):
     }
 
 
+def _json_body(event):
+    """Corpo da requisição como dict (números em Decimal), ou None se não for um objeto JSON."""
+    try:
+        raw = event.get("body") or "{}"
+        if event.get("isBase64Encoded"):
+            raw = base64.b64decode(raw).decode("utf-8")
+        body = json.loads(raw, parse_float=Decimal, parse_int=Decimal)
+    except (ValueError, TypeError):
+        return None
+    return body if isinstance(body, dict) else None
+
+
 def _now():
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
@@ -88,8 +118,46 @@ def _supabase_get(path, token):
         return json.loads(resp.read().decode("utf-8") or "null")
 
 
+def _token_claims(token):
+    """Lê o conteúdo do token SEM conferir a assinatura: sozinho não prova nada."""
+    try:
+        part = token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+        return claims if isinstance(claims, dict) else {}
+    except (IndexError, ValueError):
+        return {}
+
+
+def _cognito_login(token, claims):
+    """O Cognito confere assinatura, validade e revogação; aqui conferimos se o token é do nosso painel."""
+    if claims.get("client_id") != COGNITO_CLIENT_ID or claims.get("token_use") != "access":
+        return None
+    req = urllib.request.Request(
+        COGNITO_URL,
+        data=json.dumps({"AccessToken": token}).encode("utf-8"),
+        headers={
+            "Content-Type": "application/x-amz-json-1.1",
+            "X-Amz-Target": "AWSCognitoIdentityProviderService.GetUser",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        user = json.loads(resp.read().decode("utf-8"))
+    attrs = {a["Name"]: a.get("Value") for a in user.get("UserAttributes", [])}
+    return {"company_id": attrs.get("custom:company_id"), "email": attrs.get("email"), "name": attrs.get("name")}
+
+
+def _supabase_login(token):
+    user_id = (_supabase_get("/auth/v1/user", token) or {}).get("id")
+    if not user_id:
+        return None
+    rows = _supabase_get(f"/rest/v1/profiles?select=is_approved,company_id&id=eq.{user_id}", token)
+    if not rows or rows[0].get("is_approved") is not True:
+        return None
+    return {"company_id": rows[0].get("company_id")}
+
+
 def _login(headers):
-    """Confere no Supabase o token do painel. Devolve {"company_id": ...} se o cadastro está aprovado, senão None."""
+    """Confere o token do painel. Devolve {"company_id": ...} de quem tem acesso, senão None."""
     auth = headers.get("authorization", "")
     if not auth.lower().startswith("bearer "):
         return None
@@ -101,16 +169,15 @@ def _login(headers):
     if cached and cached[0] > now:
         return cached[1]
     try:
-        user = _supabase_get("/auth/v1/user", token)
-        user_id = (user or {}).get("id")
-        if not user_id:
-            return None
-        rows = _supabase_get(f"/rest/v1/profiles?select=is_approved,company_id&id=eq.{user_id}", token)
-        if not rows or rows[0].get("is_approved") is not True:
-            return None
+        claims = _token_claims(token)
+        if claims.get("iss") == f"{COGNITO_URL}/{COGNITO_POOL_ID}":
+            login = _cognito_login(token, claims)
+        else:
+            login = _supabase_login(token)
     except (urllib.error.URLError, ValueError, TimeoutError, OSError):
         return None
-    login = {"company_id": rows[0].get("company_id")}
+    if not login:
+        return None
     if len(_login_cache) > 200:
         _login_cache.clear()
     _login_cache[token] = (now + LOGIN_CACHE_SECONDS, login)
@@ -130,14 +197,78 @@ def _scan(table):
     return items
 
 
-def _public_proposal(params):
+def _proposal_by_slug(slug):
     """Uma única proposta, achada pelo endereço exato do link."""
-    slug = unicodedata.normalize("NFC", params.get("slug") or "")
+    slug = unicodedata.normalize("NFC", slug) if isinstance(slug, str) else ""
     if slug:
         for item in _scan(dynamodb.Table(TABLES["proposals"])):
             if unicodedata.normalize("NFC", str(item.get("slug") or "")) == slug:
-                return _response(200, _jsonable({k: item[k] for k in PUBLIC_PROPOSAL_FIELDS if k in item}))
-    return _response(404, {"error": "proposta não encontrada"})
+                return item
+    return None
+
+
+def _public_proposal(params):
+    item = _proposal_by_slug(params.get("slug"))
+    if not item:
+        return _response(404, {"error": "proposta não encontrada"})
+    return _response(200, _jsonable({k: item[k] for k in PUBLIC_PROPOSAL_FIELDS if k in item}))
+
+
+def _public_proposal_event(body):
+    """Conta visitas e cliques do cliente na própria proposta."""
+    counter = PROPOSAL_EVENTS.get(str(body.get("type")))
+    if not counter:
+        return _response(400, {"error": "evento desconhecido"})
+    item = _proposal_by_slug(body.get("slug"))
+    if not item:
+        return _response(404, {"error": "proposta não encontrada"})
+    dynamodb.Table(TABLES["proposals"]).update_item(
+        Key={"id": item["id"]},
+        UpdateExpression="ADD #c :one SET #l = :now",
+        ConditionExpression="attribute_exists(id)",
+        ExpressionAttributeNames={"#c": counter, "#l": f"last_{counter}_at"},
+        ExpressionAttributeValues={":one": 1, ":now": _now()},
+    )
+    return _response(200, {"ok": True})
+
+
+# --- Configurações do site e imagens -----------------------------------------
+
+
+def _site_settings(method, body=None):
+    """Scripts que o site carrega. A leitura é pública porque o próprio site precisa deles."""
+    table = dynamodb.Table(CONFIG_TABLE)
+    if method == "GET":
+        item = table.get_item(Key={"id": "site"}).get("Item") or {}
+        return _response(200, {k: item.get(k) or "" for k in SITE_SETTINGS_FIELDS})
+    item = table.get_item(Key={"id": "site"}).get("Item") or {"id": "site"}
+    for key in SITE_SETTINGS_FIELDS:
+        if key in body:
+            if not isinstance(body[key], str) or len(body[key]) > 50_000:
+                return _response(400, {"error": f"{key} inválido"})
+            item[key] = body[key]
+    item["updated_at"] = _now()
+    table.put_item(Item=item)
+    return _response(200, {k: item.get(k) or "" for k in SITE_SETTINGS_FIELDS})
+
+
+def _image_upload(body):
+    """Autoriza o navegador a enviar uma imagem direto ao S3, por 5 minutos."""
+    content_type = body.get("content_type")
+    ext = IMAGE_TYPES.get(content_type) if isinstance(content_type, str) else None
+    if not ext:
+        return _response(400, {"error": "envie uma imagem JPG, PNG, WebP ou GIF"})
+    key = f"{uuid.uuid4().hex}.{ext}"
+    host = f"{IMAGES_BUCKET}.s3.{IMAGES_REGION}.amazonaws.com"
+    s3 = boto3.client("s3", region_name=IMAGES_REGION, endpoint_url=f"https://s3.{IMAGES_REGION}.amazonaws.com")
+    post = s3.generate_presigned_post(
+        IMAGES_BUCKET,
+        key,
+        Fields={"Content-Type": content_type},
+        Conditions=[{"Content-Type": content_type}, ["content-length-range", 1, IMAGE_MAX_BYTES]],
+        ExpiresIn=300,
+    )
+    return _response(200, {"url": f"https://{host}/", "fields": post["fields"], "public_url": f"https://{host}/{key}"})
 
 
 # --- GitHub ------------------------------------------------------------------
@@ -276,13 +407,18 @@ def lambda_handler(event, context):
     resource = parts[0] if parts else ""
     item_id = parts[1] if len(parts) > 1 else None
     if resource == "public-proposal":
-        if method != "GET":
-            return _response(405, {"error": "método não permitido"})
-        return _public_proposal(event.get("queryStringParameters") or {})
+        if method == "GET":
+            return _public_proposal(event.get("queryStringParameters") or {})
+        if method == "POST":
+            body = _json_body(event)
+            return _public_proposal_event(body) if body is not None else _response(400, {"error": "corpo JSON inválido"})
+        return _response(405, {"error": "método não permitido"})
+    if resource == "site-settings" and method == "GET":
+        return _site_settings("GET")
 
     table_name = TABLES.get(resource)
-    if not table_name and resource != "github":
-        return _response(404, {"error": "rota desconhecida, use /proposals, /receipts, /client-sites ou /github"})
+    if not table_name and resource not in ("github", "me", "site-settings", "uploads"):
+        return _response(404, {"error": "rota desconhecida"})
     login = _login(headers)
     if not login:
         return _response(401, {"error": "faça login no painel"})
@@ -290,6 +426,19 @@ def lambda_handler(event, context):
     company_id = login["company_id"]
     if scoped and not company_id:
         return _response(403, {"error": "usuário sem empresa vinculada"})
+    if resource == "me":
+        if method != "GET":
+            return _response(405, {"error": "método não permitido"})
+        return _response(200, login)
+    if resource in ("site-settings", "uploads"):
+        body = _json_body(event)
+        if body is None:
+            return _response(400, {"error": "corpo JSON inválido"})
+        if resource == "site-settings" and method == "PUT":
+            return _site_settings("PUT", body)
+        if resource == "uploads" and method == "POST":
+            return _image_upload(body)
+        return _response(405, {"error": "método não permitido"})
     if resource == "github":
         if method != "GET":
             return _response(405, {"error": "método não permitido"})
@@ -313,11 +462,8 @@ def lambda_handler(event, context):
         return _response(200, _jsonable(items))
 
     # --- Escrita: corpo JSON com números como Decimal ---
-    try:
-        body = json.loads(event.get("body") or "{}", parse_float=Decimal, parse_int=Decimal)
-    except Exception:
-        return _response(400, {"error": "corpo JSON inválido"})
-    if not isinstance(body, dict):
+    body = _json_body(event)
+    if body is None:
         return _response(400, {"error": "corpo precisa ser um objeto JSON"})
 
     if resource == "client-sites" and method in ("POST", "PUT"):

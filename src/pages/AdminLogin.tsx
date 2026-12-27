@@ -4,110 +4,112 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Lock, UserPlus, Eye, EyeOff } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Lock, Eye, EyeOff } from "lucide-react";
+import { completeNewPassword, confirmPasswordReset, getAccessToken, requestPasswordReset, signIn } from "@/lib/auth";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
+
+// login: e-mail e senha · first: primeiro acesso, cria a senha · forgot: pede o código · reset: código + senha nova
+type Step = "login" | "first" | "forgot" | "reset";
+
+const HINT: Record<Step, string | null> = {
+  login: null,
+  first: "Primeiro acesso: crie a sua senha.",
+  forgot: "Enviaremos um código para o seu e-mail.",
+  reset: "Digite o código que chegou no seu e-mail e a senha nova.",
+};
+const SUBMIT: Record<Step, string> = {
+  login: "ENTRAR NO PAINEL",
+  first: "SALVAR SENHA E ENTRAR",
+  forgot: "ENVIAR CÓDIGO",
+  reset: "TROCAR SENHA",
+};
 
 const AdminLogin = () => {
   useAdminTheme();
+  const navigate = useNavigate();
+  const [step, setStep] = useState<Step>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [companyName, setCompanyName] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [challenge, setChallenge] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isPendingApproval, setIsPendingApproval] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const navigate = useNavigate();
 
   useEffect(() => {
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', session.user.id)
-          .maybeSingle();
-
-        if (profile && 'is_approved' in profile && profile.is_approved === false) {
-          setIsPendingApproval(true);
-          return;
-        }
-        
-        navigate("/admin/propostas");
-      }
-    };
-    checkSession();
+    getAccessToken()
+      .then((token) => token && navigate("/admin/propostas"))
+      .catch(() => undefined); // sem conexão: fica no login
   }, [navigate]);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const goTo = (next: Step) => {
+    setPassword("");
+    setNewPassword("");
+    setCode("");
+    setShowPassword(false);
+    setStep(next);
+  };
+
+  const enter = () => {
+    toast.success("Login realizado com sucesso!");
+    navigate("/admin/propostas");
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
     try {
-      const { data: { session }, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) throw error;
-
-      if (session) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', session.user.id)
-          .maybeSingle();
-
-        // Se o perfil existir e tiver a coluna is_approved, verificamos a aprovação
-        // Caso contrário, permitimos o acesso para evitar erros de banco de dados
-        if (profile && 'is_approved' in profile && profile.is_approved === false) {
-          await supabase.auth.signOut();
-          toast.error("Sua conta está aguardando aprovação administrativa.");
-          setLoading(false);
-          return;
-        }
-
-        toast.success("Login realizado com sucesso!");
-        navigate("/admin/propostas");
-      }
-    } catch (error: any) {
-      if (error.message === 'Failed to fetch') {
-        toast.error("Erro de conexão: Não foi possível alcançar o servidor. Verifique sua conexão ou a configuração do Supabase.");
+      if (step === "login") {
+        const result = await signIn(email, password);
+        if (result.status === "ok") return enter();
+        setChallenge(result.challenge);
+        goTo("first");
+      } else if (step === "first") {
+        const result = await completeNewPassword(email, newPassword, challenge);
+        if (result.status === "ok") enter();
+      } else if (step === "forgot") {
+        await requestPasswordReset(email);
+        toast.success("Se o e-mail tiver acesso, o código chega em instantes.");
+        goTo("reset");
       } else {
-        toast.error(error.message || "Erro ao realizar login");
+        await confirmPasswordReset(email, code, newPassword);
+        toast.success("Senha trocada! Entre com a senha nova.");
+        goTo("login");
       }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível concluir.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSignUp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    
-    try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-            company_name: companyName,
-          }
-        }
-      });
-
-      if (error) throw error;
-
-      toast.success("Cadastro realizado! Aguarde a aprovação do administrador para acessar o sistema.");
-    } catch (error: any) {
-      toast.error(error.message || "Erro ao realizar cadastro");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const passwordField = (id: string, label: string, value: string, onChange: (v: string) => void, isNew: boolean) => (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="relative">
+        <Input
+          id={id}
+          type={showPassword ? "text" : "password"}
+          placeholder="••••••••••"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          autoComplete={isNew ? "new-password" : "current-password"}
+          minLength={isNew ? 10 : undefined}
+          required
+          className="pr-10"
+        />
+        <button
+          type="button"
+          onClick={() => setShowPassword(!showPassword)}
+          aria-label={showPassword ? "Esconder senha" : "Mostrar senha"}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+        >
+          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+      {isNew && <p className="text-xs text-muted-foreground">10 caracteres ou mais, com letra maiúscula, minúscula e número.</p>}
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 relative overflow-hidden">
@@ -147,131 +149,54 @@ const AdminLogin = () => {
           <p className="text-muted-foreground text-sm uppercase tracking-[0.2em] font-medium">Gestão Inteligente de Propostas</p>
         </div>
 
-        <Tabs defaultValue="login" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-8">
-            <TabsTrigger value="login">Entrar</TabsTrigger>
-            <TabsTrigger value="signup">Cadastrar</TabsTrigger>
-          </TabsList>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {HINT[step] && <p className="text-center text-sm text-muted-foreground">{HINT[step]}</p>}
 
-          {isPendingApproval ? (
-            <div className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-xl text-amber-500 text-sm text-center animate-pulse">
-              Sua conta está aguardando aprovação administrativa. Você receberá acesso em breve.
-              <Button 
-                variant="ghost" 
-                className="w-full mt-4 text-xs h-8 hover:bg-amber-500/10" 
-                onClick={async () => {
-                  await supabase.auth.signOut();
-                  setIsPendingApproval(false);
-                }}
-              >
-                Sair da conta
-              </Button>
+          <div className="space-y-2">
+            <Label htmlFor="email">E-mail</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="seu@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+              readOnly={step === "first" || step === "reset"}
+              required
+            />
+          </div>
+
+          {step === "login" && passwordField("password", "Senha", password, setPassword, false)}
+
+          {step === "reset" && (
+            <div className="space-y-2">
+              <Label htmlFor="code">Código</Label>
+              <Input
+                id="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                required
+              />
             </div>
-          ) : (
-            <>
-              <TabsContent value="login">
-                <form onSubmit={handleLogin} className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">E-mail</Label>
-                    <Input 
-                      id="email" 
-                      type="email" 
-                      placeholder="seu@email.com" 
-                      value={email} 
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Senha</Label>
-                    <div className="relative">
-                      <Input 
-                        id="password" 
-                        type={showPassword ? "text" : "password"} 
-                        placeholder="••••••••" 
-                        value={password} 
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        className="pr-10"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                      >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
-                    </div>
-                  </div>
-                  <Button type="submit" disabled={loading} className="w-full h-12 bg-gradient-primary font-bold">
-                    {loading ? "CARREGANDO..." : "ENTRAR NO PAINEL"}
-                  </Button>
-                </form>
-              </TabsContent>
-
-              <TabsContent value="signup">
-                <form onSubmit={handleSignUp} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Nome Completo</Label>
-                    <Input 
-                      id="name" 
-                      placeholder="Seu nome" 
-                      value={fullName} 
-                      onChange={(e) => setFullName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="company">Nome da Sua Empresa</Label>
-                    <Input 
-                      id="company" 
-                      placeholder="Nome da sua agência/negócio" 
-                      value={companyName} 
-                      onChange={(e) => setCompanyName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email-signup">E-mail</Label>
-                    <Input 
-                      id="email-signup" 
-                      type="email" 
-                      placeholder="seu@email.com" 
-                      value={email} 
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="password-signup">Senha</Label>
-                    <div className="relative">
-                      <Input 
-                        id="password-signup" 
-                        type={showPassword ? "text" : "password"} 
-                        placeholder="••••••••" 
-                        value={password} 
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        className="pr-10"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                      >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
-                    </div>
-                  </div>
-                  <Button type="submit" disabled={loading} className="w-full h-12 bg-secondary font-bold gap-2">
-                    <UserPlus className="w-5 h-5" />
-                    {loading ? "CRIANDO CONTA..." : "CRIAR MINHA CONTA"}
-                  </Button>
-                </form>
-              </TabsContent>
-            </>
           )}
-        </Tabs>
+
+          {(step === "first" || step === "reset") &&
+            passwordField("new-password", "Senha nova", newPassword, setNewPassword, true)}
+
+          <Button type="submit" disabled={loading} className="w-full h-12 bg-gradient-primary font-bold">
+            {loading ? "CARREGANDO..." : SUBMIT[step]}
+          </Button>
+
+          <button
+            type="button"
+            onClick={() => goTo(step === "login" ? "forgot" : "login")}
+            className="block w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {step === "login" ? "Esqueci a senha" : "Voltar para o login"}
+          </button>
+        </form>
       </div>
     </div>
   );

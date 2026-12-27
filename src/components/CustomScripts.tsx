@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchSiteScripts } from "@/lib/studioOnApi";
 
 const CustomScripts = () => {
   const isLoaded = useRef(false);
@@ -9,18 +9,7 @@ const CustomScripts = () => {
     
     const injectScripts = async () => {
       try {
-        console.log("Fetching custom scripts from database...");
-        const { data, error } = await supabase
-          .from('site_settings')
-          .select('header_scripts, footer_scripts')
-          .single();
-
-        if (error) {
-          if (error.code !== 'PGRST116') {
-            console.error("Error fetching custom scripts:", error);
-          }
-          return;
-        }
+        const data = await fetchSiteScripts();
 
         if (data) {
           console.log("Processing scripts for injection...");

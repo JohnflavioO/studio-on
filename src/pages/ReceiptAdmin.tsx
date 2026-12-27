@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate, useLocation } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { getAccessToken } from "@/lib/auth";
 import { Receipt, getReceipts, saveReceipt, getNextReceiptNumber } from "@/lib/receipts";
 import AdminNav from "@/components/admin/AdminNav";
 import AdminStats from "@/components/admin/AdminStats";
@@ -38,7 +38,6 @@ const ReceiptAdmin = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [loading, setLoading] = useState(true);
-  const [companyId, setCompanyId] = useState<string | null>(null);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [receiptsApiError, setReceiptsApiError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -61,16 +60,10 @@ const ReceiptAdmin = () => {
   useEffect(() => {
     const init = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
+        if (!(await getAccessToken())) {
           navigate("/admin/login");
           return;
         }
-        // Fetch profile to get company_id
-        const { data: profile } = await supabase.from('profiles').select('company_id').eq('id', user.id).single();
-        if (profile) setCompanyId(profile.company_id);
-        
-        // Leitura pela API AWS, com fallback para o Supabase
         const { data, apiError } = await getReceipts();
         setReceipts(data);
         setReceiptsApiError(apiError);
@@ -156,11 +149,6 @@ const ReceiptAdmin = () => {
     } catch (err: any) {
       toast.error("Erro ao salvar recibo: " + err.message);
     }
-  };
-
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate("/admin/login");
   };
 
   const downloadPDF = () => {

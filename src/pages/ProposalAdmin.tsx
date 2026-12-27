@@ -8,13 +8,13 @@ import { saveProposal, removeProposal, Proposal, ProposalItem, getProposals } fr
 import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2, FileCheck, Code } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 
 const SiteSettings = lazy(() => import("@/components/admin/SiteSettings"));
 import AdminNav from "@/components/admin/AdminNav";
 import AdminStats from "@/components/admin/AdminStats";
 import { formatBRL, isThisMonth } from "@/lib/format";
-import { parseMoneyText } from "@/lib/studioOnApi";
+import { getAccessToken } from "@/lib/auth";
+import { fetchMe, parseMoneyText, uploadProposalImage } from "@/lib/studioOnApi";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
 import { FileText, CalendarDays, Wallet, Repeat } from "lucide-react";
 
@@ -25,9 +25,6 @@ const ProposalAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [companyId, setCompanyId] = useState<string | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [pendingUsers, setPendingUsers] = useState<any[]>([]);
-  const [showUserManagement, setShowUserManagement] = useState(false);
   const [showSiteSettings, setShowSiteSettings] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
@@ -59,88 +56,16 @@ const ProposalAdmin = () => {
   useEffect(() => {
     const init = async () => {
       try {
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        
-        if (userError || !user) {
-          console.error("Auth error:", userError);
+        if (!(await getAccessToken())) {
           navigate("/admin/login");
           return;
         }
 
-        // Parallelize profile and proposals fetching
-        let { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
-        
-        if (profileError) throw profileError;
-
-        if (profileError) {
-          console.error("Profile error:", profileError);
-          toast.error("Erro ao carregar perfil.");
-          setLoading(false);
-          return;
-        }
-
-        // Fallback for profile creation if it doesn't exist
-        if (!profile) {
-          console.log("Perfil não encontrado, tentando criar fallback...");
-          const { data: newCompany } = await supabase
-            .from('companies')
-            .insert({ 
-              name: user.user_metadata?.company_name || "Minha Empresa",
-              slug: `company-${user.id.substring(0, 8)}`
-            })
-            .select()
-            .single();
-
-          const { data: newProfile, error: createProfileError } = await supabase
-            .from('profiles')
-            .insert({
-              id: user.id,
-              company_id: newCompany?.id,
-              full_name: user.user_metadata?.full_name || user.email?.split('@')[0],
-            })
-            .select()
-            .single();
-
-          if (createProfileError) {
-            console.error("Error creating profile fallback:", createProfileError);
-            toast.error("Não foi possível criar seu perfil.");
-            setLoading(false);
-            return;
-          }
-          profile = newProfile;
-        }
-
-        if (profile) {
-          setIsAdmin('is_admin' in profile ? !!profile.is_admin : true);
-
-          if (true) { // Permite acesso admin a todos os usuários logados por enquanto para facilitar gestão
-            // Load pending users separately to not block main UI
-            supabase
-              .from('profiles')
-              .select('*')
-              .then(({ data: users }) => {
-                const pending = users?.filter(u => 'is_approved' in u ? u.is_approved === false : false) || [];
-                setPendingUsers(pending);
-              });
-          }
-
-          if ('is_approved' in profile && profile.is_approved === false) {
-            await supabase.auth.signOut();
-            toast.error("Sua conta ainda não foi aprovada.");
-            navigate("/admin/login");
-            return;
-          }
-
-          if (profile.company_id) {
-            setCompanyId(profile.company_id);
-            // Leitura pela API AWS, com fallback para o Supabase
-            const { data: proposalsData, apiError } = await getProposals(profile.company_id);
-            setProposals(proposalsData);
-            setProposalsApiError(apiError);
-          } else {
-            toast.error("Você não tem uma empresa vinculada!");
-          }
-        }
+        const [me, { data, apiError }] = await Promise.all([fetchMe(), getProposals()]);
+        setCompanyId(me.company_id);
+        setProposals(data);
+        setProposalsApiError(apiError);
+        if (!me.company_id) toast.error("Você não tem uma empresa vinculada!");
       } catch (err) {
         console.error("Unexpected error in init:", err);
         toast.error("Ocorreu um erro inesperado.");
@@ -258,22 +183,9 @@ const ProposalAdmin = () => {
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
-      const filePath = `proposals/${fileName}`;
 
       try {
-        const { error: uploadError } = await supabase.storage
-          .from('proposal-images')
-          .upload(filePath, file);
-
-        if (uploadError) throw uploadError;
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('proposal-images')
-          .getPublicUrl(filePath);
-
-        newImages.push(publicUrl);
+        newImages.push(await uploadProposalImage(file));
       } catch (error: any) {
         toast.error(`Erro ao subir imagem: ${error.message}`);
       }
@@ -327,12 +239,10 @@ const ProposalAdmin = () => {
 
     try {
       await saveProposal(newProposal);
-      const { data, apiError } = await getProposals(companyId);
+      const { data, apiError } = await getProposals();
       setProposals(data);
       setProposalsApiError(apiError);
       toast.success(editingId ? "Proposta atualizada com sucesso!" : "Proposta gerada com sucesso!");
-      // A página pública da proposta ainda lê do Supabase, onde a proposta nova
-      // não existe mais; por isso o painel fica aberto, com a proposta já na lista.
       handleReset();
     } catch (error: any) {
       if (error.message === 'Failed to fetch') {
@@ -350,34 +260,13 @@ const ProposalAdmin = () => {
     try {
       await removeProposal(proposal.id);
       if (editingId === proposal.id) handleReset();
-      const { data, apiError } = await getProposals(companyId);
+      const { data, apiError } = await getProposals();
       setProposals(data);
       setProposalsApiError(apiError);
       toast.success("Proposta excluída.");
     } catch (error) {
       toast.error("Erro ao excluir proposta: " + (error instanceof Error ? error.message : String(error)));
     }
-  };
-
-  const handleApproveUser = async (userId: string) => {
-    try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ is_approved: true })
-        .eq('id', userId);
-
-      if (error) throw error;
-
-      toast.success("Usuário aprovado com sucesso!");
-      setPendingUsers(pendingUsers.filter(u => u.id !== userId));
-    } catch (error: any) {
-      toast.error("Erro ao aprovar usuário: " + error.message);
-    }
-  };
-
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate("/admin/login");
   };
 
   const filteredProposals = proposals
@@ -407,31 +296,16 @@ const ProposalAdmin = () => {
               <Button
                 variant={showSiteSettings ? "default" : "outline"}
                 size="sm"
-                onClick={() => {
-                  setShowSiteSettings(!showSiteSettings);
-                  setShowUserManagement(false);
-                }}
+                onClick={() => setShowSiteSettings(!showSiteSettings)}
                 className="gap-2"
               >
                 <Code className="w-4 h-4" /> {showSiteSettings ? "Ver Propostas" : "Scripts"}
-              </Button>
-              <Button
-                variant={showUserManagement ? "default" : "outline"}
-                size="sm"
-                onClick={() => {
-                  setShowUserManagement(!showUserManagement);
-                  setShowSiteSettings(false);
-                }}
-                className="gap-2"
-              >
-                <Search className="w-4 h-4" /> {showUserManagement ? "Ver Propostas" : "Aprovações"}
-                {pendingUsers.length > 0 && <span className="bg-destructive text-destructive-foreground rounded-full px-2 py-0.5 text-[10px]">{pendingUsers.length}</span>}
               </Button>
             </>
           }
         />
 
-        {!showSiteSettings && !showUserManagement && <AdminStats stats={proposalStats} />}
+        {!showSiteSettings && <AdminStats stats={proposalStats} />}
 
         {proposalsApiError && (
           <div role="alert" className="rounded-xl border border-destructive/50 bg-destructive/10 text-destructive p-4 text-sm">
@@ -443,29 +317,6 @@ const ProposalAdmin = () => {
           <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
             <SiteSettings companyId={companyId} />
           </Suspense>
-        ) : showUserManagement ? (
-          <div className="space-y-8 animate-fade-in">
-            <h2 className="text-2xl font-bold">Usuários Aguardando Aprovação</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {pendingUsers.length === 0 ? (
-                <div className="col-span-full py-12 glass rounded-2xl text-center">
-                  <p className="text-muted-foreground">Nenhum usuário pendente de aprovação.</p>
-                </div>
-              ) : (
-                pendingUsers.map(user => (
-                  <div key={user.id} className="glass p-6 rounded-2xl space-y-4">
-                    <div>
-                      <h4 className="font-bold text-lg">{user.full_name || 'Usuário sem nome'}</h4>
-                      <p className="text-sm text-muted-foreground">ID: {user.id.substring(0, 8)}...</p>
-                    </div>
-                    <Button className="w-full gap-2" onClick={() => handleApproveUser(user.id)}>
-                      <Check className="w-4 h-4" /> Aprovar Cadastro
-                    </Button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 

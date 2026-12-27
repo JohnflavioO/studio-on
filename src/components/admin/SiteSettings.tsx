@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchSiteScripts, saveSiteScripts } from "@/lib/studioOnApi";
 import { Loader2, Save, Code, Copy, Check, MessageSquare } from "lucide-react";
 
 interface SiteSettingsProps {
@@ -23,17 +23,9 @@ const SiteSettings = ({ companyId }: SiteSettingsProps) => {
 
   const fetchSettings = async () => {
     try {
-      const { data, error } = await supabase
-        .from('site_settings')
-        .select('*')
-        .maybeSingle();
-
-      if (error) throw error;
-
-      if (data) {
-        setHeaderScripts(data.header_scripts || "");
-        setFooterScripts(data.footer_scripts || "");
-      }
+      const data = await fetchSiteScripts();
+      setHeaderScripts(data.header_scripts || "");
+      setFooterScripts(data.footer_scripts || "");
     } catch (error: any) {
       console.error("Error fetching settings:", error);
       toast.error("Erro ao carregar configurações.");
@@ -45,16 +37,7 @@ const SiteSettings = ({ companyId }: SiteSettingsProps) => {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const { error } = await supabase
-        .from('site_settings')
-        .upsert({
-          id: '00000000-0000-0000-0000-000000000001',
-          header_scripts: headerScripts,
-          footer_scripts: footerScripts,
-          updated_at: new Date().toISOString()
-        });
-
-      if (error) throw error;
+      await saveSiteScripts({ header_scripts: headerScripts, footer_scripts: footerScripts });
       toast.success("Configurações salvas com sucesso!");
     } catch (error: any) {
       console.error("Error saving settings:", error);
