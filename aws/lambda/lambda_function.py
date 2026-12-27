@@ -25,10 +25,6 @@ COGNITO_POOL_ID = os.environ.get("COGNITO_POOL_ID", "us-east-2_ekkUxz8bF")
 COGNITO_CLIENT_ID = os.environ.get("COGNITO_CLIENT_ID", "4tub35ufv22ndta3i21di81hqi")
 COGNITO_URL = f"https://cognito-idp.{COGNITO_POOL_ID.split('_')[0]}.amazonaws.com"
 
-# Login antigo (Supabase Auth), aceito só durante a troca. Os dois valores são públicos: os mesmos que o site usa no navegador.
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://iteutzzjejlsrkaiugvh.supabase.co").rstrip("/")
-SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0ZXV0enpqZWpsc3JrYWl1Z3ZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMzE0OTEsImV4cCI6MjA5MjYwNzQ5MX0.LkLMVvp2CSoGAETtUd6-eDmxqvTQT3A2-vqnv_dd_5Y")
-
 # A x-api-key vai no código do site, então não protege nada sozinha: toda rota exige alguém
 # logado no painel. As exceções são /public-proposal (uma proposta pelo link, e a contagem de
 # visitas dela) e a leitura de /site-settings.
@@ -109,15 +105,6 @@ def _now():
 # --- Login do painel ---------------------------------------------------------
 
 
-def _supabase_get(path, token):
-    req = urllib.request.Request(
-        f"{SUPABASE_URL}{path}",
-        headers={"apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": f"Bearer {token}"},
-    )
-    with urllib.request.urlopen(req, timeout=5) as resp:
-        return json.loads(resp.read().decode("utf-8") or "null")
-
-
 def _token_claims(token):
     """Lê o conteúdo do token SEM conferir a assinatura: sozinho não prova nada."""
     try:
@@ -130,7 +117,7 @@ def _token_claims(token):
 
 def _cognito_login(token, claims):
     """O Cognito confere assinatura, validade e revogação; aqui conferimos se o token é do nosso painel."""
-    if claims.get("client_id") != COGNITO_CLIENT_ID or claims.get("token_use") != "access":
+    if claims.get("iss") != f"{COGNITO_URL}/{COGNITO_POOL_ID}" or claims.get("client_id") != COGNITO_CLIENT_ID or claims.get("token_use") != "access":
         return None
     req = urllib.request.Request(
         COGNITO_URL,
@@ -146,16 +133,6 @@ def _cognito_login(token, claims):
     return {"company_id": attrs.get("custom:company_id"), "email": attrs.get("email"), "name": attrs.get("name")}
 
 
-def _supabase_login(token):
-    user_id = (_supabase_get("/auth/v1/user", token) or {}).get("id")
-    if not user_id:
-        return None
-    rows = _supabase_get(f"/rest/v1/profiles?select=is_approved,company_id&id=eq.{user_id}", token)
-    if not rows or rows[0].get("is_approved") is not True:
-        return None
-    return {"company_id": rows[0].get("company_id")}
-
-
 def _login(headers):
     """Confere o token do painel. Devolve {"company_id": ...} de quem tem acesso, senão None."""
     auth = headers.get("authorization", "")
@@ -169,11 +146,7 @@ def _login(headers):
     if cached and cached[0] > now:
         return cached[1]
     try:
-        claims = _token_claims(token)
-        if claims.get("iss") == f"{COGNITO_URL}/{COGNITO_POOL_ID}":
-            login = _cognito_login(token, claims)
-        else:
-            login = _supabase_login(token)
+        login = _cognito_login(token, _token_claims(token))
     except (urllib.error.URLError, ValueError, TimeoutError, OSError):
         return None
     if not login:
