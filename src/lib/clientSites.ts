@@ -18,6 +18,8 @@ export type ClientSiteRow = {
   stage: SiteStage;
   steps: Partial<Record<MigrationStep, StepStatus>>;
   sort_order: number;
+  /** Ficha do cliente dono do site. */
+  client_id?: string | null;
 };
 
 export type ClientSiteInput = Omit<ClientSiteRow, "id">;
@@ -45,6 +47,7 @@ const toRow = (r: Record<string, unknown>): ClientSiteRow => ({
   stage: r.stage === "migration" ? "migration" : "active",
   steps: (r.steps as ClientSiteRow["steps"]) ?? {},
   sort_order: Number(r.sort_order ?? 0),
+  client_id: (r.client_id as string | null) ?? null,
 });
 
 export const listClientSites = async (): Promise<ClientSitesResult> => {

@@ -10,6 +10,8 @@ import ProposalAdmin from "./pages/ProposalAdmin.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
 import ReceiptAdmin from "./pages/ReceiptAdmin.tsx";
 import PlatformsAdmin from "./pages/PlatformsAdmin.tsx";
+import ClientsAdmin from "./pages/ClientsAdmin.tsx";
+import ClientDetail from "./pages/ClientDetail.tsx";
 import CustomScripts from "./components/CustomScripts.tsx";
 import ChatWidget from "./pages/ChatWidget.tsx";
 import { useEffect, useState } from "react";
@@ -93,6 +95,22 @@ const App = () => (
             element={
               <ProtectedRoute>
                 <PlatformsAdmin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/clientes"
+            element={
+              <ProtectedRoute>
+                <ClientsAdmin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/clientes/:id"
+            element={
+              <ProtectedRoute>
+                <ClientDetail />
               </ProtectedRoute>
             }
           />

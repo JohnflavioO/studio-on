@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { saveProposal, removeProposal, Proposal, ProposalItem, getProposals } from "@/lib/proposals";
 import { Plus, Trash2, Send, ExternalLink, Copy, Check, Edit2, LogOut, LayoutDashboard, Search, Image as ImageIcon, X, Loader2, FileCheck, Code } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const SiteSettings = lazy(() => import("@/components/admin/SiteSettings"));
 import AdminNav from "@/components/admin/AdminNav";
@@ -21,6 +21,7 @@ import { FileText, CalendarDays, Wallet, Repeat } from "lucide-react";
 const ProposalAdmin = () => {
   useAdminTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -41,6 +42,7 @@ const ProposalAdmin = () => {
   const [observations, setObservations] = useState("");
   const [stripeLink, setStripeLink] = useState("");
   const [whatsappLink, setWhatsappLink] = useState("https://wa.me/55...");
+  const [clientId, setClientId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [items, setItems] = useState<ProposalItem[]>([
     { id: "1", text: "Design Premium e Exclusivo", included: true },
@@ -77,6 +79,15 @@ const ProposalAdmin = () => {
     init();
   }, [navigate]);
 
+  // "Nova proposta" aberta pela ficha do cliente: já vem com nome e vínculo.
+  const fromClient = location.state?.fromClient as { client_id: string; client_name: string; client_company_name: string } | undefined;
+  useEffect(() => {
+    if (!fromClient) return;
+    setClientId(fromClient.client_id);
+    setClientName(fromClient.client_name);
+    setClientCompanyName(fromClient.client_company_name);
+  }, [fromClient]);
+
   const toggleItem = (id: string) => {
     setItems(items.map(item => item.id === id ? { ...item, included: !item.included } : item));
   };
@@ -94,6 +105,7 @@ const ProposalAdmin = () => {
 
   const handleReset = () => {
     setEditingId(null);
+    setClientId(null);
     setClientName("");
     setClientCompanyName("");
     setServiceType("Showroom Digital");
@@ -151,6 +163,7 @@ const ProposalAdmin = () => {
 
   const handleEdit = (proposal: Proposal) => {
     setEditingId(proposal.id);
+    setClientId(proposal.client_id ?? null);
     setClientName(proposal.client_name);
     setClientCompanyName(proposal.client_company_name);
     setServiceType(proposal.service_type);
@@ -218,6 +231,7 @@ const ProposalAdmin = () => {
     const newProposal: Partial<Proposal> = {
       id: editingId || undefined,
       company_id: companyId,
+      client_id: clientId,
       slug,
       client_name: clientName,
       client_company_name: clientCompanyName,
@@ -574,6 +588,7 @@ const ProposalAdmin = () => {
                           state: { 
                             fromProposal: { 
                               client_name: p.client_name, 
+                              client_id: p.client_id,
                               amount: p.setup_fee, 
                               description: `Serviço de ${p.service_type} - Implantação` 
                             } 

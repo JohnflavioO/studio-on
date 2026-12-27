@@ -12,6 +12,8 @@ import {
 export interface Receipt {
   id: string;
   company_id: string;
+  /** Ficha do cliente. */
+  client_id?: string | null;
   client_name: string;
   document?: string;
   description: string;

@@ -24,6 +24,8 @@ export interface ProposalItem {
 export interface Proposal {
   id: string;
   company_id: string;
+  /** Ficha do cliente. */
+  client_id?: string | null;
   slug: string;
   client_name: string;
   client_company_name: string;

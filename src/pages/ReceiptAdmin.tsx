@@ -70,7 +70,7 @@ const ReceiptAdmin = () => {
 
         // Check for passed state from proposal
         if (location.state?.fromProposal) {
-          const { client_name, amount, description } = location.state.fromProposal;
+          const { client_name, amount, description, client_id, document, city, state } = location.state.fromProposal;
           const nextNumber = await getNextReceiptNumber();
           setCurrentReceipt(prev => ({
             ...prev,
@@ -78,6 +78,7 @@ const ReceiptAdmin = () => {
             // setup_fee vem como texto "197,90"; parseFloat cortaria os centavos
             amount: (() => { try { return parseMoneyText(amount) ?? 0; } catch { return 0; } })(),
             description,
+            ...(client_id ? { client_id, document: document ?? "", city: city ?? "", state: state ?? "" } : {}),
             receipt_number: nextNumber
           }));
           setIsEditing(true);

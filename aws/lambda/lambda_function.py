@@ -18,6 +18,7 @@ TABLES = {
     "proposals": "studio-on-propostas",
     "receipts": "studio-on-recibos",
     "client-sites": "studio-on-sites",
+    "clients": "studio-on-clientes",
 }
 API_KEY = os.environ.get("STUDIO_ON_API_KEY", "")
 
@@ -29,8 +30,8 @@ COGNITO_URL = f"https://cognito-idp.{COGNITO_POOL_ID.split('_')[0]}.amazonaws.co
 # A x-api-key vai no código do site, então não protege nada sozinha: toda rota exige alguém
 # logado no painel. As exceções são /public-proposal (uma proposta pelo link, e a contagem de
 # visitas dela) e a leitura de /site-settings.
-# Propostas e recibos ainda são separados por empresa: cada um só vê e mexe nos da sua.
-COMPANY_SCOPED = {"proposals", "receipts"}
+# Propostas, recibos e fichas de clientes ainda são separados por empresa: cada um só vê e mexe nos da sua.
+COMPANY_SCOPED = {"proposals", "receipts", "clients"}
 
 # Campos que a página pública da proposta mostra. Nada além disso sai sem login.
 PUBLIC_PROPOSAL_FIELDS = (
@@ -59,6 +60,8 @@ GITHUB_OWNER = os.environ.get("GITHUB_OWNER", "JohnflavioO")
 GITHUB_CACHE_SECONDS = 600
 GITHUB_REFRESH_SECONDS = 60  # intervalo mínimo mesmo clicando em "Atualizar"
 _github_cache = {}
+
+CLIENT_STATUS = {"active", "paused", "ended"}
 
 SITE_STAGES = {"active", "migration"}
 SITE_STEPS = {"Infraestrutura", "Layout", "Conteúdo", "Links", "Domínio e Deploy"}
@@ -387,6 +390,8 @@ def _clean_site(body, partial):
         if not isinstance(order, Decimal) or order != order.to_integral_value():
             raise ValueError("sort_order inválido")
         out["sort_order"] = int(order)
+    if "client_id" in body:
+        out["client_id"] = _text(body["client_id"], 60)
     if not partial:
         for key in ("segment", "url", "repo", "note"):
             out.setdefault(key, None)
@@ -394,6 +399,46 @@ def _clean_site(body, partial):
         out.setdefault("hosting", [])
         out.setdefault("steps", {})
         out.setdefault("sort_order", 0)
+    return out
+
+
+# --- Fichas de clientes ------------------------------------------------------
+
+CLIENT_TEXT_FIELDS = {
+    "company_name": 160, "contact_name": 120, "email": 160, "phone": 40, "document": 30, "city": 80, "state": 40,
+    "domain": 200, "registrar": 80, "plan_name": 120, "notes": 3000,
+}
+
+
+def _clean_client(body, partial):
+    """Aceita só os campos conhecidos da ficha, com tipo e tamanho conferidos."""
+    out = {}
+    if "name" in body or not partial:
+        out["name"] = _text(body.get("name"), 120)
+        if not out["name"]:
+            raise ValueError("name é obrigatório")
+    for key, limit in CLIENT_TEXT_FIELDS.items():
+        if key in body or not partial:
+            out[key] = _text(body.get(key), limit)
+    if "status" in body or not partial:
+        out["status"] = body.get("status", "active")
+        if not isinstance(out["status"], str) or out["status"] not in CLIENT_STATUS:
+            raise ValueError("status inválido")
+    if "monthly_fee" in body or not partial:
+        fee = body.get("monthly_fee")
+        if fee is not None and (not isinstance(fee, Decimal) or not 0 <= fee <= 1_000_000):
+            raise ValueError("monthly_fee inválido")
+        out["monthly_fee"] = fee
+    if "due_day" in body or not partial:
+        day = body.get("due_day")
+        if day is not None and (not isinstance(day, Decimal) or day != day.to_integral_value() or not 1 <= day <= 31):
+            raise ValueError("due_day precisa ser um dia de 1 a 31")
+        out["due_day"] = None if day is None else int(day)
+    if "since" in body or not partial:
+        since = _text(body.get("since"), 10)
+        if since and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", since):
+            raise ValueError("since precisa ser uma data")
+        out["since"] = since
     return out
 
 
@@ -482,6 +527,13 @@ def lambda_handler(event, context):
         body["updated_at"] = _now()
         if method == "POST":
             body["id"] = str(uuid.uuid4())
+
+    if resource == "clients" and method in ("POST", "PUT"):
+        try:
+            body = _clean_client(body, partial=(method == "PUT"))
+        except ValueError as err:
+            return _response(400, {"error": str(err)})
+        body["updated_at"] = _now()
 
     if scoped:
         body["company_id"] = company_id

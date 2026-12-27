@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText, FileCheck, LogOut, Globe, Menu, X, Moon, Sun, LayoutGrid } from "lucide-react";
+import { FileText, FileCheck, LogOut, Globe, Menu, X, Moon, Sun, LayoutGrid, Users } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { signOut } from "@/lib/auth";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
@@ -10,10 +10,14 @@ interface AdminNavProps {
 }
 
 const tabs = [
+  { key: "/admin/clientes", label: "Clientes", icon: Users },
   { key: "/admin/propostas", label: "Propostas", icon: FileText },
   { key: "/admin/recibos", label: "Recibos", icon: FileCheck },
   { key: "/admin/plataformas", label: "Web Design Control", icon: LayoutGrid },
 ];
+
+// A ficha (/admin/clientes/<id>) também marca "Clientes".
+const isCurrent = (pathname: string, key: string) => pathname === key || pathname.startsWith(`${key}/`);
 
 // Menu do painel: barra lateral fixa no computador e barra no topo no celular.
 // A página que usa este menu precisa de "lg:pl-64" no contêiner de fora.
@@ -21,7 +25,7 @@ const AdminNav = ({ subtitle, extraActions }: AdminNavProps) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const current = tabs.find((t) => t.key === pathname);
+  const current = tabs.find((t) => isCurrent(pathname, t.key));
   const { theme, toggle } = useAdminTheme();
   const dark = theme === "dark";
   const logo = dark ? "/logo-studio-on-menu.png" : "/logo-studio-on.png";
@@ -43,7 +47,7 @@ const AdminNav = ({ subtitle, extraActions }: AdminNavProps) => {
       <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Gestão</p>
       {tabs.map((t) => {
         const Icon = t.icon;
-        const active = pathname === t.key;
+        const active = isCurrent(pathname, t.key);
         return (
           <button
             key={t.key}
