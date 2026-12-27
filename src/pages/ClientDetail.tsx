@@ -3,11 +3,13 @@ import { ArrowLeft, ArrowUpRight, FileCheck, FileText, Globe, Link2, Link2Off, L
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import AdminNav from "@/components/admin/AdminNav";
+import ChargeBadge from "@/components/admin/ChargeBadge";
 import ClientEditDialog from "@/components/admin/ClientEditDialog";
 import ClientStatusBadge from "@/components/admin/ClientStatusBadge";
 import { Button } from "@/components/ui/button";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
 import { useClientData } from "@/hooks/useClientData";
+import { chargeNote, chargeState, listCharges, monthLabel, type Charge } from "@/lib/charges";
 import {
   EMPTY_CLIENT,
   deleteClient,
@@ -60,6 +62,7 @@ const ClientDetail = () => {
   const navigate = useNavigate();
   const { data, error, reload } = useClientData();
   const [monitor, setMonitor] = useState<MonitorData | null>(null);
+  const [charges, setCharges] = useState<Charge[]>([]);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -67,6 +70,19 @@ const ClientDetail = () => {
     // Só complementa a ficha: sem o monitor, os sites aparecem sem o selo.
     fetchMonitor().then(setMonitor, () => setMonitor(null));
   }, []);
+
+  useEffect(() => {
+    // Recarrega junto com a ficha: mudar plano ou situação muda as mensalidades.
+    if (!data) return;
+    let current = true;
+    listCharges().then(
+      (all) => current && setCharges(all.filter((c) => c.client_id === id).reverse()),
+      () => current && setCharges([]),
+    );
+    return () => {
+      current = false;
+    };
+  }, [data, id]);
 
   const client = data?.clients.find((c) => c.id === id) ?? null;
   const records = useMemo(() => (data ? recordsOf(id, data.records, data.clients) : NONE), [data, id]);
@@ -99,7 +115,7 @@ const ClientDetail = () => {
   };
 
   const remove = async () => {
-    if (!client || !window.confirm(`Excluir a ficha de ${client.name}? Sites, propostas e recibos continuam no painel. Essa ação não pode ser desfeita.`)) return;
+    if (!client || !window.confirm(`Excluir a ficha de ${client.name}? Sites, propostas, recibos e mensalidades pagas continuam no painel; as em aberto são apagadas. Essa ação não pode ser desfeita.`)) return;
     setBusy(true);
     try {
       await deleteClient(id);
@@ -369,6 +385,31 @@ const ClientDetail = () => {
                 )}
               </Card>
             </div>
+
+            {charges.length > 0 && (
+              <Card
+                title="Mensalidades"
+                action={
+                  <Button asChild variant="outline" size="sm">
+                    <Link to="/admin/financeiro">Abrir o financeiro</Link>
+                  </Button>
+                }
+              >
+                <ul className="max-h-80 divide-y divide-border overflow-y-auto">
+                  {charges.map((c) => (
+                    <li key={c.id} className="flex items-center justify-between gap-3 py-3">
+                      <div className="min-w-0">
+                        <p className="font-medium first-letter:uppercase">
+                          {monthLabel(c.month)} · {formatMoney(c.status === "paid" ? (c.paid_amount ?? c.amount) : c.amount)}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">{chargeNote(c)}</p>
+                      </div>
+                      <ChargeBadge state={chargeState(c)} />
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
 
             {options.length > 0 && (
               <Card title="Vincular a esta ficha">

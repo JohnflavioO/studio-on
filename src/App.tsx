@@ -12,6 +12,7 @@ import ReceiptAdmin from "./pages/ReceiptAdmin.tsx";
 import PlatformsAdmin from "./pages/PlatformsAdmin.tsx";
 import ClientsAdmin from "./pages/ClientsAdmin.tsx";
 import ClientDetail from "./pages/ClientDetail.tsx";
+import FinanceAdmin from "./pages/FinanceAdmin.tsx";
 import CustomScripts from "./components/CustomScripts.tsx";
 import ChatWidget from "./pages/ChatWidget.tsx";
 import { useEffect, useState } from "react";
@@ -111,6 +112,14 @@ const App = () => (
             element={
               <ProtectedRoute>
                 <ClientDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/financeiro"
+            element={
+              <ProtectedRoute>
+                <FinanceAdmin />
               </ProtectedRoute>
             }
           />

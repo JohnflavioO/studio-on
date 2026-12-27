@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText, FileCheck, LogOut, Globe, Menu, X, Moon, Sun, LayoutGrid, Users } from "lucide-react";
+import { FileText, FileCheck, LogOut, Globe, Menu, X, Moon, Sun, LayoutGrid, Users, Wallet } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { signOut } from "@/lib/auth";
 import { useAdminTheme } from "@/hooks/useAdminTheme";
@@ -11,6 +11,7 @@ interface AdminNavProps {
 
 const tabs = [
   { key: "/admin/clientes", label: "Clientes", icon: Users },
+  { key: "/admin/financeiro", label: "Financeiro", icon: Wallet },
   { key: "/admin/propostas", label: "Propostas", icon: FileText },
   { key: "/admin/recibos", label: "Recibos", icon: FileCheck },
   { key: "/admin/plataformas", label: "Web Design Control", icon: LayoutGrid },

@@ -1,4 +1,5 @@
 import base64
+import calendar
 import json
 import os
 import re
@@ -7,7 +8,7 @@ import uuid
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 import boto3
@@ -47,6 +48,8 @@ PROPOSAL_EVENTS = {"view": "view_count", "click_whatsapp": "whatsapp_clicks", "c
 
 CONFIG_TABLE = "studio-on-config"
 MONITOR_TABLE = "studio-on-monitor"
+CHARGES_TABLE = "studio-on-mensalidades"
+BRT = timezone(timedelta(hours=-3))
 SITE_SETTINGS_FIELDS = ("header_scripts", "footer_scripts")
 
 IMAGES_BUCKET = "studio-on-proposal-images"
@@ -442,6 +445,215 @@ def _clean_client(body, partial):
     return out
 
 
+# --- Mensalidades ------------------------------------------------------------
+#
+# Uma cobrança por cliente e mês (id "<cliente>_<AAAA-MM>"), criada até o mês que vem a partir da
+# ficha: cliente ativo, com mensalidade e dia do vencimento. As que já venceram nunca mudam sozinhas;
+# as que ainda vão vencer acompanham a ficha (valor, vencimento, pausa).
+
+
+def _today():
+    return datetime.now(BRT).date()
+
+
+def _billable(client):
+    return client.get("status") == "active" and (client.get("monthly_fee") or 0) > 0 and bool(client.get("due_day"))
+
+
+def _due_date(year, month, day):
+    return date(year, month, min(int(day), calendar.monthrange(year, month)[1]))
+
+
+def _billing_start(client):
+    """Primeiro dia que conta: quando a ficha passou a ter cobrança, ou "cliente desde", se for depois."""
+    start = client.get("billing_from")
+    if not start:
+        created = str(client.get("created_at") or _now()).replace("Z", "+00:00")
+        start = datetime.fromisoformat(created).astimezone(BRT).date().isoformat()
+    return max(start, client.get("since") or "")
+
+
+def _conditional(write, **kwargs):
+    """Escrita que só vale se a condição bater; False se outra chamada chegou antes."""
+    try:
+        write(**kwargs)
+        return True
+    except dynamodb.meta.client.exceptions.ConditionalCheckFailedException:
+        return False
+
+
+def _sync_charges(client, charges, deleting=False):
+    """Deixa as cobranças do cliente em dia com a ficha. Devolve as que ficaram."""
+    table = dynamodb.Table(CHARGES_TABLE)
+    today = _today()
+    billable = _billable(client) and not deleting
+    kept = {}
+    for charge in charges:
+        if charge["status"] == "open" and (deleting or charge["due_date"] >= today.isoformat()):
+            if not billable:
+                _conditional(table.delete_item, Key={"id": charge["id"]}, ConditionExpression="#s = :open",
+                             ExpressionAttributeNames={"#s": "status"}, ExpressionAttributeValues={":open": "open"})
+                continue
+            year, month = map(int, charge["month"].split("-"))
+            due = _due_date(year, month, client["due_day"])
+            # Trocar o vencimento não pode deixar a cobrança atrasada na hora.
+            due_text = due.isoformat() if due >= today else charge["due_date"]
+            if (charge["amount"], charge["due_date"], charge.get("plan_name")) != (client["monthly_fee"], due_text, client.get("plan_name")):
+                changes = {"amount": client["monthly_fee"], "due_date": due_text, "plan_name": client.get("plan_name")}
+                if _conditional(
+                    table.update_item, Key={"id": charge["id"]},
+                    UpdateExpression="SET amount = :a, due_date = :d, plan_name = :p", ConditionExpression="#s = :open",
+                    ExpressionAttributeNames={"#s": "status"},
+                    ExpressionAttributeValues={":a": changes["amount"], ":d": changes["due_date"], ":p": changes["plan_name"], ":open": "open"},
+                ):
+                    charge = {**charge, **changes}
+        kept[charge["month"]] = charge
+
+    if billable:
+        start = _billing_start(client)
+        year, month = map(int, start[:7].split("-"))
+        last = (today.year, today.month + 1) if today.month < 12 else (today.year + 1, 1)
+        while (year, month) <= last:
+            key, due = f"{year:04d}-{month:02d}", _due_date(year, month, client["due_day"]).isoformat()
+            if key not in kept and due >= start:
+                charge = {
+                    "id": f"{client['id']}_{key}", "company_id": client["company_id"], "client_id": client["id"],
+                    "client_name": client["name"], "month": key, "due_date": due, "amount": client["monthly_fee"],
+                    "plan_name": client.get("plan_name"), "status": "open", "created_at": _now(),
+                }
+                if _conditional(table.put_item, Item=charge, ConditionExpression="attribute_not_exists(id)"):
+                    kept[key] = charge
+            year, month = (year, month + 1) if month < 12 else (year + 1, 1)
+    return list(kept.values())
+
+
+def _client_charges(client_id):
+    return [c for c in _scan(dynamodb.Table(CHARGES_TABLE)) if c.get("client_id") == client_id]
+
+
+def _list_charges(company_id):
+    by_client = {}
+    for charge in _scan(dynamodb.Table(CHARGES_TABLE)):
+        if charge.get("company_id") == company_id:
+            by_client.setdefault(charge["client_id"], []).append(charge)
+    result = []
+    for client in _scan(dynamodb.Table(TABLES["clients"])):
+        if client.get("company_id") == company_id:
+            result += _sync_charges(client, by_client.pop(client["id"], []))
+    for left in by_client.values():  # fichas excluídas: fica o que já foi pago ou dispensado
+        result += left
+    result.sort(key=lambda c: (c["due_date"], c["client_name"]))
+    return _response(200, _jsonable(result))
+
+
+def _next_receipt_number():
+    """Próximo número sequencial: REC-0006, REC-0007..."""
+    nums = [str(i.get("receipt_number", "")) for i in _scan(dynamodb.Table(TABLES["receipts"]))]
+    return f"REC-{max((int(n[4:]) for n in nums if n.startswith('REC-') and n[4:].isdigit()), default=0) + 1:04d}"
+
+
+MONTH_NAMES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
+
+
+def _pay_charge(charge, body):
+    """Marca como paga e gera o recibo, os dois juntos ou nenhum. Com receipt_id, usa um recibo que já existe."""
+    receipts = dynamodb.Table(TABLES["receipts"])
+    if body.get("receipt_id") is not None:
+        receipt = receipts.get_item(Key={"id": str(body["receipt_id"])}).get("Item")
+        if not receipt or receipt.get("company_id") != charge["company_id"]:
+            return _response(404, {"error": "recibo não encontrado"})
+        if any(c.get("receipt_id") == receipt["id"] for c in _scan(dynamodb.Table(CHARGES_TABLE))):
+            return _response(409, {"error": "esse recibo já está em outra mensalidade"})
+        amount, day, new = receipt["amount"], receipt["payment_date"], False
+    else:
+        amount = body.get("amount")
+        if not isinstance(amount, Decimal) or not 0 < amount <= 1_000_000:
+            raise ValueError("amount inválido")
+        day = _text(body.get("payment_date"), 10) or ""
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            raise ValueError("payment_date precisa ser uma data")
+        date.fromisoformat(day)
+        method = _text(body.get("payment_method"), 40)
+        if not method:
+            raise ValueError("payment_method é obrigatório")
+        client = dynamodb.Table(TABLES["clients"]).get_item(Key={"id": charge["client_id"]}).get("Item") or {}
+        year, month = charge["month"].split("-")
+        label = f"{MONTH_NAMES[int(month) - 1]} de {year}"
+        receipt, new = {
+            "id": str(uuid.uuid4()), "company_id": charge["company_id"], "client_id": charge["client_id"],
+            "client_name": client.get("company_name") or client.get("name") or charge["client_name"],
+            "document": client.get("document") or "", "city": client.get("city") or "", "state": client.get("state") or "",
+            "description": " · ".join(t for t in ("Mensalidade", charge.get("plan_name"), label) if t),
+            "amount": amount, "payment_method": method, "payment_date": day, "notes": "",
+            "receipt_number": _next_receipt_number(), "created_at": _now(), "updated_at": _now(),
+        }, True
+
+    paid = {"status": "paid", "paid_amount": amount, "paid_at": day, "receipt_id": receipt["id"],
+            "receipt_number": receipt.get("receipt_number"), "receipt_created": new}
+    writes = [{"Update": {
+        "TableName": CHARGES_TABLE, "Key": {"id": charge["id"]},
+        "UpdateExpression": "SET " + ", ".join(f"#{k} = :{k}" for k in paid),
+        "ConditionExpression": "#status = :open",
+        "ExpressionAttributeNames": {f"#{k}": k for k in paid},
+        "ExpressionAttributeValues": {**{f":{k}": v for k, v in paid.items()}, ":open": "open"},
+    }}]
+    if new:
+        writes.append({"Put": {"TableName": TABLES["receipts"], "Item": receipt, "ConditionExpression": "attribute_not_exists(id)"}})
+    if not _transact(writes):
+        return _response(409, {"error": "essa mensalidade já foi atualizada; recarregue a página"})
+    return _response(200, _jsonable({**charge, **paid}))
+
+
+def _reopen_charge(charge):
+    """Desfaz o pagamento (apagando o recibo, se foi gerado por ele) ou a dispensa."""
+    fields = ("paid_amount", "paid_at", "receipt_id", "receipt_number", "receipt_created")
+    writes = [{"Update": {
+        "TableName": CHARGES_TABLE, "Key": {"id": charge["id"]},
+        "UpdateExpression": "SET #status = :open REMOVE " + ", ".join(fields),
+        "ConditionExpression": "#status = :old",
+        "ExpressionAttributeNames": {"#status": "status"},
+        "ExpressionAttributeValues": {":open": "open", ":old": charge["status"]},
+    }}]
+    if charge.get("receipt_created"):
+        writes.append({"Delete": {"TableName": TABLES["receipts"], "Key": {"id": charge["receipt_id"]}}})
+    if not _transact(writes):
+        return _response(409, {"error": "essa mensalidade já foi atualizada; recarregue a página"})
+    return _response(200, _jsonable({**{k: v for k, v in charge.items() if k not in fields}, "status": "open"}))
+
+
+def _transact(writes):
+    client = dynamodb.meta.client
+    try:
+        client.transact_write_items(TransactItems=writes)
+        return True
+    except client.exceptions.TransactionCanceledException:
+        return False
+
+
+def _charges(method, item_id, action, body, company_id):
+    if not item_id:
+        return _list_charges(company_id) if method == "GET" else _response(405, {"error": "método não permitido"})
+    if method != "POST" or action not in ("pay", "waive", "reopen"):
+        return _response(405, {"error": "método não permitido"})
+    table = dynamodb.Table(CHARGES_TABLE)
+    charge = table.get_item(Key={"id": item_id}).get("Item")
+    if not charge or charge.get("company_id") != company_id:
+        return _response(404, {"error": "mensalidade não encontrada"})
+    if action == "reopen":
+        return _response(200, _jsonable(charge)) if charge["status"] == "open" else _reopen_charge(charge)
+    if charge["status"] != "open":
+        return _response(409, {"error": "essa mensalidade já foi atualizada; recarregue a página"})
+    if action == "pay":
+        try:
+            return _pay_charge(charge, body)
+        except ValueError as err:
+            return _response(400, {"error": str(err)})
+    if not _conditional(table.update_item, Key={"id": item_id}, UpdateExpression="SET #s = :w", ConditionExpression="#s = :open",
+                        ExpressionAttributeNames={"#s": "status"}, ExpressionAttributeValues={":w": "waived", ":open": "open"}):
+        return _response(409, {"error": "essa mensalidade já foi atualizada; recarregue a página"})
+    return _response(200, _jsonable({**charge, "status": "waived"}))
+
+
 def lambda_handler(event, context):
     method = (event.get("requestContext", {}).get("http", {}).get("method") or event.get("httpMethod") or "").upper()
     if method == "OPTIONS":
@@ -466,12 +678,12 @@ def lambda_handler(event, context):
         return _site_settings("GET")
 
     table_name = TABLES.get(resource)
-    if not table_name and resource not in ("github", "me", "monitor", "site-settings", "uploads"):
+    if not table_name and resource not in ("charges", "github", "me", "monitor", "site-settings", "uploads"):
         return _response(404, {"error": "rota desconhecida"})
     login = _login(headers)
     if not login:
         return _response(401, {"error": "faça login no painel"})
-    scoped = resource in COMPANY_SCOPED
+    scoped = resource in COMPANY_SCOPED or resource == "charges"
     company_id = login["company_id"]
     if scoped and not company_id:
         return _response(403, {"error": "usuário sem empresa vinculada"})
@@ -479,6 +691,11 @@ def lambda_handler(event, context):
         if method != "GET":
             return _response(405, {"error": "método não permitido"})
         return _response(200, login)
+    if resource == "charges":
+        body = _json_body(event) if method == "POST" else {}
+        if body is None:
+            return _response(400, {"error": "corpo JSON inválido"})
+        return _charges(method, item_id, parts[2] if len(parts) > 2 else None, body, company_id)
     if resource == "monitor":
         if method != "GET":
             return _response(405, {"error": "método não permitido"})
@@ -550,13 +767,9 @@ def lambda_handler(event, context):
         if resource == "receipts":
             body.setdefault("updated_at", _now())
             if not body.get("receipt_number"):
-                # Próximo número sequencial: REC-0006, REC-0007...
-                nums = []
-                for it in _scan(table):
-                    rn = str(it.get("receipt_number", ""))
-                    if rn.startswith("REC-") and rn[4:].isdigit():
-                        nums.append(int(rn[4:]))
-                body["receipt_number"] = f"REC-{max(nums, default=0) + 1:04d}"
+                body["receipt_number"] = _next_receipt_number()
+        if resource == "clients" and _billable(body):
+            body["billing_from"] = _today().isoformat()
         table.put_item(Item=body)
         return _response(201, _jsonable(body))
 
@@ -567,17 +780,27 @@ def lambda_handler(event, context):
         existing = find(item_id)
         if not existing:
             return _response(404, {"error": "não encontrado"})
+        charges = None
+        if resource == "clients":
+            # Antes de mudar a ficha, gera o que ainda faltava com os dados antigos.
+            charges = _sync_charges(existing, _client_charges(item_id)) if _billable(existing) else _client_charges(item_id)
+            if _billable({**existing, **body}) and not _billable(existing):
+                existing["billing_from"] = _today().isoformat()
         existing.update(body)
         existing["id"] = item_id
         if resource == "receipts":
             existing["updated_at"] = _now()
         table.put_item(Item=existing)
+        if resource == "clients":
+            _sync_charges(existing, charges)
         return _response(200, _jsonable(existing))
 
     if method == "DELETE":
         existing = find(item_id)
         if not existing:
             return _response(404, {"error": "não encontrado"})
+        if resource == "clients":
+            _sync_charges(existing, _client_charges(item_id), deleting=True)
         table.delete_item(Key={"id": item_id})
         return _response(200, {"deleted": True, "id": item_id})
 
